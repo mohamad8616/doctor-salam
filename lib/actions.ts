@@ -1,74 +1,53 @@
 "use server";
 
 import { headers } from "next/headers";
-import z from "zod";
 import { auth } from "./auth";
+import { loginSchema, signupSchema } from "./validations";
 
-//Signup
-const SignupSchema = z.object({
-  name: z
-    .string("Name is required")
-    .min(2, "Name must be at least 2 characters long")
-    .max(50, "Name must be at most 50 characters long"),
-  email: z.email("Email is not valid").toLowerCase(),
-  password: z
-    .string("Password is required")
-    .min(6, "رمز عبور بید")
-    .max(50, "رمز عبور بید"),
-});
-
+// Signup
 export const signup = async (formData: FormData) => {
-  //VALIDATION
-  const data = Object.fromEntries(formData);
-  const validateData = SignupSchema.safeParse(data);
+  const validateData = signupSchema.safeParse(Object.fromEntries(formData));
   if (!validateData.success) {
     throw new Error(validateData.error.message);
   }
-  //END VALIDATION
+
   try {
-    //SIGNUP
     const res = await auth.api.signUpEmail({
       body: {
-        email: validateData.data.email,
-        password: validateData.data.password,
         name: validateData.data.name,
+        email: validateData.data.email.toLowerCase(),
+        password: validateData.data.password,
         callbackURL: process.env.BETTER_AUTH_URL,
         rememberMe: true,
       },
     });
 
-    return { status: "success", response: res };
+    return { status: "success" as const, response: res };
   } catch (error) {
     console.error("Signup failed:", error);
-    return { status: "error", response: error };
+    return { status: "error" as const, response: error };
   }
 };
 
-//Login
-const LoginSchema = z.object({
-  email: z.email(),
-  password: z
-    .string()
-    .min(6, "The password must be at least 6 characters long")
-    .max(100),
-});
+// Login
 export const signIn = async (formData: FormData) => {
-  //VALIDATION
-  const data = Object.fromEntries(formData);
-  const validateData = LoginSchema.safeParse(data);
+  const validateData = loginSchema.safeParse(Object.fromEntries(formData));
+  if (!validateData.success) {
+    throw new Error(validateData.error.message);
+  }
 
   try {
     const res = await auth.api.signInEmail({
       body: {
-        email: validateData.data?.email as string,
-        password: validateData.data?.password as string,
+        email: validateData.data.email.toLowerCase(),
+        password: validateData.data.password,
       },
     });
 
-    return { status: "success", response: res, role: res.user.role };
+    return { status: "success" as const, response: res, role: res.user.role };
   } catch (error) {
-    console.error(error);
-    return { status: "error", response: error };
+    console.error("Sign in failed:", error);
+    return { status: "error" as const, response: error };
   }
 };
 

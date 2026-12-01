@@ -19,15 +19,11 @@ const RegisterSubmitFn = () => {
 
   const onSubmit = async (data: RegisterInput) => {
     try {
-      // Validate the form data
-      const validatedData = registerSchema.parse(data);
-      if (!validatedData) throw new Error("Invalid form data");
-
-      //Create form data
+      // `data` is already validated by zodResolver
       const formdata = new FormData();
-      formdata.append("name", validatedData.name);
-      formdata.append("email", validatedData.email);
-      formdata.append("password", validatedData.password);
+      formdata.append("name", data.name);
+      formdata.append("email", data.email);
+      formdata.append("password", data.password);
 
       // Call the signup action
       const result = await signup(formdata);

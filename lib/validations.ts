@@ -5,13 +5,21 @@ export const loginSchema = z.object({
   password: z.string().min(8, "رمز عبور باید حداقل ۶ کاراکتر باشد"),
 });
 
-export const registerSchema = z
-  .object({
-    name: z.string().min(2, "نام باید حداقل ۲ کاراکتر باشد"),
-    email: z.string().email("ایمیل معتبر نیست"),
-    password: z.string().min(6, "رمز عبور باید حداقل ۶ کاراکتر باشد"),
-    confirmPassword: z.string(),
-  })
+// Shared by the signup server action and the register form.
+export const signupSchema = z.object({
+  name: z
+    .string("نام الزامی است")
+    .min(2, "نام باید حداقل ۲ کاراکتر باشد")
+    .max(50, "نام باید حداکثر ۵۰ کاراکتر باشد"),
+  email: z.email("ایمیل معتبر نیست"),
+  password: z
+    .string("رمز عبور الزامی است")
+    .min(6, "رمز عبور باید حداقل ۶ کاراکتر باشد")
+    .max(50, "رمز عبور باید حداکثر ۵۰ کاراکتر باشد"),
+});
+
+export const registerSchema = signupSchema
+  .extend({ confirmPassword: z.string() })
   .refine((data) => data.password === data.confirmPassword, {
     message: "رمزهای عبور مطابقت ندارند",
     path: ["confirmPassword"],
@@ -45,20 +53,12 @@ export const prescriptionSchema = z.object({
   instructions: z.string().optional(),
 });
 
-export const adminCreateUserSchema = z.object({
-  name: z
-    .string("Name is required")
-    .min(2, "Name must be at least 2 characters long")
-    .max(50, "Name must be at most 50 characters long"),
-  email: z.email("Email is not valid"),
-  password: z
-    .string("Password is required")
-    .min(6, "The password must be at least 6 characters long")
-    .max(50, "The password must be at most 50 characters long"),
+export const adminCreateUserSchema = signupSchema.extend({
   role: z.enum(["PATIENT", "DOCTOR"]).optional(),
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;
+export type SignupInput = z.infer<typeof signupSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type AppointmentInput = z.infer<typeof appointmentSchema>;
 export type PrescriptionInput = z.infer<typeof prescriptionSchema>;

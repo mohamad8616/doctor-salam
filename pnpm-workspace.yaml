@@ -1,3 +1,7 @@
+# Next.js 16's Turbopack cannot follow pnpm's symlinked store on this
+# (NTFS) drive, so install a flat, npm-style node_modules instead.
+nodeLinker: hoisted
+
 # pnpm 11+ reads build approvals from `allowBuilds` (a map of package -> true/false).
 # Every dependency with a lifecycle script needs an explicit decision here.
 allowBuilds:

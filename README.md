@@ -1,36 +1,203 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# سیستم نوبت دهی آنلاین (Doctor Salam)
 
-## Getting Started
+A full-stack appointment booking system for clinics and doctors' offices, built with
+Next.js 16 (App Router), Prisma 7, PostgreSQL and better-auth. The UI is in Persian (RTL)
+and built with Tailwind CSS 4 and shadcn/ui components.
 
-First, run the development server:
+## Features
+
+- Email/password sign-up and sign-in (better-auth), plus optional Google/GitHub sign-in.
+- Three roles with separate dashboards: `PATIENT`, `DOCTOR` and `ADMIN`.
+- Patients: browse doctors, book an appointment, view their appointments.
+- Doctors: dashboard, appointments, prescriptions, profile.
+- Admins: dashboard, doctors, patients, appointments management.
+- Light/dark theme, Persian typography (`Vazirmatn`), responsive navbar and sidebar.
+
+### Roles and routes
+
+| Role      | Dashboard                    | Other pages                                        |
+| --------- | ---------------------------- | -------------------------------------------------- |
+| `PATIENT` | `/patient/dashboard`         | `/patient/appointments`, `/patient/book`           |
+| `DOCTOR`  | `/doctor/dashboard`          | `/doctor/appointments`, `/doctor/prescriptions`, `/doctor/profile` |
+| `ADMIN`   | `/admin/dashboard`           | `/admin/doctors`, `/admin/patients`, `/admin/appointments` |
+| everyone  | —                            | `/`, `/about`, `/find`, `/login`, `/register`      |
+
+The `(dashboard)` layout redirects unauthenticated visitors to `/login` and passes the
+session role to the sidebar; `requireRole(role)` in `lib/utils.ts` guards individual
+server actions.
+
+## Tech stack
+
+| Concern        | Choice                                                  |
+| -------------- | ------------------------------------------------------- |
+| Framework      | Next.js 16.1 (App Router, Turbopack, React 19)          |
+| Language       | TypeScript 5.9                                          |
+| Database       | PostgreSQL via Prisma 7 (`@prisma/adapter-pg` driver adapter) |
+| Auth           | better-auth 1.4 (Prisma adapter + `admin` plugin)       |
+| Validation     | Zod 4 (shared between server actions and forms)         |
+| Forms          | react-hook-form + `zodResolver`                         |
+| UI             | Tailwind CSS 4, shadcn/ui, Radix UI, lucide-react       |
+| Package manager| pnpm 12                                                 |
+
+## Requirements
+
+- Node.js 22+
+- pnpm 12+
+- A running PostgreSQL 14+ instance
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# 1. Install dependencies
+pnpm install
+
+# 2. Create your local environment file
+cp .env.example .env
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Fill `.env` with your own values:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```dotenv
+# PostgreSQL connection string used by Prisma and the pg driver adapter
+DATABASE_URL="postgresql://user:password@localhost:5432/doctor_salam?schema=public"
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+# Base URL of the app; used for auth callbacks and client requests
+BETTER_AUTH_URL="http://localhost:3000"
+# Secret used to sign sessions (`openssl rand -base64 32`)
+BETTER_AUTH_SECRET=""
 
-## Learn More
+# Public URL used in metadata
+NEXT_PUBLIC_APP_URL="http://localhost:3000"
 
-To learn more about Next.js, take a look at the following resources:
+# Optional social providers — leave empty to disable them
+GOOGLE_CLIENT_ID=""
+GOOGLE_CLIENT_SECRET=""
+GITHUB_CLIENT_ID=""
+GITHUB_CLIENT_SECRET=""
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Then create the database, apply the schema and start the dev server:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+# 3. Create the database if needed (`createdb doctor_salam`), then apply the
+#    existing migrations (`pnpm prisma migrate dev` creates new ones)
+pnpm prisma migrate deploy
 
-## Deploy on Vercel
+# 4. Generate the Prisma client (also runs automatically on install)
+pnpm prisma generate
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+# 5. Start Next.js with Turbopack
+pnpm dev
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Open http://localhost:3000.
+
+> The app needs a reachable database at runtime: pages that call `getSession()` and the
+> auth API query Postgres on every request. `pnpm install` and `pnpm prisma generate`
+> themselves do **not** need a live database — `prisma.config.ts` falls back to a local
+> default URL so a fresh clone can install before a database exists.
+
+## Database schema
+
+`prisma/schema.prisma` defines the better-auth tables plus the domain models:
+
+| Model            | Purpose                                                    |
+| ---------------- | ---------------------------------------------------------- |
+| `User`           | account, role (`PATIENT`/`DOCTOR`/`ADMIN`), ban fields     |
+| `Session`, `Account`, `Verification` | better-auth internals (mapped to lowercase tables) |
+| `DoctorProfile`  | specialty, verification flag, one-to-one with a doctor user |
+| `Appointment`    | patient ↔ doctor booking with `scheduledAt`, status, reason |
+| `Prescription`   | attached to an appointment: diagnosis, medications, instructions |
+
+Role changes go through the transaction in `promoteToDoctor()`
+(`lib/admin-actions.ts`), which updates the user and creates the profile atomically.
+
+## Scripts
+
+| Script              | What it does                                  |
+| ------------------- | --------------------------------------------- |
+| `pnpm dev`          | Next.js dev server (Turbopack)                |
+| `pnpm build`        | Production build                              |
+| `pnpm start`        | Serve the production build                    |
+| `pnpm lint`         | ESLint (`eslint-config-next`)                 |
+| `pnpm prepare` / `pnpm postinstall` | `prisma generate` after install |
+| `pnpm test`         | Jest (test setup is incomplete — see below)   |
+
+## Project structure
+
+```
+app/
+  page.tsx                  landing page
+  about/                    about page
+  find/                     doctor search
+  (auth)/login|register     auth pages
+  (dashboard)/              role-protected dashboards (patient, doctor, admin)
+  api/auth/[...all]/        better-auth route handler
+  layout.tsx                RTL root layout, theme provider, navbar, footer
+components/
+  auth/                     login & register forms + submit hooks
+  dashboard/                dashboard header, sidebar, nav items
+  navbar/ footer/           site chrome
+  ui/                       shadcn/ui primitives
+lib/
+  auth.ts                   better-auth server instance
+  auth-client.ts            browser auth client
+  actions.ts                server actions: signup, signIn, getSession
+  admin-actions.ts          admin server actions
+  validations.ts            Zod schemas shared by actions and forms
+  types.ts                  session and Prisma-derived types
+  utils.ts                  `cn()`, `requireRole()`, `isDoctor()`
+prisma/
+  schema.prisma             models: User, Session, Account, Verification,
+                            DoctorProfile, Appointment, Prescription
+  prisma.ts                 PrismaClient with the pg driver adapter
+  migrations/               SQL migrations
+```
+
+## Notes
+
+- **pnpm must use `nodeLinker: hoisted`** (set in `pnpm-workspace.yaml`). Turbopack cannot
+  resolve pnpm's symlinked store on this workstation's NTFS drive, which broke every
+  package import until the flat layout was enabled. Build approvals live in the same file
+  under `allowBuilds` (pnpm 11+ replaced `onlyBuiltDependencies`).
+- **Prisma 7 has no `url` in `schema.prisma`.** The datasource URL comes from
+  `prisma.config.ts`, and the runtime client is constructed in `prisma/prisma.ts` with
+  `PrismaPg`.
+- **Running the tests:** `components/ui/__tests__` exists but the repository has no
+  `jest.config` yet, so `pnpm test` does not run a suite. `@testing-library/jest-dom`
+  matchers are also not registered for TypeScript, which is why `tsc --noEmit` reports
+  errors in those two files while `pnpm build` passes.
+
+## Troubleshooting
+
+Both problems below were hit on this machine and are fixed in the repository; the notes are
+here in case a fresh clone reintroduces them.
+
+**`pnpm install` fails with `ERR_PNPM_EXECUTOR_LIFECYCLE_SCRIPT_FAILED` / `PrismaConfigEnvErr`**
+
+The `postinstall` hook runs `prisma generate`, which reads `DATABASE_URL`. `prisma.config.ts`
+now falls back to a local default when the variable is missing, so generation no longer
+needs a database. If it still fails, check that `.env` exists.
+
+**Dev server returns `Module not found: Can't resolve '@prisma/client' / 'better-auth' / '@radix-ui/*'`**
+
+This is pnpm's symlinked `node_modules/.pnpm` layout being unreadable to Turbopack on an
+`ntfs3` mount, not missing packages (`require.resolve` works, and `next build --webpack`
+compiles). Keep `nodeLinker: hoisted` in `pnpm-workspace.yaml` and reinstall. If a package
+with a lifecycle script is added, it also needs an explicit `allowBuilds: true/false` entry
+in that file.
+
+## Known gaps
+
+- No Jest config / setup file, so `pnpm test` runs nothing and `tsc --noEmit` fails on
+  `components/ui/__tests__/*` (jest-dom matchers are untested by the type checker).
+- `lib/admin-actions.ts` still uses placeholder request bodies instead of the validated
+  form data and compares the role to `"admin"` rather than `"ADMIN"`.
+- `app/proxy.ts` is unused scaffolding (empty matcher, redirects to a non-existent
+  `/sign-in` route).
+- `.env.example` currently lists only `DATABASE_URL`.
+
+## Deployment
+
+`pnpm build && pnpm start` on any Node host with a reachable PostgreSQL instance. Set the
+same environment variables in the host's dashboard; never commit `.env`.

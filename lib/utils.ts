@@ -11,14 +11,12 @@ export function cn(...inputs: ClassValue[]) {
 export function requireRole(role: Role) {
   return async () => {
     const session = await getSession();
-    if (!session || session.user.role !== role) {
+    if (!session || session.role !== role) {
       throw new Error("Forbidden");
     }
     return session;
   };
 }
 
-export const isDoctor = async (user: UserWithDoctorProfile) => {
-  const isDoctor = user.role === "DOCTOR" && user.doctorProfile !== null;
-  return isDoctor;
-};
+export const isDoctor = (user: UserWithDoctorProfile) =>
+  user.role === "DOCTOR" && user.doctorProfile !== null;
