@@ -1,0 +1,16 @@
+# pnpm 11+ reads build approvals from `allowBuilds` (a map of package -> true/false).
+# Every dependency with a lifecycle script needs an explicit decision here.
+allowBuilds:
+  # Needed to download/generate the Prisma engines and query engine client.
+  prisma: true
+  '@prisma/engines': true
+  # Install platform binaries.
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+  # Only prints a sponsorship message; not required for builds or tests.
+  msw: false
+
+overrides:
+  '@types/react': 19.2.7
+  '@types/react-dom': 19.2.3
