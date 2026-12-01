@@ -13,8 +13,11 @@ const RegisterCredentials = () => {
   return (
     <CardContent>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        {errors.root && (
-          <div className="p-3 text-sm text-destructive bg-destructive/10 rounded-md">
+        {errors.root?.message && (
+          <div
+            role="alert"
+            className="p-3 text-sm text-destructive bg-destructive/10 rounded-md"
+          >
             {errors.root.message}
           </div>
         )}
@@ -24,11 +27,16 @@ const RegisterCredentials = () => {
           <Input
             id="name"
             type="text"
+            autoComplete="name"
             placeholder="نام و نام خانوادگی"
+            aria-invalid={!!errors.name}
+            className={errors.name ? "border-destructive" : ""}
             {...register("name")}
           />
           {errors.name && (
-            <p className="text-sm text-destructive">{errors.name.message}</p>
+            <p role="alert" className="text-sm text-destructive">
+              {errors.name.message}
+            </p>
           )}
         </div>
 
@@ -37,19 +45,31 @@ const RegisterCredentials = () => {
           <Input
             id="email"
             type="email"
+            dir="ltr"
+            autoComplete="email"
             placeholder="example@email.com"
+            aria-invalid={!!errors.email}
+            className={errors.email ? "border-destructive" : ""}
             {...register("email")}
           />
           {errors.email && (
-            <p className="text-sm text-destructive">{errors.email.message}</p>
+            <p role="alert" className="text-sm text-destructive">
+              {errors.email.message}
+            </p>
           )}
         </div>
 
         <div className="space-y-2">
           <Label htmlFor="password">رمز عبور</Label>
-          <Password id="password" {...register("password")} />
+          <Password
+            id="password"
+            autoComplete="new-password"
+            aria-invalid={!!errors.password}
+            {...register("password")}
+            className={errors.password ? "border-destructive" : ""}
+          />
           {errors.password && (
-            <p className="text-sm text-destructive">
+            <p role="alert" className="text-sm text-destructive">
               {errors.password.message}
             </p>
           )}
@@ -57,9 +77,15 @@ const RegisterCredentials = () => {
 
         <div className="space-y-2">
           <Label htmlFor="confirmPassword">تکرار رمز عبور</Label>
-          <Password id="confirmPassword" {...register("confirmPassword")} />
+          <Password
+            id="confirmPassword"
+            autoComplete="new-password"
+            aria-invalid={!!errors.confirmPassword}
+            {...register("confirmPassword")}
+            className={errors.confirmPassword ? "border-destructive" : ""}
+          />
           {errors.confirmPassword && (
-            <p className="text-sm text-destructive">
+            <p role="alert" className="text-sm text-destructive">
               {errors.confirmPassword.message}
             </p>
           )}

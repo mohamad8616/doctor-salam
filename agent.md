@@ -223,8 +223,6 @@ signature (TS2322). They are `async` + `await` again.
 
 ---
 
----
-
 ## Step 5 — `ECONNREFUSED` on signup / social sign-in
 
 **Symptom**
@@ -283,13 +281,80 @@ nothing to connect to.
 - The already-running dev server needed no restart — the pg pool reconnects on the next
   request.
 
+---
+
+## Step 6 — Auth validation and error messages
+
+**Symptom (reported by the user)**
+
+- Google/GitHub sign-in was explicitly declared out of scope for now.
+- Validation felt incomplete, and any failure produced one generic Persian sentence
+  («خطایی رخ داد. لطفا دوباره تلاش کنید») with no indication of what was wrong.
+
+**Root causes found**
+
+1. `lib/actions.ts` **threw** on validation failure (`throw new Error(error.message)`),
+   so the client `catch` replaced the real message with the generic one. A thrown server
+   action error is also not a field error, so nothing could be highlighted.
+2. `better-auth` errors were returned raw as `{ status: "error", response: error }` and
+   discarded by the client, which never read `response`.
+3. Real API codes (probed with curl against the running server):
+   - duplicate email → `422 USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL`
+   - wrong password / unknown user → `401 INVALID_EMAIL_OR_PASSWORD`
+   - short password → `400 PASSWORD_TOO_SHORT`
+4. `loginSchema` required an 8-character password while `signupSchema` allowed 6, so an
+   account created with 6–7 characters could never sign in.
+5. `signup` returned the whole better-auth response (including the session token) to the
+   browser, and the redirect depended on `result.role` being truthy.
+6. Empty `confirmPassword` passed validation (only the equality refine ran).
+
+**Changes**
+
+16. New `lib/auth-errors.ts`: maps better-auth codes to Persian messages and to the field
+    that should show them (`INVALID_EMAIL_OR_PASSWORD`, `USER_ALREADY_EXISTS(_USE_ANOTHER_EMAIL)`,
+    `PASSWORD_TOO_SHORT/LONG`, `INVALID_EMAIL/PASSWORD`, `EMAIL_NOT_VERIFIED`,
+    `CREDENTIAL_ACCOUNT_NOT_FOUND`, `BANNED_USER`, `TOO_MANY_REQUESTS`, `SESSION_EXPIRED`).
+    Unknown codes fall back to the library message when it is already Persian (covers the
+    admin plugin's custom `bannedUserMessage`), then to a generic message.
+17. `lib/actions.ts` now returns a discriminated union instead of throwing:
+    `{ status: "error", message, fieldErrors }` or `{ status: "success", role }`.
+    Zod issues are converted to per-field messages (`toFieldErrors`) and only the role is
+    sent back on success.
+18. `lib/validations.ts`: `loginSchema` no longer enforces a minimum length (only
+    "required"), `passwordField` caps at 50, email capped at 254, messages unified in
+    Persian, and `confirmPassword` is required.
+19. `LoginSubmitFn` / `RegisterSubmitFn`: apply `result.fieldErrors` with `setError(field)`,
+    show `result.message` at the root only when no field already shows the same sentence,
+    guard a missing role, and report a network failure separately from a credential
+    failure. Added the missing `"use client"` to `LoginSubmitFn`.
+20. Login/Register credential components: `role="alert"` on messages, `aria-invalid`,
+    `autoComplete` hints, `dir="ltr"` on email inputs, red borders on the register form
+    too. Register page's divider label corrected from «یا ورود با ایمیل» to
+    «یا ثبت نام با ایمیل».
+
+**Verification**
+
+- `POST /api/auth/sign-in/email` through the UI with a wrong password →
+  «ایمیل یا رمز عبور اشتباه است» appears above the form (was the generic message).
+- Register with an existing email → «این ایمیل قبلا ثبت شده است…» under the email field,
+  and after the de-duplication change it is no longer printed twice (root + field).
+- Empty register submit → per-field Persian messages (name, email, password, confirm
+  password).
+- `npx tsc --noEmit` → only the two pre-existing `__tests__` errors; `npx next build` →
+  exit 0; `npx eslint lib components/auth` → exit 0 with the one pre-existing warning.
+- Test accounts created during probing were deleted; the two real accounts
+  (`8p2lhdpgu@mozmail.com`, `kian9102@gmail.com`) were left untouched.
+
 ## Still open (not fixed, for whoever picks this up)
 
 - `pnpm test` cannot run: there is no `jest.config.*` and no setup file registering
   `@testing-library/jest-dom`, so the two test files are untyped and unrunnable.
-- `lib/admin-actions.ts` uses placeholder values instead of the validated form data and
-  compares the role against `"admin"` instead of `"ADMIN"`.
+- `lib/admin-actions.ts` uses placeholder values instead of the validated form data,
+  compares the role against `"admin"` instead of `"ADMIN"`, and still throws on validation
+  failure instead of returning field errors the way `lib/actions.ts` now does.
 - `app/proxy.ts` is dead scaffolding.
+- Google/GitHub sign-in is unconfigured by decision (no OAuth credentials); the buttons
+  render on both auth pages and will fail until client IDs are set.
 - Runtime pages need a real Postgres: either start the `doctor-salam-db` container
   (`docker start doctor-salam-db`) or point `DATABASE_URL` at another instance, then run
   `pnpm prisma migrate deploy` before signing in.

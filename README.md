@@ -154,6 +154,37 @@ prisma/
   migrations/               SQL migrations
 ```
 
+## Authentication and validation
+
+`/login` and `/register` post to the server actions `signIn` / `signup` in `lib/actions.ts`.
+Both validate with the shared Zod schemas in `lib/validations.ts` **on the client
+(`zodResolver`) and again on the server**, so a crafted request cannot skip the rules.
+
+Actions never throw for user mistakes. They return
+
+```ts
+{ status: "error", message: string, fieldErrors: Partial<Record<"name" | "email" | "password" | "confirmPassword", string>> }
+| { status: "success", role: string | null }
+```
+
+so the forms can put each sentence under the input it belongs to. better-auth errors are
+translated by `lib/auth-errors.ts`:
+
+| better-auth code | Message shown | Field |
+| --- | --- | --- |
+| `INVALID_EMAIL_OR_PASSWORD` | ایمیل یا رمز عبور اشتباه است | form (root) |
+| `USER_ALREADY_EXISTS(_USE_ANOTHER_EMAIL)` | این ایمیل قبلا ثبت شده است… | email |
+| `PASSWORD_TOO_SHORT` / `_LONG` | رمز عبور باید حداقل ۶ / حداکثر ۵۰ کاراکتر باشد | password |
+| `INVALID_EMAIL` | ایمیل معتبر نیست | email |
+| `EMAIL_NOT_VERIFIED` | ایمیل شما تایید نشده است… | email |
+| `BANNED_USER` | حساب شما مسدود شده است | form (root) |
+| `TOO_MANY_REQUESTS` | تعداد تلاش‌ها زیاد بود… | form (root) |
+
+Rules enforced: name 2–50 characters, valid email (max 254), password 6–50 characters on
+signup and only "required" on sign-in (existing accounts may be shorter), and
+`confirmPassword` must match. A missing role or a network failure gets its own message
+instead of the generic one.
+
 ## Notes
 
 - **pnpm must use `nodeLinker: hoisted`** (set in `pnpm-workspace.yaml`). Turbopack cannot

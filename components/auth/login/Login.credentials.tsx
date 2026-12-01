@@ -12,7 +12,10 @@ const LoginCredentials = () => {
     <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4">
       {/* Global Error Message */}
       {errors.root?.message && (
-        <div className="p-3 text-sm text-destructive bg-destructive/10 rounded-md text-center font-medium">
+        <div
+          role="alert"
+          className="p-3 text-sm text-destructive bg-destructive/10 rounded-md text-center font-medium"
+        >
           {errors.root?.message}
         </div>
       )}
@@ -22,12 +25,15 @@ const LoginCredentials = () => {
         <Input
           id="email"
           type="email"
+          dir="ltr"
+          autoComplete="email"
           placeholder="name@example.com"
+          aria-invalid={!!errors.email}
           className={errors.email ? "border-destructive" : ""}
           {...register("email")}
         />
         {errors.email && (
-          <p className="text-xs text-destructive font-medium">
+          <p role="alert" className="text-xs text-destructive font-medium">
             {errors.email.message}
           </p>
         )}
@@ -42,11 +48,13 @@ const LoginCredentials = () => {
         </div>
         <Password
           id="password"
+          autoComplete="current-password"
+          aria-invalid={!!errors.password}
           {...register("password")}
           className={errors.password ? "border-destructive" : ""}
         />
         {errors.password && (
-          <p className="text-xs text-destructive font-medium">
+          <p role="alert" className="text-xs text-destructive font-medium">
             {errors.password.message}
           </p>
         )}

@@ -1,9 +1,13 @@
 "use client";
+
 import { signup } from "@/lib/actions";
 import { registerSchema, type RegisterInput } from "@/lib/validations";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
+
+const NETWORK_ERROR_MESSAGE =
+  "ارتباط با سرور برقرار نشد. اتصال اینترنت خود را بررسی کنید";
 
 const RegisterSubmitFn = () => {
   const router = useRouter();
@@ -12,40 +16,46 @@ const RegisterSubmitFn = () => {
     register,
     handleSubmit,
     setError,
-    formState: { errors, isLoading, isSubmitting },
+    formState: { errors, isSubmitting },
   } = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
   });
 
   const onSubmit = async (data: RegisterInput) => {
-    try {
-      // `data` is already validated by zodResolver
-      const formdata = new FormData();
-      formdata.append("name", data.name);
-      formdata.append("email", data.email);
-      formdata.append("password", data.password);
+    // `data` is already validated by zodResolver.
+    const formdata = new FormData();
+    formdata.append("name", data.name);
+    formdata.append("email", data.email);
+    formdata.append("password", data.password);
 
-      // Call the signup action
+    try {
       const result = await signup(formdata);
 
-      // Handle the result
       if (result.status === "error") {
-        setError("root", {
-          message: "ثبت نام ناموفق بود. لطفا دوباره تلاش کنید",
-        });
+        const fieldMessages = Object.values(result.fieldErrors).filter(Boolean);
 
+        for (const [field, message] of Object.entries(result.fieldErrors)) {
+          if (message) {
+            setError(field as keyof RegisterInput, { type: "server", message });
+          }
+        }
+
+        // A field already shows this exact sentence; don't repeat it above the form.
+        if (fieldMessages.length === 0 || !fieldMessages.includes(result.message)) {
+          setError("root", { type: "server", message: result.message });
+        }
         return;
       }
 
       router.push("/");
-    } catch (err) {
-      // Handle the error
-      console.error(err);
-      setError("root", { message: "خطایی رخ داد. لطفا دوباره تلاش کنید." });
+      router.refresh();
+    } catch (error) {
+      console.error(error);
+      setError("root", { message: NETWORK_ERROR_MESSAGE });
     }
   };
 
-  return { register, handleSubmit, onSubmit, errors, isLoading, isSubmitting };
+  return { register, handleSubmit, onSubmit, errors, isSubmitting };
 };
 
 export default RegisterSubmitFn;
