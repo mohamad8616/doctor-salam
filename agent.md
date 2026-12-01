@@ -223,6 +223,66 @@ signature (TS2322). They are `async` + `await` again.
 
 ---
 
+---
+
+## Step 5 — `ECONNREFUSED` on signup / social sign-in
+
+**Symptom**
+
+```
+Error [PrismaClientKnownRequestError]: Invalid `db[model].create()` invocation
+  code: 'ECONNREFUSED', clientVersion: '7.2.0'
+POST /api/auth/sign-in/social 500
+Signup failed: … Invalid `db[model].findFirst()` invocation … code: 'ECONNREFUSED'
+```
+
+**Diagnosis**
+
+`ECONNREFUSED` is the driver failing to open a TCP connection, not a Prisma or
+better-auth problem. Checks:
+
+- `command -v psql pg_ctl initdb postgres` → all **MISSING**; `/usr/lib/postgresql` empty;
+  `systemctl is-active postgresql` → `inactive` and no Postgres unit exists.
+- `ss -ltn | grep 5432` → nothing listening.
+- `docker info` → daemon reachable, and the `postgres:16-alpine` image was already pulled.
+
+So no PostgreSQL server was installed or running on this machine at all;  the app had
+nothing to connect to.
+
+**Fix**
+
+13. Started a project-local Postgres 16 container (no system-wide install, no sudo):
+
+    ```bash
+    docker run -d --name doctor-salam-db \
+      -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres \
+      -e POSTGRES_DB=doctor_salam \
+      -p 5432:5432 -v doctor_salam_pgdata:/var/lib/postgresql/data \
+      --restart unless-stopped postgres:16-alpine
+    ```
+
+    It matches the placeholder `DATABASE_URL` in `.env`, and `--restart unless-stopped`
+    plus the named volume keep the data across reboots.
+
+14. `npx prisma migrate deploy` → all six migrations applied; `npx prisma generate` →
+    exit 0. Tables present: `user`, `session`, `account`, `verification`,
+    `DoctorProfile`, `Appointment`, `Prescription`, `_prisma_migrations` (plus a leftover
+    `Blog` table that no model declares).
+
+15. Documented the container and the `ECONNREFUSED` symptom in `README.md` →
+    Troubleshooting.
+
+**Verification**
+
+- `POST /api/auth/sign-up/email` against the running dev server (pid 346760, port 3000,
+  cwd = this project) → **HTTP 200**, JSON with `"role":"PATIENT"` and a session token.
+- `select email, role from "user"` → the new row existed, so better-auth's Prisma adapter is
+  writing through `PrismaPg` correctly.
+- The smoke-test account and its session were deleted afterwards; `user` and `session` are
+  back to 0 rows.
+- The already-running dev server needed no restart — the pg pool reconnects on the next
+  request.
+
 ## Still open (not fixed, for whoever picks this up)
 
 - `pnpm test` cannot run: there is no `jest.config.*` and no setup file registering
@@ -230,7 +290,8 @@ signature (TS2322). They are `async` + `await` again.
 - `lib/admin-actions.ts` uses placeholder values instead of the validated form data and
   compares the role against `"admin"` instead of `"ADMIN"`.
 - `app/proxy.ts` is dead scaffolding.
-- Runtime pages need a real Postgres: point `DATABASE_URL` at a running instance and run
+- Runtime pages need a real Postgres: either start the `doctor-salam-db` container
+  (`docker start doctor-salam-db`) or point `DATABASE_URL` at another instance, then run
   `pnpm prisma migrate deploy` before signing in.
 - `.env.example` only lists `DATABASE_URL`; `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`,
   `NEXT_PUBLIC_APP_URL` and the optional OAuth keys are documented in the README but not

@@ -170,6 +170,27 @@ prisma/
 
 ## Troubleshooting
 
+**Signup or sign-in returns 500 with `PrismaClientKnownRequestError … code: 'ECONNREFUSED'`**
+
+Nothing is listening on the host/port in `DATABASE_URL`. The schema is fine; the database
+is simply not running. On this machine Postgres was not installed system-wide, so it runs
+in a Docker container:
+
+```bash
+# create it once
+# docker run -d --name doctor-salam-db \
+#   -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=doctor_salam \
+#   -p 5432:5432 -v doctor_salam_pgdata:/var/lib/postgresql/data \
+#   --restart unless-stopped postgres:16-alpine
+
+docker start doctor-salam-db        # later on
+docker exec doctor-salam-db pg_isready -U postgres -d doctor_salam
+pnpm prisma migrate deploy          # apply any pending migration
+```
+
+Running `docker start` is enough; the dev server reconnects on the next request, no restart
+needed.
+
 Both problems below were hit on this machine and are fixed in the repository; the notes are
 here in case a fresh clone reintroduces them.
 
