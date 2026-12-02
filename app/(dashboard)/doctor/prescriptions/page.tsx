@@ -1,41 +1,114 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { EmptyList } from "@/components/dashboard/EmptyList";
+import { NoDoctorProfile } from "@/components/dashboard/NoDoctorProfile";
+import { PageHeader } from "@/components/dashboard/PageHeader";
+import { PrescriptionForm } from "@/components/dashboard/PrescriptionForm";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { getCurrentDoctorProfile } from "@/lib/doctor-profile";
+import { formatDateTime } from "@/lib/format";
+import { prisma } from "@/prisma/prisma";
+import { Home } from "lucide-react";
+import Link from "next/link";
 
-export default function DoctorPrescriptionsPage() {
+export default async function DoctorPrescriptionsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ appointment?: string }>;
+}) {
+  const profile = await getCurrentDoctorProfile();
+  if (!profile) return <NoDoctorProfile />;
+
+  const { appointment: selectedAppointment } = await searchParams;
+
+  const [appointments, prescriptions] = await Promise.all([
+    prisma.appointment.findMany({
+      where: {
+        doctorId: profile.id,
+        status: { in: ["CONFIRMED", "COMPLETED"] },
+      },
+      orderBy: { scheduledAt: "desc" },
+      include: { patient: { select: { name: true } } },
+      take: 50,
+    }),
+    prisma.prescription.findMany({
+      where: { doctorId: profile.id },
+      orderBy: { issuedAt: "desc" },
+      include: { patient: { select: { name: true } } },
+    }),
+  ]);
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">نسخه‌های پزشکی</h1>
-          <p className="text-muted-foreground">
-            مدیریت و ایجاد نسخه‌های پزشکی
-          </p>
-        </div>
-        <Button>
-          <Plus className="mr-2 h-4 w-4" />
-          ایجاد نسخه جدید
-        </Button>
-      </div>
+      <PageHeader
+        title="نسخه‌های پزشکی"
+        description="برای بیماران پذیرش‌شده نسخه بنویسید و نسخه‌های قبلی را ببینید"
+        actions={
+          <Button asChild variant="outline">
+            <Link href="/">
+              <Home className="h-4 w-4" aria-hidden="true" />
+              صفحه اصلی
+            </Link>
+          </Button>
+        }
+      />
 
       <Card>
         <CardHeader>
-          <CardTitle>لیست نسخه‌ها</CardTitle>
+          <CardTitle className="text-lg">نوشتن نسخه جدید</CardTitle>
           <CardDescription>
-            تمام نسخه‌های ایجاد شده
+            تشخیص بیماری و داروهای تجویزی را وارد کنید؛ نسخه در پنل بیمار نمایش داده می‌شود.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-muted-foreground">
-            در حال بارگذاری...
-          </p>
+          <PrescriptionForm
+            defaultAppointmentId={selectedAppointment}
+            appointments={appointments.map((appointment) => ({
+              id: appointment.id,
+              patientName: appointment.patient.name,
+              scheduledAt: formatDateTime(appointment.scheduledAt),
+            }))}
+          />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">نسخه‌های ثبت‌شده</CardTitle>
+          <CardDescription>تمام نسخه‌هایی که برای بیماران خود نوشته‌اید</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {prescriptions.length > 0 ? (
+            <ul className="divide-y">
+              {prescriptions.map((prescription) => (
+                <li key={prescription.id} className="space-y-2 py-4 text-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-medium">
+                      {prescription.patient.name} — {prescription.diagnosis ?? "بدون تشخیص"}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {formatDateTime(prescription.issuedAt)}
+                    </p>
+                  </div>
+                  <p className="whitespace-pre-line text-muted-foreground">
+                    {prescription.notes}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyList
+              title="هنوز نسخه‌ای ننوشته‌اید"
+              description="پس از پذیرش بیمار، از فرم بالا برای او نسخه ثبت کنید."
+            />
+          )}
         </CardContent>
       </Card>
     </div>
   );
 }
-
-
-
-
-

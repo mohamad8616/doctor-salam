@@ -8,9 +8,9 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // const router = useRouter();
   const session = await getSession();
-  if (!session?.session) redirect("/login");
+  // Scenario 8: signed-out visitor — the login page explains why they landed there.
+  if (!session?.session) redirect("/login?reason=login-required");
 
   const userRole = session.role!;
 

@@ -98,6 +98,9 @@ model DoctorProfile {
   licenseId   String?
   verified    Boolean  @default(false)
 
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
   appointments Appointment[]
   prescriptions Prescription[]
   blogs        Blog[]
@@ -145,7 +148,25 @@ model Prescription {
   appointment   Appointment? @relation(fields: [appointmentId], references: [id])
 
   notes         String
+  diagnosis     String?
   issuedAt      DateTime @default(now())
+
+  @@index([doctorId])
+  @@index([patientId])
+}
+
+// Medical categories (specialties) that the admin manages; doctors pick one.
+model Category {
+  id          String  @id @default(cuid())
+  name        String  @unique
+  description String?
+
+  doctors DoctorProfile[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("category")
 }
 
 model Blog {

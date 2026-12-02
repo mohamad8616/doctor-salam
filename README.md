@@ -8,23 +8,43 @@ and built with Tailwind CSS 4 and shadcn/ui components.
 
 - Email/password sign-up and sign-in (better-auth), plus optional Google/GitHub sign-in.
 - Three roles with separate dashboards: `PATIENT`, `DOCTOR` and `ADMIN`.
-- Patients: browse doctors, book an appointment, view their appointments.
-- Doctors: dashboard, appointments, prescriptions, profile.
-- Admins: dashboard, doctors, patients, appointments management.
+- Patients: book an appointment with any doctor, follow its status, and read the
+  prescriptions written for them.
+- Doctors: accept (or wait on) patients who requested an appointment, close a visit, and
+  write a prescription (diagnosis + medications) for a patient.
+- Admins: add a doctor manually, promote a patient to doctor, manage the medical
+  categories, and see every appointment.
+- Every dashboard has a «بازگشت به صفحه اصلی» button back to the public site.
 - Light/dark theme, Persian typography (`Vazirmatn`), responsive navbar and sidebar.
 
 ### Roles and routes
 
 | Role      | Dashboard                    | Other pages                                        |
 | --------- | ---------------------------- | -------------------------------------------------- |
-| `PATIENT` | `/patient/dashboard`         | `/patient/appointments`, `/patient/book`           |
-| `DOCTOR`  | `/doctor/dashboard`          | `/doctor/appointments`, `/doctor/prescriptions`, `/doctor/profile` |
-| `ADMIN`   | `/admin/dashboard`           | `/admin/doctors`, `/admin/patients`, `/admin/appointments` |
+| `PATIENT` | `/patient/dashboard`         | `/patient/appointments`, `/patient/book`, `/patient/prescriptions` |
+| `DOCTOR`  | `/doctor/dashboard`          | `/doctor/patients`, `/doctor/appointments`, `/doctor/prescriptions`, `/doctor/profile` |
+| `ADMIN`   | `/admin/dashboard`           | `/admin/doctors`, `/admin/patients`, `/admin/categories`, `/admin/appointments` |
 | everyone  | —                            | `/`, `/about`, `/find`, `/login`, `/register`      |
 
 The `(dashboard)` layout redirects unauthenticated visitors to `/login` and passes the
-session role to the sidebar; `requireRole(role)` in `lib/utils.ts` guards individual
-server actions.
+session role to the sidebar; each role has its own layout
+(`app/(dashboard)/{admin,doctor,patient}/layout.tsx`) that renders a 403 page instead of
+another role's content. Every server action re-checks the session and role before writing
+(`requireAdmin` in `lib/admin-actions.ts`, `requireDoctor` in `lib/doctor-actions.ts`,
+`requirePatient` in `lib/patient-actions.ts`).
+
+### Dashboards and workflows
+
+| Role | Dashboard shows | Actions available |
+| --- | --- | --- |
+| Patient | upcoming/past appointment counts, prescription count, next appointment, latest prescriptions | book (`/patient/book`), read appointments and prescriptions |
+| Doctor | waiting requests, today's appointments, patient count, prescription count | accept a waiting patient, close a visit (`/doctor/patients`, `/doctor/appointments`), write a prescription (`/doctor/prescriptions`) |
+| Admin | doctor/patient/appointment/category counts, latest appointments | add a doctor with an initial password and specialty, promote a patient to doctor by picking a category, create/delete categories, review all appointments |
+
+Flow of an appointment: a patient books → status `PENDING` → the doctor accepts it →
+`CONFIRMED` → the doctor writes the prescription, which also closes the visit
+(`COMPLETED`). A doctor only ever sees the appointments whose `doctorId` is their own
+`DoctorProfile`; an admin cannot accept or prescribe on a doctor's behalf.
 
 ## Tech stack
 
@@ -105,12 +125,17 @@ Open http://localhost:3000.
 | ---------------- | ---------------------------------------------------------- |
 | `User`           | account, role (`PATIENT`/`DOCTOR`/`ADMIN`), ban fields     |
 | `Session`, `Account`, `Verification` | better-auth internals (mapped to lowercase tables) |
-| `DoctorProfile`  | specialty, verification flag, one-to-one with a doctor user |
+| `DoctorProfile`  | specialty, license, verification flag, optional `Category`, one-to-one with a doctor user |
+| `Category`       | admin-managed medical categories (name unique, optional description) |
 | `Appointment`    | patient ↔ doctor booking with `scheduledAt`, status, reason |
-| `Prescription`   | attached to an appointment: diagnosis, medications, instructions |
+| `Prescription`   | attached to an appointment: `diagnosis` + `notes` (medications and advice) |
 
-Role changes go through the transaction in `promoteToDoctor()`
-(`lib/admin-actions.ts`), which updates the user and creates the profile atomically.
+Role changes go through the transaction in `promoteToDoctor()` (`lib/admin-actions.ts`),
+which updates the user to `DOCTOR` and upserts a `DoctorProfile` with the chosen category
+atomically. Adding a doctor manually (`addDoctor`) creates the better-auth account first and
+deletes it again if the profile cannot be written, so no half-created doctor account is left
+behind. Deleting a category only clears `DoctorProfile.categoryId` (`onDelete: SetNull`);
+the doctor keeps the account and the specialty text.
 
 ## Scripts
 
@@ -140,16 +165,21 @@ components/
   navbar/ footer/           site chrome
   ui/                       shadcn/ui primitives
 lib/
-  auth.ts                   better-auth server instance
+  auth.ts                   better-auth server instance (admin plugin + role map)
   auth-client.ts            browser auth client
   actions.ts                server actions: signup, signIn, getSession
-  admin-actions.ts          admin server actions
+  admin-actions.ts          admin actions: addDoctor, promoteToDoctor, categories
+  doctor-actions.ts         doctor actions: acceptPatient, completeAppointment, issuePrescription
+  patient-actions.ts        patient action: bookAppointment
   validations.ts            Zod schemas shared by actions and forms
+  form-state.ts             shared `FormState` + field-error helpers
+  doctor-profile.ts         loads the signed-in doctor's profile
+  format.ts                 Persian date formatting
   types.ts                  session and Prisma-derived types
   utils.ts                  `cn()`, `requireRole()`, `isDoctor()`
 prisma/
   schema.prisma             models: User, Session, Account, Verification,
-                            DoctorProfile, Appointment, Prescription
+                            DoctorProfile, Category, Appointment, Prescription
   prisma.ts                 PrismaClient with the pg driver adapter
   migrations/               SQL migrations
 ```
@@ -185,6 +215,36 @@ signup and only "required" on sign-in (existing accounts may be shorter), and
 `confirmPassword` must match. A missing role or a network failure gets its own message
 instead of the generic one.
 
+**Dashboard forms** follow the same shape through `lib/form-state.ts`: server actions accept
+`(previousState, formData)`, validate with the shared Zod schema, and return
+`{ status: "success" | "error", message, fieldErrors }`. The client components use
+`useActionState`, print `fieldErrors[name]` under the matching `Field`, show the general
+message with `role="alert"`, disable the submit button while pending, and reset the form
+after success. Every action also refuses a missing session, a wrong role, or a record that
+does not belong to the signed-in user (for example a doctor touching another doctor's
+appointment).
+
+## Error, empty and access states
+
+Every failure has its own screen (all built on `components/ui/status-page.tsx`, each with a
+«بازگشت به صفحه قبل» button that falls back to a sensible page):
+
+| Scenario | File | Message |
+| --- | --- | --- |
+| Address does not exist | `app/not-found.tsx` | این صفحه وجود ندارد |
+| Unknown page inside the dashboard | `app/(dashboard)/not-found.tsx` | این صفحه در داشبورد وجود ندارد (+ link to your own dashboard) |
+| Unknown search category | `app/find/not-found.tsx` | این دسته‌بندی وجود ندارد (+ list of valid categories) |
+| Known category with no data | `app/find/[category]/page.tsx` | {دسته}: هنوز موردی ثبت نشده است |
+| Page crashed | `app/error.tsx` | database / network / permission / unknown wording, retry + error code |
+| Dashboard page crashed | `app/(dashboard)/error.tsx` | خطا در بارگذاری داشبورد: … |
+| Signed out | `app/(dashboard)/layout.tsx` | redirect to `/login?reason=login-required` with a notice |
+| Wrong role | `app/(dashboard)/{admin,doctor,patient}/layout.tsx` | این بخش مخصوص مدیران / پزشکان / بیماران است |
+
+`lib/error-messages.ts` decides which error wording applies by classifying the thrown
+error (Prisma connection errors like `ECONNREFUSED`/`P1001`, fetch failures, `Forbidden`),
+and never shows technical text to the user — the Next error digest is shown only as a code
+to quote to support.
+
 ## Notes
 
 - **pnpm must use `nodeLinker: hoisted`** (set in `pnpm-workspace.yaml`). Turbopack cannot
@@ -194,6 +254,11 @@ instead of the generic one.
 - **Prisma 7 has no `url` in `schema.prisma`.** The datasource URL comes from
   `prisma.config.ts`, and the runtime client is constructed in `prisma/prisma.ts` with
   `PrismaPg`.
+- **The admin plugin authorizes with its own role map.** Roles stored in the database are
+  uppercase (`PATIENT`/`DOCTOR`/`ADMIN`), so `lib/auth.ts` passes an explicit
+  `roles: { ADMIN, DOCTOR, PATIENT }` access-control map to `admin({ … })`. Without it
+  `auth.api.createUser` (used by "add doctor") answers `403 You are not allowed to create
+  users`, even though the caller is an admin.
 - **Running the tests:** `components/ui/__tests__` exists but the repository has no
   `jest.config` yet, so `pnpm test` does not run a suite. `@testing-library/jest-dom`
   matchers are also not registered for TypeScript, which is why `tsc --noEmit` reports
@@ -243,10 +308,13 @@ in that file.
 
 - No Jest config / setup file, so `pnpm test` runs nothing and `tsc --noEmit` fails on
   `components/ui/__tests__/*` (jest-dom matchers are untested by the type checker).
-- `lib/admin-actions.ts` still uses placeholder request bodies instead of the validated
-  form data and compares the role to `"admin"` rather than `"ADMIN"`.
+- `/doctor/profile` is still a placeholder card: a doctor cannot edit their specialty,
+  bio or license from the UI yet (admins set the specialty when adding/promoting).
+- Admin category management supports create and delete, not rename/edit.
 - `app/proxy.ts` is unused scaffolding (empty matcher, redirects to a non-existent
   `/sign-in` route).
+- The public `/find` categories are a static list in `lib/find-categories.ts` and are not
+  linked to the admin-managed `Category` table yet.
 - `.env.example` currently lists only `DATABASE_URL`.
 
 ## Deployment

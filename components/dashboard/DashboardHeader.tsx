@@ -12,7 +12,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth-client";
-import { LogOut, Settings, User } from "lucide-react";
+import { Home, LogOut, Settings, User } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 export function DashboardHeader() {
@@ -38,7 +39,14 @@ export function DashboardHeader() {
         <div className="flex items-center gap-4">
           <h1 className="text-xl font-bold">سیستم نوبت دهی آنلاین</h1>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4">
+          {/* Always-visible way out of the dashboard, back to the public site. */}
+          <Button asChild variant="outline" size="sm">
+            <Link href="/" aria-label="بازگشت به صفحه اصلی">
+              <Home className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">صفحه اصلی</span>
+            </Link>
+          </Button>
           <ThemeToggle />
           {session?.user && (
             <DropdownMenu>

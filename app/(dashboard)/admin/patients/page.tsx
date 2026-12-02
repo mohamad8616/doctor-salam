@@ -1,33 +1,87 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { EmptyList } from "@/components/dashboard/EmptyList";
+import { PageHeader } from "@/components/dashboard/PageHeader";
+import { PromotePatientForm } from "@/components/dashboard/PromotePatientForm";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { formatDate } from "@/lib/format";
+import { prisma } from "@/prisma/prisma";
+import { Home } from "lucide-react";
+import Link from "next/link";
 
-export default function AdminPatientsPage() {
+export default async function AdminPatientsPage() {
+  const [patients, categories] = await Promise.all([
+    prisma.user.findMany({
+      where: { role: "PATIENT" },
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        createdAt: true,
+        _count: { select: { appointments: true } },
+      },
+    }),
+    prisma.category.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+  ]);
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">مدیریت بیماران</h1>
-        <p className="text-muted-foreground">
-          مدیریت و مشاهده لیست بیماران
-        </p>
-      </div>
+      <PageHeader
+        title="مدیریت بیماران"
+        description="مشاهده بیماران و ارتقای آن‌ها به پزشک"
+        actions={
+          <Button asChild variant="outline">
+            <Link href="/">
+              <Home className="h-4 w-4" aria-hidden="true" />
+              صفحه اصلی
+            </Link>
+          </Button>
+        }
+      />
 
       <Card>
         <CardHeader>
-          <CardTitle>لیست بیماران</CardTitle>
+          <CardTitle className="text-lg">لیست بیماران</CardTitle>
           <CardDescription>
-            تمام بیماران ثبت نام شده در سیستم
+            برای ارتقا، دسته‌بندی تخصص را انتخاب کنید؛ حساب کاربری بیمار به پزشک تغییر می‌کند.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-muted-foreground">
-            در حال بارگذاری...
-          </p>
+          {patients.length > 0 ? (
+            <ul className="divide-y">
+              {patients.map((patient) => (
+                <li
+                  key={patient.id}
+                  className="flex flex-col gap-3 py-4 lg:flex-row lg:items-center lg:justify-between"
+                >
+                  <div className="space-y-1 text-sm">
+                    <p className="font-medium">{patient.name}</p>
+                    <p className="text-muted-foreground" dir="ltr">
+                      {patient.email}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {patient._count.appointments} نوبت — عضویت از{" "}
+                      {formatDate(patient.createdAt)}
+                    </p>
+                  </div>
+                  <PromotePatientForm userId={patient.id} categories={categories} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyList
+              title="بیماری در سیستم نیست"
+              description="با ثبت‌نام کاربران جدید، بیماران در این بخش نمایش داده می‌شوند."
+            />
+          )}
         </CardContent>
       </Card>
     </div>
   );
 }
-
-
-
-
-

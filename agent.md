@@ -345,13 +345,159 @@ nothing to connect to.
 - Test accounts created during probing were deleted; the two real accounts
   (`8p2lhdpgu@mozmail.com`, `kian9102@gmail.com`) were left untouched.
 
+---
+
+## Step 7 — Scenario-specific error and empty states
+
+**Request**
+
+Every failure/empty case must have its **own** message (not one generic page), plus an easy
+way back for non-technical users. Example reported: `/specialties/gastroenterology` returned
+the default English Next 404.
+
+**Root cause**
+
+Nothing handled failures: there was no `not-found.tsx`, `error.tsx` or `loading.tsx` anywhere
+in `app/`, so Next rendered its built-in page. The search cards also linked to
+`/find/hospitals` etc. that did not exist, and the dashboard had no role check at all (a
+patient could open `/admin/dashboard`).
+
+**New shared pieces**
+
+21. `components/ui/status-page.tsx` — one layout for all status screens (optional code,
+    icon, title, description, hint, action row, optional extra block).
+22. `components/ui/back-button.tsx` — client «بازگشت به صفحه قبل» button using
+    `router.back()`, falling back to a route when there is no history.
+23. `lib/error-messages.ts` — `describeError()` classifies a thrown error as
+    `database` / `network` / `forbidden` / `unknown` and returns title + description.
+24. `lib/find-categories.ts` — the search categories extracted from `app/find/page.tsx` so
+    the cards, the category route and the 404 page share one list.
+
+**One message per scenario**
+
+| Scenario | Where | Message |
+| --- | --- | --- |
+| Address does not exist | `app/not-found.tsx` (404) | «این صفحه وجود ندارد» + بازگشت / صفحه اصلی / جستجو |
+| Unknown page inside dashboard | `app/(dashboard)/not-found.tsx` | «این صفحه در داشبورد وجود ندارد» + بازگشت به داشبورد خودم |
+| Unknown search category | `app/find/not-found.tsx` | «این دسته‌بندی وجود ندارد» + list of valid categories |
+| Valid category, nothing registered | `app/find/[category]/page.tsx` | «{دسته}: هنوز موردی ثبت نشده است» |
+| Page crashed (site) | `app/error.tsx` | database / network / forbidden / unknown message + تلاش دوباره + کد خطا |
+| Page crashed (dashboard) | `app/(dashboard)/error.tsx` | «خطا در بارگذاری داشبورد: …» + reassurance that data is not lost |
+| Signed out opening a dashboard | `app/(dashboard)/layout.tsx` redirect | `/login?reason=login-required` → notice «برای دیدن داشبورد ابتدا وارد حساب خود شوید» |
+| Wrong role | `app/(dashboard)/{admin,doctor,patient}/layout.tsx` (403) | «این بخش مخصوص مدیران سیستم / پزشکان / بیماران است» + بازگشت به داشبورد من |
+
+`app/find/page.tsx` now navigates with `next/link` to `/find/<slug>` instead of the
+non-existent hardcoded hrefs.
+
+**Verification (dev server on :3000)**
+
+| URL | Result |
+| --- | --- |
+| `/specialties/gastroenterology` | HTTP 404, «این صفحه وجود ندارد», «بازگشت به صفحه قبل» |
+| `/find/does-not-exist` | HTTP 404, «این دسته‌بندی وجود ندارد» |
+| `/find/hospitals` | HTTP 200, «هنوز موردی ثبت نشده است» |
+| `/admin/dashboard` signed out | 307 → `/login?reason=login-required`, notice rendered |
+| `/admin/dashboard` as a PATIENT | «این بخش مخصوص مدیران سیستم است» + «بازگشت به داشبورد من» |
+
+`npx next build` → exit 0 (new routes `/find/[category]` and the three role layouts
+listed). `npx eslint app components lib` → exit 0 (same single pre-existing warning).
+`npx tsc --noEmit` → only the two pre-existing `__tests__` errors. A transient Google Fonts
+fetch failure made one build fail and a second one hang; the third run succeeded once
+`fonts.googleapis.com` answered again — no code change involved. The temporary PATIENT
+account used for the 403 check was deleted afterwards (`user` back to the 2 real accounts).
+
+## Step 8 — Role dashboards, doctor workflow, admin management
+
+**Request**
+
+Three roles, each with its own dashboard and the standard items for that role. A button back
+to the public site from the dashboard. Doctors must be able to accept a patient from their
+patient list and write a prescription for the patient's condition. Admins must be able to
+promote a patient to doctor, add a doctor manually, and manage the categories.
+
+The dashboards were static placeholders: every list said «در حال بارگذاری…» and every count
+was hardcoded `0`; there was no way to create data at all.
+
+**Schema** (`prisma/schema.prisma`, migration `20261201204432_add_categories_and_prescription_diagnosis`)
+
+25. New `Category` model (unique `name`, optional `description`, mapped to table
+    `category`) plus `DoctorProfile.categoryId` → `Category` with `onDelete: SetNull`.
+26. `Prescription.diagnosis String?` added (the form asks for diagnosis separately from the
+    medication text in `notes`) and indexes on `doctorId` / `patientId`.
+
+Applied with `npx prisma migrate dev --name add_categories_and_prescription_diagnosis`
+(exit 0), followed by `npx prisma generate` — the first `tsc` run after the migration still
+saw the old client types until generate ran.
+
+**Server actions (all return `FormState`, never throw)**
+
+27. `lib/form-state.ts` — shared `FormState`, `failure()`, `success()`, `fieldErrorsOf()`,
+    `optionalText()` (turns an empty `FormData` value into `undefined` for `.optional()`).
+28. `lib/validations.ts` — added `createDoctorSchema`, `categorySchema`, `bookingSchema`,
+    `prescriptionFormSchema` and their input types; all messages in Persian.
+29. `lib/admin-actions.ts` — rewritten. `requireAdmin()` session+role gate, then:
+    - `addDoctor`: validates, creates the better-auth user (`auth.api.createUser` with
+      `role` set through `data` because the plugin's body type only advertises
+      `"admin" | "user"`), writes the `DoctorProfile`, and deletes the account again if the
+      profile write fails.
+    - `promoteToDoctor`: role + profile in one `$transaction`, refuses admins/already-doctors.
+    - `createCategory` / `deleteCategory`: unique-name check, `SetNull` on delete.
+30. `lib/doctor-actions.ts` — `acceptPatient` (PENDING → CONFIRMED, only the owning doctor),
+    `completeAppointment` (CONFIRMED → COMPLETED), `issuePrescription` (creates the
+    prescription and closes the visit in one transaction).
+31. `lib/patient-actions.ts` — `bookAppointment`: future date, existing doctor, no double
+    booking of the same slot; creates a `PENDING` appointment.
+32. `lib/doctor-profile.ts` — `getCurrentDoctorProfile()` for the doctor pages.
+
+**`403 You are not allowed to create users`**
+
+`auth.api.createUser` authorizes with the admin plugin's **access-control role map** (default
+keys are `admin`/`user`), while this project stores uppercase roles. `adminRoles: ["ADMIN"]`
+is not that map. Fix in `lib/auth.ts`: a `createAccessControl` statement plus
+`roles: { ADMIN: …, DOCTOR: …, PATIENT: … }` passed to `admin({ … })`. Verified: the same
+form then created the doctor account and profile.
+
+**UI**
+
+33. New components under `components/dashboard/`: `AddDoctorForm`, `PromotePatientForm`,
+    `CategoryForm`, `DeleteCategoryButton`, `PrescriptionForm`, `BookingForm`,
+    `AppointmentActions`, `AppointmentStatusBadge`, `PageHeader`, `EmptyList`,
+    `NoDoctorProfile`; shared `components/ui/field.tsx` and `components/ui/native-select.tsx`.
+34. Rewrote the six placeholder pages and added `/doctor/patients`, `/admin/categories`,
+    `/patient/prescriptions`; all lists now query Prisma, with empty states that explain the
+    next step.
+35. Sidebar items per role (`doctor/patients`, `admin/categories`, `patient/prescriptions`);
+    `DashboardHeader` gained a «بازگشت به صفحه اصلی» link (icon-only under `sm`, with an
+    `aria-label`), and every dashboard/page header has the same button.
+
+**Verification (temporary accounts, dev server on `127.0.0.1:3100`)**
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` | no new errors (only the two pre-existing `__tests__` ones) |
+| `npx eslint` | exit 0 |
+| `npx next build` | exit 0; `/doctor/patients`, `/admin/categories`, `/patient/prescriptions` in the route list |
+| Admin: dashboard | real counts (1 doctor / 4 patients / 1 appointment) |
+| Admin: create category | «دسته‌بندی «قلب و عروق» ساخته شد.» and it appears in the list |
+| Admin: add doctor | «پزشک دکتر سارا محمدی با موفقیت اضافه شد.»; DB row `role=DOCTOR` + profile with the category |
+| Admin: promote patient | patient disappears from the list; DB `role=DOCTOR` + profile with the category |
+| Doctor: accept | pending count 1 → 0, request list becomes empty |
+| Doctor: prescription | «نسخه برای بیمار آزمایشی ثبت شد.» and the prescription appears in the list |
+| Patient: dashboard | past 1, prescriptions 1, latest prescription rendered |
+| Patient: booking | «درخواست نوبت با … ثبت شد و در انتظار تایید پزشک است.» |
+| Patient: prescriptions | `/patient/prescriptions` 200 and shows the diagnosis |
+| Header home link | navigates to `/` |
+
+Test accounts (`e2e.*@example.com`), the test category, appointment and prescription were
+deleted afterwards; the database is back to the two real accounts with no appointments,
+prescriptions, categories or doctor profiles.
+
 ## Still open (not fixed, for whoever picks this up)
 
 - `pnpm test` cannot run: there is no `jest.config.*` and no setup file registering
   `@testing-library/jest-dom`, so the two test files are untyped and unrunnable.
-- `lib/admin-actions.ts` uses placeholder values instead of the validated form data,
-  compares the role against `"admin"` instead of `"ADMIN"`, and still throws on validation
-  failure instead of returning field errors the way `lib/actions.ts` now does.
+- `/doctor/profile` is still a placeholder card (no editing of specialty/bio/license yet).
+- Categories can be created and deleted but not renamed.
 - `app/proxy.ts` is dead scaffolding.
 - Google/GitHub sign-in is unconfigured by decision (no OAuth credentials); the buttons
   render on both auth pages and will fail until client IDs are set.

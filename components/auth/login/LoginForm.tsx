@@ -5,12 +5,22 @@ import Link from "next/link";
 import LoginCredentials from "./Login.credentials";
 import LoginSocialProvider from "./Login.social.provider";
 
-export function LoginForm() {
+export function LoginForm({ notice }: { notice?: string }) {
   return (
     <div className="w-full lg:grid lg:min-h-150 lg:grid-cols-2  h-screen overflow-hidden ">
       {/* SECTION 1: The Login Form (Left on LTR, Right on RTL) */}
       <div className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 w-11/12 mx-auto sm:w-full">
         <div className="mx-auto grid w-full max-w-100 gap-6">
+          {/* Why the user was sent here (e.g. signed out) */}
+          {notice && (
+            <div
+              role="status"
+              className="rounded-md border border-primary/20 bg-primary/5 p-3 text-center text-sm text-muted-foreground"
+            >
+              {notice}
+            </div>
+          )}
+
           {/* Header Text */}
           <div className="grid gap-2 text-center">
             <h1 className="text-3xl font-bold tracking-tight">ورود به حساب</h1>

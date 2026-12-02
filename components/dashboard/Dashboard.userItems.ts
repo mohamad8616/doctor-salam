@@ -1,4 +1,13 @@
-import { LayoutDashboard, Stethoscope, Users, Calendar, FileText, User, ClipboardList } from "lucide-react";
+import {
+  Calendar,
+  ClipboardList,
+  FileText,
+  FolderTree,
+  LayoutDashboard,
+  Stethoscope,
+  User,
+  Users,
+} from "lucide-react";
 
 export const adminMenuItems = [
   {
@@ -17,6 +26,11 @@ export const adminMenuItems = [
     icon: Users,
   },
   {
+    title: "دسته‌بندی‌ها",
+    href: "/admin/categories",
+    icon: FolderTree,
+  },
+  {
     title: "نوبت‌ها",
     href: "/admin/appointments",
     icon: Calendar,
@@ -28,6 +42,11 @@ export const doctorMenuItems = [
     title: "داشبورد",
     href: "/doctor/dashboard",
     icon: LayoutDashboard,
+  },
+  {
+    title: "بیماران من",
+    href: "/doctor/patients",
+    icon: Users,
   },
   {
     title: "نوبت‌ها",
@@ -61,5 +80,10 @@ export const patientMenuItems = [
     title: "رزرو نوبت",
     href: "/patient/book",
     icon: ClipboardList,
+  },
+  {
+    title: "نسخه‌های من",
+    href: "/patient/prescriptions",
+    icon: FileText,
   },
 ];

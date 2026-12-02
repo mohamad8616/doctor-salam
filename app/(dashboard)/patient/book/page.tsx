@@ -1,33 +1,53 @@
+import { BookingForm } from "@/components/dashboard/BookingForm";
+import { PageHeader } from "@/components/dashboard/PageHeader";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { prisma } from "@/prisma/prisma";
+import { Home } from "lucide-react";
+import Link from "next/link";
 
-export default function PatientBookPage() {
+export default async function PatientBookPage() {
+  const doctors = await prisma.doctorProfile.findMany({
+    orderBy: { user: { name: "asc" } },
+    select: {
+      id: true,
+      specialty: true,
+      user: { select: { name: true } },
+    },
+  });
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">رزرو نوبت</h1>
-        <p className="text-muted-foreground">
-          انتخاب پزشک و زمان نوبت
-        </p>
-      </div>
+      <PageHeader
+        title="رزرو نوبت"
+        description="پزشک، تاریخ و ساعت مراجعه را انتخاب کنید"
+        actions={
+          <Button asChild variant="outline">
+            <Link href="/">
+              <Home className="h-4 w-4" aria-hidden="true" />
+              صفحه اصلی
+            </Link>
+          </Button>
+        }
+      />
 
       <Card>
         <CardHeader>
-          <CardTitle>فرم رزرو نوبت</CardTitle>
+          <CardTitle className="text-lg">فرم درخواست نوبت</CardTitle>
           <CardDescription>
-            انتخاب پزشک، تاریخ و زمان نوبت
+            درخواست شما با وضعیت «در انتظار تایید» ثبت می‌شود و پزشک آن را می‌پذیرد.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-muted-foreground">
-            فرم رزرو نوبت
-          </p>
+          <BookingForm
+            doctors={doctors.map((doctor) => ({
+              id: doctor.id,
+              name: doctor.user.name,
+              specialty: doctor.specialty,
+            }))}
+          />
         </CardContent>
       </Card>
     </div>
   );
 }
-
-
-
-
-

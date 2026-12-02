@@ -1,52 +1,21 @@
+import { Search } from "lucide-react";
 import { Metadata } from "next";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import Link from "next/link";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Hospital, Stethoscope, Pill, Microscope, Building2, TestTube, Search } from "lucide-react";
+import { findCategories } from "@/lib/find-categories";
 
 export const metadata: Metadata = {
   title: "جستجو",
   description: "جستجوی پزشکان، بیمارستان‌ها، کلینیک‌ها و مراکز درمانی",
 };
-
-const categories = [
-  {
-    icon: Hospital,
-    title: "بیمارستان‌ها",
-    href: "/find/hospitals",
-    description: "بیمارستان‌های معتبر",
-  },
-  {
-    icon: Building2,
-    title: "کلینیک‌ها",
-    href: "/find/clinics",
-    description: "کلینیک‌های تخصصی",
-  },
-  {
-    icon: Stethoscope,
-    title: "متخصصین",
-    href: "/find/specialists",
-    description: "پزشکان متخصص",
-  },
-  {
-    icon: Pill,
-    title: "داروخانه‌ها",
-    href: "/find/pharmacies",
-    description: "داروخانه‌های معتبر",
-  },
-  {
-    icon: Microscope,
-    title: "آزمایشگاه‌ها",
-    href: "/find/labs",
-    description: "آزمایشگاه‌های تشخیصی",
-  },
-  {
-    icon: TestTube,
-    title: "مراکز پاراکلینیک",
-    href: "/find/paraclinics",
-    description: "مراکز پاراکلینیک",
-  },
-];
 
 export default function FindPage() {
   return (
@@ -84,10 +53,13 @@ export default function FindPage() {
         <div>
           <h2 className="text-2xl font-bold mb-6">دسته‌بندی‌ها</h2>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {categories.map((category) => {
+            {findCategories.map((category) => {
               const Icon = category.icon;
               return (
-                <Card key={category.title} className="hover:shadow-lg transition-shadow">
+                <Card
+                  key={category.slug}
+                  className="hover:shadow-lg transition-shadow"
+                >
                   <CardHeader>
                     <Icon className="h-10 w-10 text-primary mb-2" />
                     <CardTitle>{category.title}</CardTitle>
@@ -95,7 +67,7 @@ export default function FindPage() {
                   </CardHeader>
                   <CardContent>
                     <Button variant="outline" className="w-full" asChild>
-                      <a href={category.href}>مشاهده</a>
+                      <Link href={`/find/${category.slug}`}>مشاهده</Link>
                     </Button>
                   </CardContent>
                 </Card>
@@ -107,8 +79,3 @@ export default function FindPage() {
     </div>
   );
 }
-
-
-
-
-
