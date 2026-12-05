@@ -742,6 +742,36 @@ the full specialties page.
 
 Not verified: the footer's rendered height and the new index page were not viewed in a browser.
 
+## Step 15 — `/find/specialists` lists real data
+
+**Request**
+
+Clicking «متخصصین» on `/find` opened an empty page; it should show the actual specialists.
+
+**What was done**
+
+63. `components/specialties/DoctorCard.tsx` — the doctor card (name, specialty, bio, license,
+    verified badge, «رزرو نوبت» link) extracted from the specialty page so both pages render
+    the same card; it receives the server translator as a `t` prop and stays a server
+    component.
+64. `app/find/[category]/page.tsx` — `specialists` is now a real listing instead of the
+    `StatusPage` empty state: one `prisma.doctorProfile.findMany` feeds a 16-tile specialty
+    grid with per-specialty doctor counts (linking to `/specialties/[slug]`) and a full
+    doctor grid with booking links. The other five categories keep the empty state.
+65. `app/specialties/[slug]/page.tsx` now uses `DoctorCard` (its inline card markup removed).
+    New keys in `en.ts` / `ckb.ts` («همه پزشکان», the intro line); README known gaps updated.
+
+**Verification**
+
+| Check | Result |
+| --- | --- |
+| `/find/specialists` | 200, «همه پزشکان», 16 distinct `/specialties/*` links, 65 distinct `doctor=` booking links |
+| Same page with `locale=en` | 200, renders "All doctors" |
+| `/find/clinics` | 200, still the empty state |
+| `npx tsc --noEmit` / `npx eslint app components lib` | clean apart from the pre-existing jest-dom matcher errors; eslint exit 0 |
+
+Not verified: the page was checked from its HTML, not viewed in a browser.
+
 ## Still open (not fixed, for whoever picks this up)
 
 - `pnpm test` cannot run: there is no `jest.config.*` and no setup file registering

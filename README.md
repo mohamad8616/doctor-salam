@@ -359,9 +359,10 @@ in that file.
 - Admin category management supports create and delete, not rename/edit.
 - `app/proxy.ts` is unused scaffolding (empty matcher, redirects to a non-existent
   `/sign-in` route).
-- The six `/find` categories are still a static list in `lib/find-categories.ts` and are not
-  linked to the admin-managed `Category` table. Only `/specialties/[slug]` reads the table
-  (and only for the 16 slugs in `lib/specialties.ts`).
+- The six `/find` categories are still a static list in `lib/find-categories.ts`. Only
+  `/find/specialists` shows real data (the 16 specialties with doctor counts plus every
+  doctor); `hospitals`, `clinics`, `pharmacies`, `labs` and `paraclinics` have no table yet
+  and still render the empty state.
 - `.env.example` currently lists only `DATABASE_URL`.
 - Dates are formatted with `Intl`; for `ckb` the runtime usually falls back to Western
   digits, so month names may appear in the fallback locale until a Kurdish `Intl` locale is
