@@ -23,7 +23,6 @@ import {
   FaYoutube,
 } from "react-icons/fa";
 
-import { SPECIALTIES } from "@/lib/specialties";
 import { FooterLink, SocialLink } from "./footer.types";
 
 /* ---------------- Health Categories ---------------- */
@@ -81,23 +80,9 @@ export const HEALTH_CATEGORIES: FooterLink[] = [
 
 /* ---------------- Medical Specialties ---------------- */
 
-// Built from the shared list so a footer tile always links to a real
-// /specialties/[slug] page and to the matching category name.
-export const MEDICAL_SPECIALTIES: FooterLink[] = SPECIALTIES.map(
-  ({ slug, name, icon: Icon }, index) => ({
-    id: index + 1,
-    name,
-    href: `/specialties/${slug}`,
-    icon: <Icon />,
-  })
-);
-
-// The footer only previews the first few specialties and links to the full
-// /specialties list, so it stays compact next to the other footer columns.
-export const FOOTER_SPECIALTY_PREVIEW: FooterLink[] = MEDICAL_SPECIALTIES.slice(
-  0,
-  4
-);
+// Specialty tiles are database rows, fetched in `app/layout.tsx` and passed
+// down to `<TopGrid specialties={…} />`, so the footer cannot drift from the
+// admin-managed categories.
 
 /* ---------------- Useful Links ---------------- */
 

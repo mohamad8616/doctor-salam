@@ -15,6 +15,7 @@ import {
 } from "./form-state";
 import { VALIDATION_ERROR_MESSAGE } from "./auth-errors";
 import { getTranslator } from "./i18n/server";
+import { slugify } from "./slug";
 import { categorySchema, createDoctorSchema } from "./validations";
 
 /** Every admin action starts here: no session or wrong role is refused. */
@@ -201,9 +202,15 @@ export const createCategory = async (
     });
   }
 
+  // The slug is the public URL segment, so it has to be unique as well.
+  const base = slugify(name) || "category";
+  let slug = base;
+  const slugTaken = await prisma.category.findUnique({ where: { slug } });
+  if (slugTaken) slug = `${base}-${Date.now().toString(36)}`;
+
   try {
     await prisma.category.create({
-      data: { name, description: parsed.data.description },
+      data: { name, slug, description: parsed.data.description },
     });
   } catch (error) {
     console.error("Create category failed:", error);
@@ -212,6 +219,7 @@ export const createCategory = async (
 
   refreshAdminPages();
   revalidatePath("/find");
+  revalidatePath("/specialties");
   return success(t("دسته‌بندی «{name}» ساخته شد.", { name }));
 };
 

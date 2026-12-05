@@ -4,7 +4,8 @@ import Link from "next/link";
 import { BackButton } from "@/components/ui/back-button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { getI18n } from "@/lib/i18n/server";
-import { SPECIALTIES } from "@/lib/specialties";
+import { getSpecialties } from "@/lib/specialties";
+import { specialtyIcon } from "@/lib/specialty-icons";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -16,10 +17,11 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// Index of every specialty shown in the footer, so the footer can stay short
-// and still link to the full list.
+// Index of every specialty in the database, so the footer can stay short and
+// still link to the full list.
 export default async function SpecialtiesPage() {
   const { t } = await getI18n();
+  const specialties = await getSpecialties();
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -33,11 +35,11 @@ export default async function SpecialtiesPage() {
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {SPECIALTIES.map((specialty) => {
-            const Icon = specialty.icon;
+          {specialties.map((specialty) => {
+            const Icon = specialtyIcon(specialty.icon);
             return (
               <Link
-                key={specialty.slug}
+                key={specialty.id}
                 href={`/specialties/${specialty.slug}`}
                 className="group"
               >
@@ -46,9 +48,16 @@ export default async function SpecialtiesPage() {
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </div>
-                    <CardTitle className="text-sm font-medium">
-                      {t(specialty.name)}
-                    </CardTitle>
+                    <div className="min-w-0">
+                      <CardTitle className="text-sm font-medium">
+                        {t(specialty.name)}
+                      </CardTitle>
+                      <p className="text-xs text-muted-foreground">
+                        {t("{count} پزشک", {
+                          count: specialty._count.doctors,
+                        })}
+                      </p>
+                    </div>
                     <ChevronLeft
                       className="ms-auto h-4 w-4 shrink-0 text-muted-foreground ltr:rotate-180"
                       aria-hidden="true"

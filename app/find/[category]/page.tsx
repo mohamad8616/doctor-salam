@@ -1,15 +1,23 @@
-import { Search, Stethoscope, Users } from "lucide-react";
+import { MapPin, Phone, Search, Stethoscope, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DoctorCard } from "@/components/specialties/DoctorCard";
 import { BackButton } from "@/components/ui/back-button";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { StatusPage } from "@/components/ui/status-page";
 import { getFindCategory } from "@/lib/find-categories";
 import { getI18n } from "@/lib/i18n/server";
-import { SPECIALTIES } from "@/lib/specialties";
+import { getSpecialties } from "@/lib/specialties";
+import { specialtyIcon } from "@/lib/specialty-icons";
 import { prisma } from "@/prisma/prisma";
 
 type PageProps = {
@@ -34,35 +42,33 @@ export default async function FindCategoryPage({ params }: PageProps) {
     notFound();
   }
 
-  // Specialists are real data: list every specialty and every doctor.
-  if (category === "specialists") {
-    const doctors = await prisma.doctorProfile.findMany({
-      orderBy: { user: { name: "asc" } },
-      select: {
-        id: true,
-        specialty: true,
-        bio: true,
-        licenseId: true,
-        verified: true,
-        user: { select: { name: true } },
-        category: { select: { name: true } },
-      },
-    });
+  const Icon = found.icon;
+  const title = t(found.title);
 
-    const doctorsPerCategory = new Map<string, number>();
-    for (const doctor of doctors) {
-      const name = doctor.category?.name;
-      if (name) {
-        doctorsPerCategory.set(name, (doctorsPerCategory.get(name) ?? 0) + 1);
-      }
-    }
+  // Specialists are doctors: list every specialty plus every doctor.
+  if (!found.facilityType) {
+    const [specialties, doctors] = await Promise.all([
+      getSpecialties(),
+      prisma.doctorProfile.findMany({
+        orderBy: { user: { name: "asc" } },
+        select: {
+          id: true,
+          specialty: true,
+          bio: true,
+          licenseId: true,
+          verified: true,
+          user: { select: { name: true } },
+          category: { select: { name: true } },
+        },
+      }),
+    ]);
 
     return (
       <div className="container mx-auto px-4 py-12">
         <div className="mx-auto max-w-6xl space-y-10">
           <div className="space-y-3">
             <BackButton fallbackHref="/find" />
-            <h1 className="text-3xl font-bold">{t("متخصصین")}</h1>
+            <h1 className="text-3xl font-bold">{title}</h1>
             <p className="text-lg text-muted-foreground">
               {t("تخصص را انتخاب کنید یا از فهرست پزشکان نوبت بگیرید.")}
             </p>
@@ -74,17 +80,17 @@ export default async function FindCategoryPage({ params }: PageProps) {
               {t("تخصص‌های پزشکی")}
             </h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-              {SPECIALTIES.map((specialty) => {
-                const Icon = specialty.icon;
+              {specialties.map((specialty) => {
+                const SpecialtyIcon = specialtyIcon(specialty.icon);
                 return (
                   <Link
-                    key={specialty.slug}
+                    key={specialty.id}
                     href={`/specialties/${specialty.slug}`}
                     className="group"
                   >
                     <Card className="h-full transition-colors group-hover:bg-accent">
                       <CardHeader className="space-y-2">
-                        <Icon
+                        <SpecialtyIcon
                           className="h-5 w-5 text-primary"
                           aria-hidden="true"
                         />
@@ -93,7 +99,7 @@ export default async function FindCategoryPage({ params }: PageProps) {
                         </CardTitle>
                         <p className="text-xs text-muted-foreground">
                           {t("{count} پزشک", {
-                            count: doctorsPerCategory.get(specialty.name) ?? 0,
+                            count: specialty._count.doctors,
                           })}
                         </p>
                       </CardHeader>
@@ -142,29 +148,107 @@ export default async function FindCategoryPage({ params }: PageProps) {
     );
   }
 
-  const Icon = found.icon;
-  const title = t(found.title);
+  // Hospitals, clinics, pharmacies, labs and paraclinical centres.
+  const facilities = await prisma.facility.findMany({
+    where: { type: found.facilityType },
+    orderBy: [{ city: "asc" }, { name: "asc" }],
+  });
+
+  if (facilities.length === 0) {
+    return (
+      <StatusPage
+        icon={Icon}
+        title={t("{category}: هنوز موردی ثبت نشده است", { category: title })}
+        description={t(
+          "در حال حاضر هیچ {category} در سیستم ثبت نشده. به‌محض اضافه شدن، در همین صفحه قابل مشاهده و جستجو خواهد بود.",
+          { category: title }
+        )}
+        hint={t("برای دیدن بقیه دسته‌بندی‌ها به صفحه جستجو برگردید.")}
+        actions={
+          <>
+            <Button asChild>
+              <Link href="/find">
+                <Search className="me-2 h-4 w-4" aria-hidden="true" />
+                {t("بازگشت به جستجو")}
+              </Link>
+            </Button>
+            <BackButton fallbackHref="/find" />
+          </>
+        }
+      />
+    );
+  }
 
   return (
-    <StatusPage
-      icon={Icon}
-      title={t("{category}: هنوز موردی ثبت نشده است", { category: title })}
-      description={t(
-        "در حال حاضر هیچ {category} در سیستم ثبت نشده. به‌محض اضافه شدن، در همین صفحه قابل مشاهده و جستجو خواهد بود.",
-        { category: title }
-      )}
-      hint={t("برای دیدن بقیه دسته‌بندی‌ها به صفحه جستجو برگردید.")}
-      actions={
-        <>
-          <Button asChild>
-            <Link href="/find">
-              <Search className="me-2 h-4 w-4" aria-hidden="true" />
-              {t("بازگشت به جستجو")}
-            </Link>
-          </Button>
+    <div className="container mx-auto px-4 py-12">
+      <div className="mx-auto max-w-6xl space-y-8">
+        <div className="space-y-3">
           <BackButton fallbackHref="/find" />
-        </>
-      }
-    />
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Icon className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold">{title}</h1>
+              <p className="text-sm text-muted-foreground">
+                {t("{count} مورد ثبت شده", { count: facilities.length })}
+              </p>
+            </div>
+          </div>
+          <p className="text-lg text-muted-foreground">
+            {t(found.description)}
+          </p>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {facilities.map((facility) => (
+            <Card key={facility.id} className="flex flex-col">
+              <CardHeader className="flex-1 space-y-3">
+                <div className="flex items-start justify-between gap-3">
+                  <CardTitle className="text-lg">{facility.name}</CardTitle>
+                  {facility.verified && (
+                    <Badge variant="outline" className="shrink-0">
+                      {t("تایید شده")}
+                    </Badge>
+                  )}
+                </div>
+                <CardDescription className="flex items-start gap-2">
+                  <MapPin
+                    className="mt-0.5 h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {facility.city} — {facility.address}
+                  </span>
+                </CardDescription>
+                {facility.description && (
+                  <p className="text-sm leading-6 text-muted-foreground">
+                    {facility.description}
+                  </p>
+                )}
+              </CardHeader>
+
+              {facility.phone && (
+                <CardContent>
+                  <Button asChild variant="outline" className="w-full">
+                    <a href={`tel:${facility.phone}`} dir="ltr">
+                      <Phone className="me-2 h-4 w-4" aria-hidden="true" />
+                      {facility.phone}
+                    </a>
+                  </Button>
+                </CardContent>
+              )}
+            </Card>
+          ))}
+        </div>
+
+        <Button asChild variant="ghost">
+          <Link href="/find">
+            <Search className="me-2 h-4 w-4" aria-hidden="true" />
+            {t("بازگشت به جستجو")}
+          </Link>
+        </Button>
+      </div>
+    </div>
   );
 }

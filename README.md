@@ -131,7 +131,8 @@ Open http://localhost:3000.
 | `User`           | account, role (`PATIENT`/`DOCTOR`/`ADMIN`), ban fields     |
 | `Session`, `Account`, `Verification` | better-auth internals (mapped to lowercase tables) |
 | `DoctorProfile`  | specialty, license, verification flag, optional `Category`, one-to-one with a doctor user |
-| `Category`       | admin-managed medical categories (name unique, optional description) |
+| `Category`       | admin-managed medical categories: unique `name`, `slug` (public URL), `icon` key, optional description |
+| `Facility`       | hospitals, clinics, pharmacies, labs and paraclinical centres: `type`, city, address, phone, description, verified |
 | `Appointment`    | patient ↔ doctor booking with `scheduledAt`, status, reason |
 | `Prescription`   | attached to an appointment: `diagnosis` + `notes` (medications and advice) |
 
@@ -187,10 +188,16 @@ lib/
                             messages/{en,ckb}.ts dictionaries
   types.ts                  session and Prisma-derived types
   utils.ts                  `cn()`, `requireRole()`, `isDoctor()`
+  specialties.ts            specialty queries against the `Category` table
+  specialty-icons.tsx       icon-name → react-icons registry for category rows
+  find-categories.ts        the six /find routes (titles + facility type mapping)
+  slug.ts                   name → URL slug for admin-created categories
 prisma/
   schema.prisma             models: User, Session, Account, Verification,
-                            DoctorProfile, Category, Appointment, Prescription
+                            DoctorProfile, Category, Facility, Appointment,
+                            Prescription
   prisma.ts                 PrismaClient with the pg driver adapter
+  seed.ts                   specialties + facilities seed (idempotent)
   migrations/               SQL migrations
 ```
 
@@ -359,10 +366,10 @@ in that file.
 - Admin category management supports create and delete, not rename/edit.
 - `app/proxy.ts` is unused scaffolding (empty matcher, redirects to a non-existent
   `/sign-in` route).
-- The six `/find` categories are still a static list in `lib/find-categories.ts`. Only
-  `/find/specialists` shows real data (the 16 specialties with doctor counts plus every
-  doctor); `hospitals`, `clinics`, `pharmacies`, `labs` and `paraclinics` have no table yet
-  and still render the empty state.
+- The six `/find` sections are still declared in `lib/find-categories.ts`, but they are only
+  routes and titles: everything they show now comes from the database (`category` rows and
+  doctors for `/find/specialists`, `facility` rows for the other five). Facilities can only
+  be edited with SQL or `prisma/seed.ts`; there is no admin UI for them yet.
 - `.env.example` currently lists only `DATABASE_URL`.
 - Dates are formatted with `Intl`; for `ckb` the runtime usually falls back to Western
   digits, so month names may appear in the fallback locale until a Kurdish `Intl` locale is
@@ -372,8 +379,19 @@ in that file.
 
 ## Demo data
 
-The database holds seeded demo content. It was written by a temporary script that created the
-accounts through better-auth (`signUpEmail`), so the passwords work on the normal sign-in form:
+`prisma/seed.ts` is the repeatable seed for the rows the public pages read (it upserts by
+natural key, so it is safe to re-run):
+
+```bash
+node --env-file=.env --import tsx prisma/seed.ts   # or: npx prisma db seed
+```
+
+It writes the 16 specialties with their `slug`/`icon` and **28 facilities** — 6 hospitals, 6
+clinics, 6 pharmacies, 5 labs and 5 paraclinical centres with Persian names, city, address,
+phone and a short description.
+
+The demo accounts were created through better-auth (`signUpEmail`), so the passwords work on
+the normal sign-in form:
 
 | Account | Password | Role |
 | --- | --- | --- |
@@ -386,13 +404,14 @@ accounts through better-auth (`signUpEmail`), so the passwords work on the norma
   روان‌پزشکی، غدد درون‌ریز، ریه و دندان‌پزشکی.
 - **65 doctors**, four Persian-named specialists per category, each marked verified with a
   license number and a short Persian bio.
-- The footer's «تخصص‌های پزشکی» grid lists all 16 specialties now (English and Kurdish
-  translations were added for the eight new ones).
+- The footer's «تخصص‌های پزشکی» grid previews the first four categories from the database and
+  links to `/specialties` for the rest (English and Kurdish translations exist for all 16).
 - The roster appears in Admin → Doctors (with its category), Admin → Categories (with doctor
   counts), in the patient booking doctor list and on the public specialty pages
   (`/specialties/<slug>`, e.g. `/specialties/cardiology`), which the footer tiles open and
-  where each doctor has a «رزرو نوبت» link. The `/find` category pages remain the static
-  six-entry list described below.
+  where each doctor has a «رزرو نوبت» link. `/find/specialists` shows the same roster, and
+  `/find/hospitals`, `/find/clinics`, `/find/pharmacies`, `/find/labs` and
+  `/find/paraclinics` list the seeded facilities (name, city, address, phone, verified badge).
 
 ## Deployment
 

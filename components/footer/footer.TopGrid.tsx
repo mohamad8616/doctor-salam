@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { FaChevronLeft, FaHeartbeat, FaUserMd } from "react-icons/fa";
-import { useI18n } from "../i18n/I18nProvider";
 import { Button } from "@/components/ui/button";
-import { FOOTER_SPECIALTY_PREVIEW, HEALTH_CATEGORIES } from "./footer.constants";
+import { specialtyIcon } from "@/lib/specialty-icons";
+import { useI18n } from "../i18n/I18nProvider";
+import { HEALTH_CATEGORIES } from "./footer.constants";
+import type { FooterSpecialty } from "./footer.types";
 import NewsLetter from "./footer.NewsLetter";
 import UsefulLinks from "./footer.UsefulLinks";
 
-const TopGrid = () => {
+const TopGrid = ({ specialties }: { specialties: FooterSpecialty[] }) => {
   const { t } = useI18n();
 
   return (
@@ -51,17 +53,20 @@ const TopGrid = () => {
         </h4>
 
         <ul className="grid grid-cols-2 gap-3">
-          {FOOTER_SPECIALTY_PREVIEW.map((item) => (
-            <li key={item.id}>
-              <Link
-                href={item.href}
-                className="flex flex-col items-center rounded-lg border bg-card p-3 text-xs hover:bg-accent transition"
-              >
-                {item.icon}
-                <span className="mt-1">{t(item.name)}</span>
-              </Link>
-            </li>
-          ))}
+          {specialties.map((specialty) => {
+            const Icon = specialtyIcon(specialty.icon);
+            return (
+              <li key={specialty.slug}>
+                <Link
+                  href={`/specialties/${specialty.slug}`}
+                  className="flex flex-col items-center rounded-lg border bg-card p-3 text-xs hover:bg-accent transition"
+                >
+                  <Icon />
+                  <span className="mt-1">{t(specialty.name)}</span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
 
         <Button asChild variant="outline" size="sm" className="mt-3 w-full">

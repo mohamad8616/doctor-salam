@@ -12,4 +12,7 @@ export default defineConfig({
   datasource: {
     url: databaseUrl,
   },
+  migrations: {
+    seed: "node --env-file=.env --import tsx prisma/seed.ts",
+  },
 });

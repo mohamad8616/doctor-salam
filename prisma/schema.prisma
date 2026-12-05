@@ -159,6 +159,11 @@ model Prescription {
 model Category {
   id          String  @id @default(cuid())
   name        String  @unique
+  // Public URL segment for /specialties/<slug>; nullable only for rows that
+  // predate the column, the admin form always writes one.
+  slug        String? @unique
+  // Key in the icon registry (lib/specialty-icons.tsx), not a component.
+  icon        String?
   description String?
 
   doctors DoctorProfile[]
@@ -167,6 +172,34 @@ model Category {
   updatedAt DateTime @updatedAt
 
   @@map("category")
+}
+
+// Hospitals, clinics, pharmacies, labs and paraclinical centres listed under
+// /find. Managed as rows so the public pages never read hardcoded lists.
+enum FacilityType {
+  HOSPITAL
+  CLINIC
+  PHARMACY
+  LAB
+  PARACLINIC
+}
+
+model Facility {
+  id          String       @id @default(cuid())
+  name        String
+  slug        String       @unique
+  type        FacilityType
+  city        String
+  address     String
+  phone       String?
+  description String?
+  verified    Boolean      @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([type])
+  @@map("facility")
 }
 
 model Blog {

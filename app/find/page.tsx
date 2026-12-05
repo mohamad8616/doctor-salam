@@ -1,3 +1,4 @@
+import { FacilityType } from "@prisma/client";
 import { Search } from "lucide-react";
 import { Metadata } from "next";
 import Link from "next/link";
@@ -12,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { findCategories } from "@/lib/find-categories";
 import { getI18n } from "@/lib/i18n/server";
+import { prisma } from "@/prisma/prisma";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -23,6 +25,20 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function FindPage() {
   const { t } = await getI18n();
+
+  const [doctorCount, facilityGroups] = await Promise.all([
+    prisma.doctorProfile.count(),
+    prisma.facility.groupBy({ by: ["type"], _count: { _all: true } }),
+  ]);
+
+  const facilityCounts = new Map<FacilityType, number>(
+    facilityGroups.map((group) => [group.type, group._count._all])
+  );
+
+  const countFor = (category: (typeof findCategories)[number]) =>
+    category.facilityType
+      ? (facilityCounts.get(category.facilityType) ?? 0)
+      : doctorCount;
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -70,6 +86,13 @@ export default async function FindPage() {
                     <Icon className="h-10 w-10 text-primary mb-2" />
                     <CardTitle>{t(category.title)}</CardTitle>
                     <CardDescription>{t(category.description)}</CardDescription>
+                    <p className="text-sm font-medium text-primary">
+                      {category.facilityType
+                        ? t("{count} مورد ثبت شده", {
+                            count: countFor(category),
+                          })
+                        : t("{count} پزشک", { count: countFor(category) })}
+                    </p>
                   </CardHeader>
                   <CardContent>
                     <Button variant="outline" className="w-full" asChild>

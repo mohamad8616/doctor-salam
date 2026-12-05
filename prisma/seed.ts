@@ -1,0 +1,435 @@
+import { FacilityType } from "@prisma/client";
+import { prisma } from "./prisma";
+
+/**
+ * Seeds the rows the public pages read: the 16 medical specialties (with their
+ * URL slug and icon key) and the hospitals, clinics, pharmacies, labs and
+ * paraclinical centres listed under /find.
+ *
+ * Run with: node --env-file=.env --import tsx prisma/seed.ts
+ * Safe to re-run: every row is upserted by its natural key.
+ */
+
+const categories = [
+  {
+    name: "داخلی",
+    slug: "internal",
+    icon: "user-md",
+    description: "تشخیص و درمان بیماری‌های داخلی",
+  },
+  {
+    name: "قلب و عروق",
+    slug: "cardiology",
+    icon: "heartbeat",
+    description: "بیماری‌های قلب، عروق و فشار خون",
+  },
+  {
+    name: "ارتوپدی",
+    slug: "orthopedics",
+    icon: "stethoscope",
+    description: "استخوان، مفاصل و آسیب‌های ورزشی",
+  },
+  {
+    name: "گوارش",
+    slug: "gastroenterology",
+    icon: "stethoscope",
+    description: "بیماری‌های گوارش، کبد و روده",
+  },
+  {
+    name: "چشم پزشکی",
+    slug: "ophthalmology",
+    icon: "eye",
+    description: "بینایی، چشم و عمل‌های چشمی",
+  },
+  {
+    name: "زنان و زایمان",
+    slug: "gynecology",
+    icon: "female",
+    description: "سلامت زنان، بارداری و زایمان",
+  },
+  {
+    name: "اطفال",
+    slug: "pediatrics",
+    icon: "child",
+    description: "سلامت کودکان و نوزادان",
+  },
+  {
+    name: "جراحی",
+    slug: "surgery",
+    icon: "cut",
+    description: "جراحی عمومی و تخصصی",
+  },
+  {
+    name: "پوست و مو",
+    slug: "dermatology",
+    icon: "allergies",
+    description: "پوست، مو و زیبایی",
+  },
+  {
+    name: "مغز و اعصاب",
+    slug: "neurology",
+    icon: "brain",
+    description: "اعصاب، سردرد و اختلالات حرکتی",
+  },
+  {
+    name: "گوش و حلق و بینی",
+    slug: "ent",
+    icon: "head-side-mask",
+    description: "گوش، حلق، بینی و سینوس",
+  },
+  {
+    name: "اورولوژی",
+    slug: "urology",
+    icon: "vial",
+    description: "کلیه، مجاری ادراری و دستگاه تناسلی",
+  },
+  {
+    name: "روانپزشکی",
+    slug: "psychiatry",
+    icon: "notes-medical",
+    description: "اختلالات روانی و درمان دارویی",
+  },
+  {
+    name: "غدد درون‌ریز",
+    slug: "endocrinology",
+    icon: "weight",
+    description: "دیابت، تیروئید و هورمون‌ها",
+  },
+  {
+    name: "ریه",
+    slug: "pulmonology",
+    icon: "lungs",
+    description: "ریه، تنفس و آلرژی تنفسی",
+  },
+  {
+    name: "دندانپزشکی",
+    slug: "dentistry",
+    icon: "tooth",
+    description: "دندان، لثه و درمان ریشه",
+  },
+];
+
+const facilities: {
+  name: string;
+  slug: string;
+  type: FacilityType;
+  city: string;
+  address: string;
+  phone: string;
+  description: string;
+  verified: boolean;
+}[] = [
+  {
+    name: "بیمارستان میلاد",
+    slug: "milad-hospital",
+    type: FacilityType.HOSPITAL,
+    city: "تهران",
+    address: "اتوبان همت، خیابان سرو غربی",
+    phone: "021-23550",
+    description: "بیمارستان عمومی با اورژانس شبانه‌روزی و بخش‌های تخصصی",
+    verified: true,
+  },
+  {
+    name: "بیمارستان امام خمینی",
+    slug: "imam-khomeini-hospital",
+    type: FacilityType.HOSPITAL,
+    city: "تهران",
+    address: "خیابان کشاورز، پلاک ۱",
+    phone: "021-61191",
+    description: "بیمارستان آموزشی و درمانی با کلینیک‌های تخصصی",
+    verified: true,
+  },
+  {
+    name: "بیمارستان رضوی",
+    slug: "razavi-hospital",
+    type: FacilityType.HOSPITAL,
+    city: "مشهد",
+    address: "بلوار وکیل‌آباد، نبش دانشجو ۱۴",
+    phone: "051-38440000",
+    description: "مرکز درمانی با اورژانس، تصویربرداری و آزمایشگاه",
+    verified: true,
+  },
+  {
+    name: "بیمارستان نمازی",
+    slug: "namazi-hospital",
+    type: FacilityType.HOSPITAL,
+    city: "شیراز",
+    address: "خیابان زند، ابتدای خیابان نمازی",
+    phone: "071-32123000",
+    description: "بیمارستان عمومی با بخش قلب و پیوند",
+    verified: true,
+  },
+  {
+    name: "بیمارستان نور",
+    slug: "noor-isfahan-hospital",
+    type: FacilityType.HOSPITAL,
+    city: "اصفهان",
+    address: "خیابان شمس آبادی، پلاک ۲۴۰",
+    phone: "031-32230400",
+    description: "بیمارستان تخصصی چشم و جراحی",
+    verified: false,
+  },
+  {
+    name: "بیمارستان شمس",
+    slug: "shams-tabriz-hospital",
+    type: FacilityType.HOSPITAL,
+    city: "تبریز",
+    address: "خیابان آذربایجان، جنب برج بلور",
+    phone: "041-33770000",
+    description: "بیمارستان عمومی با اورژانس ۲۴ ساعته",
+    verified: true,
+  },
+  {
+    name: "کلینیک تخصصی آریا",
+    slug: "aria-clinic",
+    type: FacilityType.CLINIC,
+    city: "تهران",
+    address: "سعادت‌آباد، بلوار دریا، پلاک ۱۲",
+    phone: "021-22140000",
+    description: "کلینیک چندتخصصی با پزشکان داخلی، قلب و ارتوپدی",
+    verified: true,
+  },
+  {
+    name: "کلینیک قلب پارس",
+    slug: "pars-heart-clinic",
+    type: FacilityType.CLINIC,
+    city: "تهران",
+    address: "خیابان ولیعصر، بالاتر از پارک ساعی",
+    phone: "021-88990000",
+    description: "تست ورزش، اکو و ویزیت تخصصی قلب",
+    verified: true,
+  },
+  {
+    name: "کلینیک پوست و مو بهار",
+    slug: "bahar-skin-clinic",
+    type: FacilityType.CLINIC,
+    city: "اصفهان",
+    address: "خیابان چهارباغ بالا، پلاک ۸۸",
+    phone: "031-36680000",
+    description: "درمان بیماری‌های پوست، مو و خدمات زیبایی",
+    verified: true,
+  },
+  {
+    name: "کلینیک اطفال مهر",
+    slug: "mehr-pediatric-clinic",
+    type: FacilityType.CLINIC,
+    city: "مشهد",
+    address: "بلوار سجاد، بین معلم ۲ و ۴",
+    phone: "051-36060000",
+    description: "ویزیت کودکان، رشد و تغذیه",
+    verified: false,
+  },
+  {
+    name: "کلینیک ارتوپدی رازی",
+    slug: "razi-orthopedic-clinic",
+    type: FacilityType.CLINIC,
+    city: "شیراز",
+    address: "بلوار کریم‌خان زند، پلاک ۳۴",
+    phone: "071-32340000",
+    description: "درمان آسیب‌های استخوانی و فیزیوتراپی",
+    verified: true,
+  },
+  {
+    name: "کلینیک زنان و زایمان نیکان",
+    slug: "nikan-gynecology-clinic",
+    type: FacilityType.CLINIC,
+    city: "تبریز",
+    address: "خیابان ولیعصر، نرسیده به میدان دانشسرا",
+    phone: "041-33340000",
+    description: "مراقبت بارداری، سونوگرافی و سلامت زنان",
+    verified: true,
+  },
+  {
+    name: "داروخانه شبانه‌روزی دکتر صادقی",
+    slug: "sadeghi-24h-pharmacy",
+    type: FacilityType.PHARMACY,
+    city: "تهران",
+    address: "خیابان انقلاب، پلاک ۸۸۰",
+    phone: "021-66560000",
+    description: "داروخانه شبانه‌روزی با ارسال دارو",
+    verified: true,
+  },
+  {
+    name: "داروخانه هلال احمر",
+    slug: "hilal-pharmacy",
+    type: FacilityType.PHARMACY,
+    city: "تهران",
+    address: "خیابان آزادی، نبش خیابان بهبودی",
+    phone: "021-66020000",
+    description: "داروهای تخصصی و تجهیزات پزشکی",
+    verified: true,
+  },
+  {
+    name: "داروخانه دکتر رضایی",
+    slug: "rezaei-pharmacy",
+    type: FacilityType.PHARMACY,
+    city: "مشهد",
+    address: "بلوار احمدآباد، پلاک ۱۲",
+    phone: "051-38470000",
+    description: "داروخانه روزانه با مشاوره دارویی",
+    verified: false,
+  },
+  {
+    name: "داروخانه ۱۳ آبان",
+    slug: "13-aban-pharmacy",
+    type: FacilityType.PHARMACY,
+    city: "اصفهان",
+    address: "خیابان شیخ صدوق شمالی، پلاک ۵۶",
+    phone: "031-36630000",
+    description: "داروهای گیاهی و مکمل",
+    verified: true,
+  },
+  {
+    name: "داروخانه دکتر کریمی",
+    slug: "karimi-pharmacy",
+    type: FacilityType.PHARMACY,
+    city: "شیراز",
+    address: "خیابان کریم‌خان زند، جنب بیمارستان نمازی",
+    phone: "071-32330000",
+    description: "داروخانه شبانه‌روزی",
+    verified: true,
+  },
+  {
+    name: "داروخانه مرکزی تبریز",
+    slug: "tabriz-central-pharmacy",
+    type: FacilityType.PHARMACY,
+    city: "تبریز",
+    address: "خیابان امام خمینی، چهارراه شهناز",
+    phone: "041-35220000",
+    description: "داروهای خارجی و نسخه‌های تخصصی",
+    verified: false,
+  },
+  {
+    name: "آزمایشگاه نیلوفر",
+    slug: "niloofar-lab",
+    type: FacilityType.LAB,
+    city: "تهران",
+    address: "خیابان شریعتی، نبش میرداماد",
+    phone: "021-22220000",
+    description: "آزمایش‌های عمومی، هورمونی و پاتولوژی",
+    verified: true,
+  },
+  {
+    name: "آزمایشگاه پاتوبیولوژی رضوان",
+    slug: "rezvan-pathology-lab",
+    type: FacilityType.LAB,
+    city: "تهران",
+    address: "بلوار کشاورز، پلاک ۵۶",
+    phone: "021-88900000",
+    description: "نمونه‌گیری در محل و پاسخ آنلاین",
+    verified: true,
+  },
+  {
+    name: "آزمایشگاه دکتر جعفری",
+    slug: "jafari-lab",
+    type: FacilityType.LAB,
+    city: "مشهد",
+    address: "بلوار وکیل‌آباد، نبش خیابان عارف",
+    phone: "051-38670000",
+    description: "آزمایش‌های تشخیص طبی و ژنتیک",
+    verified: false,
+  },
+  {
+    name: "آزمایشگاه تشخیص طبی اصفهان",
+    slug: "isfahan-diagnostic-lab",
+    type: FacilityType.LAB,
+    city: "اصفهان",
+    address: "خیابان توحید، پلاک ۱۸",
+    phone: "031-36620000",
+    description: "آزمایشگاه شبانه‌روزی با نوبت اینترنتی",
+    verified: true,
+  },
+  {
+    name: "آزمایشگاه سینا",
+    slug: "sina-lab",
+    type: FacilityType.LAB,
+    city: "شیراز",
+    address: "خیابان قصردشت، نبش کوچه ۴۵",
+    phone: "071-32250000",
+    description: "آزمایش خون، ادرار و بیوشیمی",
+    verified: true,
+  },
+  {
+    name: "مرکز تصویربرداری آرامش",
+    slug: "aramesh-imaging-center",
+    type: FacilityType.PARACLINIC,
+    city: "تهران",
+    address: "سعادت‌آباد، میدان کاج، پلاک ۳",
+    phone: "021-22350000",
+    description: "سونوگرافی، رادیولوژی و ماموگرافی",
+    verified: true,
+  },
+  {
+    name: "مرکز MRI و CT پارس",
+    slug: "pars-mri-center",
+    type: FacilityType.PARACLINIC,
+    city: "تهران",
+    address: "خیابان ولیعصر، پلاک ۱۲۰۰",
+    phone: "021-88660000",
+    description: "ام‌آر‌آی و سی‌تی‌اسکن با نوبت‌دهی تلفنی",
+    verified: true,
+  },
+  {
+    name: "مرکز سونوگرافی مهر",
+    slug: "mehr-sonography-center",
+    type: FacilityType.PARACLINIC,
+    city: "مشهد",
+    address: "بلوار سجاد، پلاک ۲۲",
+    phone: "051-36050000",
+    description: "سونوگرافی بارداری و داخلی",
+    verified: false,
+  },
+  {
+    name: "مرکز رادیولوژی نور",
+    slug: "noor-radiology-center",
+    type: FacilityType.PARACLINIC,
+    city: "اصفهان",
+    address: "خیابان هزارجریب، پلاک ۷",
+    phone: "031-36610000",
+    description: "رادیولوژی دیجیتال و سنجش تراکم استخوان",
+    verified: true,
+  },
+  {
+    name: "مرکز نوار قلب و اکو سینا",
+    slug: "sina-ecg-center",
+    type: FacilityType.PARACLINIC,
+    city: "شیراز",
+    address: "بلوار زند، پلاک ۴۴",
+    phone: "071-32240000",
+    description: "نوار قلب، اکوکاردیوگرافی و تست ورزش",
+    verified: true,
+  },
+];
+
+const main = async () => {
+  for (const category of categories) {
+    await prisma.category.upsert({
+      where: { name: category.name },
+      update: {
+        slug: category.slug,
+        icon: category.icon,
+        description: category.description,
+      },
+      create: category,
+    });
+  }
+
+  for (const facility of facilities) {
+    await prisma.facility.upsert({
+      where: { slug: facility.slug },
+      update: facility,
+      create: facility,
+    });
+  }
+
+  console.log(
+    `Seeded ${categories.length} categories and ${facilities.length} facilities.`
+  );
+};
+
+main()
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  })
+  .finally(() => prisma.$disconnect());

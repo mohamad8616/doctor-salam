@@ -2,6 +2,7 @@ import Footer from "@/components/footer/Footer";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
 import { HTML_LANG } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
+import { prisma } from "@/prisma/prisma";
 import type { Metadata } from "next";
 import { Vazirmatn } from "next/font/google";
 import Navbar from "../components/navbar/Navbar";
@@ -78,6 +79,19 @@ export default async function RootLayout({
 }>) {
   const { locale, dir } = await getI18n();
 
+  // The footer previews the first few admin-managed categories.
+  const categories = await prisma.category.findMany({
+    where: { slug: { not: null } },
+    orderBy: { createdAt: "asc" },
+    take: 4,
+    select: { slug: true, name: true, icon: true },
+  });
+  const specialtyTiles = categories.flatMap((category) =>
+    category.slug
+      ? [{ slug: category.slug, name: category.name, icon: category.icon }]
+      : []
+  );
+
   return (
     <html
       lang={HTML_LANG[locale]}
@@ -104,7 +118,7 @@ export default async function RootLayout({
             <main>
               <Navbar />
               {children}
-              <Footer />
+              <Footer specialties={specialtyTiles} />
             </main>
           </I18nProvider>
         </ThemeProvider>

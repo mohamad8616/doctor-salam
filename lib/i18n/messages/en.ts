@@ -68,6 +68,7 @@ export const en: Record<string, string> = {
   "دسترسی به کلینیک‌های معتبر": "Access to trusted clinics",
   "متخصصین": "Specialists",
   "همه پزشکان": "All doctors",
+  "{count} مورد ثبت شده": "{count} listed",
   "تخصص را انتخاب کنید یا از فهرست پزشکان نوبت بگیرید.":
     "Pick a specialty, or book straight from the doctors list.",
   "رزرو نوبت با بهترین متخصصین": "Book with the best specialists",

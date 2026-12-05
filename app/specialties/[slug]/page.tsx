@@ -7,11 +7,17 @@ import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
 import { StatusPage } from "@/components/ui/status-page";
 import { getI18n } from "@/lib/i18n/server";
-import { getSpecialty } from "@/lib/specialties";
+import { getSpecialtyBySlug } from "@/lib/specialties";
+import { specialtyIcon } from "@/lib/specialty-icons";
 import { prisma } from "@/prisma/prisma";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
+};
+
+const loadSpecialty = async (slug: string) => {
+  const category = await getSpecialtyBySlug(slug);
+  return category ? { category, icon: specialtyIcon(category.icon) } : null;
 };
 
 export async function generateMetadata({
@@ -19,28 +25,29 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const { t } = await getI18n();
-  const specialty = getSpecialty(slug);
+  const specialty = await loadSpecialty(slug);
 
   if (!specialty) return { title: t("دسته‌بندی پیدا نشد") };
 
   return {
-    title: t("متخصصان {specialty}", { specialty: t(specialty.name) }),
+    title: t("متخصصان {specialty}", { specialty: t(specialty.category.name) }),
     description: t(
       "پزشکان این تخصص را ببینید و برای هر کدام نوبت رزرو کنید."
     ),
   };
 }
 
-// Public listing of one specialty's doctors, reached from the footer tiles.
+// Public listing of one specialty's doctors, reached from the footer tiles and
+// the search area. The specialty itself comes from the `category` table.
 export default async function SpecialtyPage({ params }: PageProps) {
   const { slug } = await params;
   const { t } = await getI18n();
-  const specialty = getSpecialty(slug);
+  const specialty = await loadSpecialty(slug);
 
   if (!specialty) notFound();
 
   const doctors = await prisma.doctorProfile.findMany({
-    where: { category: { name: specialty.name } },
+    where: { categoryId: specialty.category.id },
     orderBy: { user: { name: "asc" } },
     select: {
       id: true,
@@ -53,7 +60,7 @@ export default async function SpecialtyPage({ params }: PageProps) {
   });
 
   const Icon = specialty.icon;
-  const title = t(specialty.name);
+  const title = t(specialty.category.name);
 
   return (
     <div className="container mx-auto px-4 py-12">

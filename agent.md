@@ -772,6 +772,65 @@ Clicking «متخصصین» on `/find` opened an empty page; it should show the 
 
 Not verified: the page was checked from its HTML, not viewed in a browser.
 
+## Step 16 — Facilities in the database, specialties no longer hardcoded
+
+**Request**
+
+Fill clinics, hospitals, pharmacies, labs and paraclinics with data, and make sure all of it —
+especially the specialists — comes from the database instead of hardcoded lists.
+
+**What was done**
+
+66. `prisma/schema.prisma`: new `FacilityType` enum (`HOSPITAL`, `CLINIC`, `PHARMACY`, `LAB`,
+    `PARACLINIC`) and `Facility` model (name, unique slug, type, city, address, phone,
+    description, verified, `@@index([type])`). `Category` gained a unique nullable `slug`
+    (public URL segment) and an `icon` key.
+67. Migration `20261205090000_add_facilities_and_category_slugs` generated with
+    `prisma migrate diff --from-config-datasource --to-schema … --script` (migrate dev is
+    interactive and refused in this shell) and applied with `prisma migrate deploy`; client
+    regenerated.
+68. `prisma/seed.ts` — idempotent seed: upserts the 16 categories with slug + icon +
+    description, and 28 facilities (6 hospitals, 6 clinics, 6 pharmacies, 5 labs,
+    5 paraclinics) with Persian names, city, address, phone, description and verified flag.
+    Wired as `migrations.seed` in `prisma.config.ts`.
+69. `lib/specialties.ts` no longer holds a static array: it exposes `getSpecialties()`
+    (categories with `_count.doctors`) and `getSpecialtyBySlug()`. `lib/specialty-icons.tsx`
+    maps the stored icon key to a `react-icons` component (fallback stethoscope).
+70. Pages now read the database: `/specialties` lists `category` rows; `/specialties/[slug]`
+    looks the category up by slug and selects doctors by `categoryId`; `/find` shows per-section
+    counts (`facility.groupBy` + `doctorProfile.count`); `/find/specialists` lists categories +
+    doctors; `/find/{hospitals,clinics,pharmacies,labs,paraclinics}` list `facility` rows as
+    cards (name, verified badge, city/address, description, `tel:` button) with the previous
+    empty state kept for zero rows. `lib/find-categories.ts` now only declares the six routes
+    and each route's `FacilityType`.
+71. Footer: `app/layout.tsx` queries the first four categories and passes them to
+    `<Footer specialties={…} />` → `<TopGrid>`, which resolves icons from the registry;
+    `footer.constants.tsx` no longer contains a specialty list.
+72. `createCategory` generates a unique slug with `lib/slug.ts` and revalidates
+    `/specialties`; new i18n key «{count} مورد ثبت شده»; README schema table, structure and
+    demo-data sections updated.
+
+**Verification**
+
+| Check | Result |
+| --- | --- |
+| `npx prisma migrate deploy` | migration applied |
+| `node --env-file=.env --import tsx prisma/seed.ts` | "Seeded 16 categories and 28 facilities." |
+| `/find/hospitals` | 200, «۶ مورد ثبت شده», all six hospital names from the DB |
+| `/find/clinics`, `/find/pharmacies` | 200, «۶ مورد ثبت شده» |
+| `/find/labs`, `/find/paraclinics` | 200, «۵ مورد ثبت شده» |
+| `/find/specialists` | 200, specialties + doctors |
+| `/find` | 200, counts 6/6/6/5/5 per section + 65 doctors |
+| `/specialties` | 200, 16 tiles |
+| `/specialties/cardiology` | 200 |
+| `/specialties/not-real` | 404 |
+| Home footer | 4 tiles, now from the DB (internal, cardiology, orthopedics, gastroenterology) |
+| `locale=en` on `/find/hospitals` | "Hospitals" / "6 listed" |
+| `npx tsc --noEmit` / `npx eslint app components lib prisma` | clean apart from the pre-existing jest-dom matcher errors; eslint exit 0 |
+
+Not verified: pages were checked from their HTML, not viewed in a browser. `pnpm build` was
+not run.
+
 ## Still open (not fixed, for whoever picks this up)
 
 - `pnpm test` cannot run: there is no `jest.config.*` and no setup file registering

@@ -7,6 +7,13 @@ export interface FooterLink {
   icon?: ReactNode;
 }
 
+/** A specialty tile in the footer; rows come from the database in the layout. */
+export interface FooterSpecialty {
+  slug: string;
+  name: string;
+  icon: string | null;
+}
+
 export interface SocialLink {
   id: number;
   href: string;
