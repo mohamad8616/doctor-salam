@@ -104,6 +104,7 @@ model DoctorProfile {
   appointments Appointment[]
   prescriptions Prescription[]
   blogs        Blog[]
+  facilities   DoctorFacility[]
 
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -195,11 +196,32 @@ model Facility {
   description String?
   verified    Boolean      @default(false)
 
+  doctors DoctorFacility[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([type])
   @@map("facility")
+}
+
+// Which facility a doctor practises in (many-to-many), e.g. a psychologist who
+// also sees patients at a hospital. `role` describes the arrangement.
+model DoctorFacility {
+  id       String @id @default(cuid())
+  doctorId String
+  doctor   DoctorProfile @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  facilityId String
+  facility   Facility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+
+  role String?
+
+  createdAt DateTime @default(now())
+
+  @@unique([doctorId, facilityId])
+  @@index([facilityId])
+  @@map("doctor_facility")
 }
 
 model Blog {

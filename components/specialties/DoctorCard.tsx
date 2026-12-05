@@ -1,5 +1,6 @@
-import { CalendarPlus, Stethoscope } from "lucide-react";
+import { Building2, CalendarPlus, Stethoscope } from "lucide-react";
 import Link from "next/link";
+import type { FacilityType } from "@prisma/client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { getFindCategoryByFacilityType } from "@/lib/find-categories";
 import type { Translate } from "@/lib/i18n/translate";
 
 export type DoctorCardData = {
@@ -18,6 +20,11 @@ export type DoctorCardData = {
   licenseId: string | null;
   verified: boolean;
   user: { name: string | null };
+  /** Places of work, read from the doctor_facility table. */
+  facilities?: {
+    role: string | null;
+    facility: { name: string; slug: string; type: FacilityType };
+  }[];
 };
 
 /** One doctor with a booking link, shared by the specialty and /find pages. */
@@ -51,6 +58,40 @@ export const DoctorCard = ({
         <p className="line-clamp-3 text-sm leading-6 text-muted-foreground">
           {doctor.bio}
         </p>
+      )}
+
+      {doctor.facilities && doctor.facilities.length > 0 && (
+        <div className="space-y-1.5">
+          <p className="text-xs font-medium text-muted-foreground">
+            {t("فعالیت در")}
+          </p>
+          <ul className="space-y-1">
+            {doctor.facilities.map(({ facility }) => {
+              const section = getFindCategoryByFacilityType(facility.type);
+              return (
+                <li
+                  key={facility.slug}
+                  className="flex items-center gap-1.5 text-sm"
+                >
+                  <Building2
+                    className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  {section ? (
+                    <Link
+                      href={`/find/${section.slug}`}
+                      className="text-primary hover:underline"
+                    >
+                      {facility.name}
+                    </Link>
+                  ) : (
+                    <span>{facility.name}</span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       )}
     </CardHeader>
 

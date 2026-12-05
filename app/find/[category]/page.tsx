@@ -59,6 +59,13 @@ export default async function FindCategoryPage({ params }: PageProps) {
           verified: true,
           user: { select: { name: true } },
           category: { select: { name: true } },
+          facilities: {
+            orderBy: { facility: { name: "asc" } },
+            select: {
+              role: true,
+              facility: { select: { name: true, slug: true, type: true } },
+            },
+          },
         },
       }),
     ]);
@@ -152,6 +159,22 @@ export default async function FindCategoryPage({ params }: PageProps) {
   const facilities = await prisma.facility.findMany({
     where: { type: found.facilityType },
     orderBy: [{ city: "asc" }, { name: "asc" }],
+    include: {
+      doctors: {
+        orderBy: { doctor: { user: { name: "asc" } } },
+        select: {
+          id: true,
+          role: true,
+          doctor: {
+            select: {
+              id: true,
+              specialty: true,
+              user: { select: { name: true } },
+            },
+          },
+        },
+      },
+    },
   });
 
   if (facilities.length === 0) {
@@ -225,6 +248,32 @@ export default async function FindCategoryPage({ params }: PageProps) {
                   <p className="text-sm leading-6 text-muted-foreground">
                     {facility.description}
                   </p>
+                )}
+                {facility.doctors.length > 0 && (
+                  <div className="space-y-2 border-t pt-3">
+                    <p className="text-sm font-medium">
+                      {t("پزشکان این مرکز")}
+                    </p>
+                    <ul className="space-y-1.5">
+                      {facility.doctors.map((entry) => (
+                        <li
+                          key={entry.id}
+                          className="flex flex-wrap items-baseline gap-x-2 text-sm"
+                        >
+                          <Link
+                            href={`/patient/book?doctor=${entry.doctor.id}`}
+                            className="font-medium text-primary hover:underline"
+                          >
+                            {entry.doctor.user.name}
+                          </Link>
+                          <span className="text-xs text-muted-foreground">
+                            {entry.doctor.specialty}
+                            {entry.role ? ` — ${entry.role}` : ""}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
               </CardHeader>
 

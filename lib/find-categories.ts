@@ -68,3 +68,7 @@ export const findCategories: FindCategory[] = [
 
 export const getFindCategory = (slug: string) =>
   findCategories.find((category) => category.slug === slug);
+
+/** The /find section that lists one kind of facility, used for links. */
+export const getFindCategoryByFacilityType = (type: FacilityType) =>
+  findCategories.find((category) => category.facilityType === type);

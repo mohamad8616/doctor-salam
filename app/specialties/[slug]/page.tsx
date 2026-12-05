@@ -56,6 +56,13 @@ export default async function SpecialtyPage({ params }: PageProps) {
       licenseId: true,
       verified: true,
       user: { select: { name: true } },
+      facilities: {
+        orderBy: { facility: { name: "asc" } },
+        select: {
+          role: true,
+          facility: { select: { name: true, slug: true, type: true } },
+        },
+      },
     },
   });
 

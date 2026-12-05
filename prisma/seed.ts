@@ -422,8 +422,73 @@ const main = async () => {
     });
   }
 
+  // Link the seeded doctors to real facility rows so every doctor card shows
+  // where they practise and every facility lists its doctors.
+  const [doctorProfiles, facilityRows] = await Promise.all([
+    prisma.doctorProfile.findMany({ orderBy: { id: "asc" }, select: { id: true } }),
+    prisma.facility.findMany({
+      orderBy: { slug: "asc" },
+      select: { id: true, type: true },
+    }),
+  ]);
+
+  const facilitiesOfType = (type: FacilityType) =>
+    facilityRows.filter((row) => row.type === type);
+  const hospitals = facilitiesOfType(FacilityType.HOSPITAL);
+  const clinics = facilitiesOfType(FacilityType.CLINIC);
+  const labs = facilitiesOfType(FacilityType.LAB);
+  const paraclinics = facilitiesOfType(FacilityType.PARACLINIC);
+
+  // Round-robin over each pool so the doctors spread evenly across centres
+  // instead of piling into the first few rows.
+  const cursors = new Map<FacilityType, number>();
+  const nextFacility = (pool: { id: string }[], type: FacilityType) => {
+    const cursor = cursors.get(type) ?? 0;
+    cursors.set(type, cursor + 1);
+    return pool[cursor % pool.length].id;
+  };
+
+  // A fresh run rebuilds the links, so stale pairings cannot survive.
+  await prisma.doctorFacility.deleteMany();
+
+  let affiliations = 0;
+  for (const [index, doctor] of doctorProfiles.entries()) {
+    // Everyone works in a hospital and a clinic; some also collaborate with an
+    // imaging centre or a lab.
+    const assignments: { facilityId: string; role: string }[] = [
+      { facilityId: nextFacility(hospitals, FacilityType.HOSPITAL), role: "ویزیت حضوری" },
+      { facilityId: nextFacility(clinics, FacilityType.CLINIC), role: "ویزیت حضوری" },
+    ];
+    if (index % 4 === 0) {
+      assignments.push({
+        facilityId: nextFacility(paraclinics, FacilityType.PARACLINIC),
+        role: "همکاری تشخیصی",
+      });
+    }
+    if (index % 6 === 0) {
+      assignments.push({
+        facilityId: nextFacility(labs, FacilityType.LAB),
+        role: "همکاری تشخیصی",
+      });
+    }
+
+    for (const assignment of assignments) {
+      await prisma.doctorFacility.upsert({
+        where: {
+          doctorId_facilityId: {
+            doctorId: doctor.id,
+            facilityId: assignment.facilityId,
+          },
+        },
+        update: { role: assignment.role },
+        create: { ...assignment, doctorId: doctor.id },
+      });
+      affiliations += 1;
+    }
+  }
+
   console.log(
-    `Seeded ${categories.length} categories and ${facilities.length} facilities.`
+    `Seeded ${categories.length} categories, ${facilities.length} facilities and ${affiliations} doctor–facility links.`
   );
 };
 

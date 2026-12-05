@@ -133,6 +133,7 @@ Open http://localhost:3000.
 | `DoctorProfile`  | specialty, license, verification flag, optional `Category`, one-to-one with a doctor user |
 | `Category`       | admin-managed medical categories: unique `name`, `slug` (public URL), `icon` key, optional description |
 | `Facility`       | hospitals, clinics, pharmacies, labs and paraclinical centres: `type`, city, address, phone, description, verified |
+| `DoctorFacility` | many-to-many link between a doctor and a facility, with an optional `role` (unique per pair) |
 | `Appointment`    | patient ↔ doctor booking with `scheduledAt`, status, reason |
 | `Prescription`   | attached to an appointment: `diagnosis` + `notes` (medications and advice) |
 
@@ -158,6 +159,7 @@ the doctor keeps the account and the specialty text.
 
 ```
 app/
+  icon.png                  app icon served as /icon.png (Next.js metadata file)
   page.tsx                  landing page
   about/                    about page
   find/                     doctor search
@@ -190,12 +192,13 @@ lib/
   utils.ts                  `cn()`, `requireRole()`, `isDoctor()`
   specialties.ts            specialty queries against the `Category` table
   specialty-icons.tsx       icon-name → react-icons registry for category rows
-  find-categories.ts        the six /find routes (titles + facility type mapping)
+  find-categories.ts        the six /find routes (titles + facility type mapping),
+                            plus type → route lookup for facility links
   slug.ts                   name → URL slug for admin-created categories
 prisma/
   schema.prisma             models: User, Session, Account, Verification,
-                            DoctorProfile, Category, Facility, Appointment,
-                            Prescription
+                            DoctorProfile, Category, Facility, DoctorFacility,
+                            Appointment, Prescription
   prisma.ts                 PrismaClient with the pg driver adapter
   seed.ts                   specialties + facilities seed (idempotent)
   migrations/               SQL migrations
@@ -312,6 +315,10 @@ to quote to support.
   `roles: { ADMIN, DOCTOR, PATIENT }` access-control map to `admin({ … })`. Without it
   `auth.api.createUser` (used by "add doctor") answers `403 You are not allowed to create
   users`, even though the caller is an admin.
+- **The app icon lives at `app/icon.png`.** Next.js only picks icons up from the `app`
+  directory, so the two files that used to sit in the project root (`favicon.ico`, which was
+  actually a 1024×1024 PNG, and `favicon.png`) were never served; they were removed and the
+  PNG was downscaled to a 256×256 `app/icon.png`, which renders `<link rel="icon" …>`.
 - **Running the tests:** `components/ui/__tests__` exists but the repository has no
   `jest.config` yet, so `pnpm test` does not run a suite. `@testing-library/jest-dom`
   matchers are also not registered for TypeScript, which is why `tsc --noEmit` reports
@@ -412,6 +419,10 @@ the normal sign-in form:
   where each doctor has a «رزرو نوبت» link. `/find/specialists` shows the same roster, and
   `/find/hospitals`, `/find/clinics`, `/find/pharmacies`, `/find/labs` and
   `/find/paraclinics` list the seeded facilities (name, city, address, phone, verified badge).
+- **158 doctor–facility links** (`doctor_facility`): every one of the 65 doctors practises in
+  one hospital *and* one clinic (about 10–11 doctors per centre), and every fourth doctor also
+  collaborates with an imaging centre or a lab. Facility cards list their doctors with a
+  booking link, and doctor cards list the centres they work at.
 
 ## Deployment
 

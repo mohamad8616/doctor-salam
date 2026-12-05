@@ -582,6 +582,8 @@ export const en: Record<string, string> = {
   "همه تخصص‌های پزشکی": "All medical specialties",
   "تخصص مورد نظر خود را انتخاب کنید و پزشکان آن را ببینید.":
     "Pick a specialty to see its doctors.",
+  "فعالیت در": "Works at",
+  "پزشکان این مرکز": "Doctors at this facility",
   "لینک‌های مفید": "Useful links",
   "عضویت در خبرنامه": "Join the newsletter",
   "جدیدترین مقالات و اخبار سلامت را دریافت کنید":

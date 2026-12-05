@@ -831,6 +831,48 @@ especially the specialists — comes from the database instead of hardcoded list
 Not verified: pages were checked from their HTML, not viewed in a browser. `pnpm build` was
 not run.
 
+## Step 17 — Doctors linked to facilities, real app icon
+
+**Doctors now practise somewhere.** A doctor is no longer a floating profile: the new
+`DoctorFacility` model (`prisma/schema.prisma`, table `doctor_facility`) joins
+`DoctorProfile` and `Facility` with an optional `role` and a `@@unique([doctorId, facilityId])`
+so the same pair cannot be inserted twice. Deleting either side cascades.
+
+- Migration `20261205120000_add_doctor_facility` (generated with `prisma migrate diff
+  --from-config-datasource --to-schema prisma/schema.prisma --script`, applied with
+  `prisma migrate deploy`).
+- `prisma/seed.ts` now clears `doctor_facility` and rebuilds **158 links**: every doctor gets
+  one hospital and one clinic (round-robin over each pool, so all 6 hospitals and all 6
+  clinics carry about 10–11 doctors), every 4th doctor also collaborates with a paraclinical
+  centre and every 6th with a lab. Roles are «ویزیت حضوری» / «همکاری تشخیصی».
+- `/find/hospitals|clinics|labs|paraclinics` include `doctors` on each facility and render a
+  «پزشکان این مرکز» list (name → `/patient/book?doctor=<id>`, specialty + role).
+- `DoctorCard` shows a «فعالیت در» list of centres, each linking to its `/find/<section>`
+  page through the new `getFindCategoryByFacilityType()` helper in `lib/find-categories.ts`.
+  Both `/specialties/[slug]` and `/find/specialists` select the `facilities` relation.
+- New dictionary keys: «فعالیت در» and «پزشکان این مرکز» in `en.ts` / `ckb.ts`.
+
+**Icon.** The two root files were never used: Next.js only reads icons from `app/`, and
+`favicon.ico` was a PNG with an `.ico` extension anyway. Both were deleted and
+`favicon.png` became `app/icon.png` (256×256, downscaled with ffmpeg); the HTML now carries
+`<link rel="icon" href="/icon.png?icon.…" sizes="256x256" type="image/png">`.
+
+| Check | Result |
+| --- | --- |
+| `npx prisma migrate deploy` | `20261205120000_add_doctor_facility` applied |
+| seed | "Seeded 16 categories, 28 facilities and 158 doctor–facility links." |
+| facility counts | 65 doctors linked; 10–11 per hospital/clinic, 2–4 per lab/paraclinic |
+| `/find/hospitals` | 200, 6 × «پزشکان این مرکز» |
+| `/find/labs` | 200, 5 centres with doctors |
+| `/find/specialists` | 200, 65 doctor cards with «فعالیت در» |
+| `/specialties/psychiatry` | 200, cards list their hospital/clinic |
+| `/icon.png` | 200, `image/png`; `<link rel="icon">` present on `/` |
+| `locale=en` | "Doctors at this facility" / "Works at" |
+| `npx tsc --noEmit` | only the pre-existing jest-dom errors in `components/ui/__tests__` |
+| `npx eslint app components lib prisma` | exit 0 |
+
+Not verified: nothing was opened in a browser (HTML only), and `pnpm build` was not run.
+
 ## Still open (not fixed, for whoever picks this up)
 
 - `pnpm test` cannot run: there is no `jest.config.*` and no setup file registering
