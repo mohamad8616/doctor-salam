@@ -59,12 +59,12 @@ export default function DashboardError({
       actions={
         <>
           <Button type="button" onClick={reset}>
-            <RotateCcw className="ms-2 h-4 w-4" aria-hidden="true" />
+            <RotateCcw className="me-2 h-4 w-4" aria-hidden="true" />
             {t("تلاش دوباره")}
           </Button>
           <Button variant="secondary" asChild>
             <Link href="/">
-              <LayoutDashboard className="ms-2 h-4 w-4" aria-hidden="true" />
+              <LayoutDashboard className="me-2 h-4 w-4" aria-hidden="true" />
               {t("صفحه اصلی")}
             </Link>
           </Button>

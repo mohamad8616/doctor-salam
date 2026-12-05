@@ -78,16 +78,21 @@ body {
   background-color: hsl(var(--background));
   color: hsl(var(--foreground));
   font-family: var(--font-vazirmatn), "Vazirmatn", "Tahoma", "Arial", sans-serif;
-  direction: rtl;
+  /* Direction comes from <html dir>, which follows the active language, so the
+     English UI is a true left-to-right layout instead of a mirrored one. */
   font-feature-settings: "kern" 1;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* RTL specific styles */
+/* Direction specific alignment (default `start` already follows dir). */
 [dir="rtl"] {
   text-align: right;
+}
+
+[dir="ltr"] {
+  text-align: left;
 }
 
 [dir="rtl"] .rtl-flip {

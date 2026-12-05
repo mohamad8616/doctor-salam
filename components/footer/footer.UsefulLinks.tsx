@@ -26,7 +26,7 @@ const UsefulLinks = () => {
             >
               {item.icon}
               <span>{t(item.name)}</span>
-              <FaChevronLeft className="ms-auto opacity-0 transition group-hover:opacity-100" />
+              <FaChevronLeft className="ms-auto opacity-0 transition group-hover:opacity-100 rtl:rotate-0 ltr:rotate-180" />
             </Link>
           </li>
         ))}

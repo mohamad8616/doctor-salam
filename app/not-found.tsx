@@ -31,13 +31,13 @@ export default async function RootNotFound() {
           <BackButton />
           <Button asChild>
             <Link href="/">
-              <Home className="ms-2 h-4 w-4" aria-hidden="true" />
+              <Home className="me-2 h-4 w-4" aria-hidden="true" />
               {t("صفحه اصلی")}
             </Link>
           </Button>
           <Button variant="ghost" asChild>
             <Link href="/find">
-              <Search className="ms-2 h-4 w-4" aria-hidden="true" />
+              <Search className="me-2 h-4 w-4" aria-hidden="true" />
               {t("جستجوی پزشک")}
             </Link>
           </Button>

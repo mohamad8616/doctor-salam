@@ -28,7 +28,7 @@ export default async function FindNotFound() {
         <>
           <Button asChild>
             <Link href="/find">
-              <Search className="ms-2 h-4 w-4" aria-hidden="true" />
+              <Search className="me-2 h-4 w-4" aria-hidden="true" />
               {t("بازگشت به جستجو")}
             </Link>
           </Button>

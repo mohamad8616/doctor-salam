@@ -31,7 +31,7 @@ export function Sidebar({ role }: { role: string }) {
   };
 
   return (
-    <div className="flex h-full w-64 flex-col border-s bg-card">
+    <div className="flex h-full w-64 flex-col border-e bg-card">
       <div className="flex h-16 items-center border-b px-6">
         <h2 className="text-lg font-semibold">{t("منو")}</h2>
       </div>

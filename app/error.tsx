@@ -54,13 +54,13 @@ export default function AppError({
       actions={
         <>
           <Button type="button" onClick={reset}>
-            <RotateCcw className="ms-2 h-4 w-4" aria-hidden="true" />
+            <RotateCcw className="me-2 h-4 w-4" aria-hidden="true" />
             {t("تلاش دوباره")}
           </Button>
           <BackButton />
           <Button variant="ghost" asChild>
             <Link href="/">
-              <Home className="ms-2 h-4 w-4" aria-hidden="true" />
+              <Home className="me-2 h-4 w-4" aria-hidden="true" />
               {t("صفحه اصلی")}
             </Link>
           </Button>
