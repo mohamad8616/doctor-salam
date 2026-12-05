@@ -574,6 +574,10 @@ export const en: Record<string, string> = {
   // ---------- Footer ----------
   "دسته‌بندی سلامت": "Health categories",
   "تخصص‌های پزشکی": "Medical specialties",
+  "مشاهده همه تخصص‌ها": "View all specialties",
+  "همه تخصص‌های پزشکی": "All medical specialties",
+  "تخصص مورد نظر خود را انتخاب کنید و پزشکان آن را ببینید.":
+    "Pick a specialty to see its doctors.",
   "لینک‌های مفید": "Useful links",
   "عضویت در خبرنامه": "Join the newsletter",
   "جدیدترین مقالات و اخبار سلامت را دریافت کنید":

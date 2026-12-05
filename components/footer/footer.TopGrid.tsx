@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { FaChevronLeft, FaHeartbeat, FaUserMd } from "react-icons/fa";
 import { useI18n } from "../i18n/I18nProvider";
-import { HEALTH_CATEGORIES, MEDICAL_SPECIALTIES } from "./footer.constants";
+import { Button } from "@/components/ui/button";
+import { FOOTER_SPECIALTY_PREVIEW, HEALTH_CATEGORIES } from "./footer.constants";
 import NewsLetter from "./footer.NewsLetter";
 import UsefulLinks from "./footer.UsefulLinks";
 
@@ -50,7 +51,7 @@ const TopGrid = () => {
         </h4>
 
         <ul className="grid grid-cols-2 gap-3">
-          {MEDICAL_SPECIALTIES.map((item) => (
+          {FOOTER_SPECIALTY_PREVIEW.map((item) => (
             <li key={item.id}>
               <Link
                 href={item.href}
@@ -62,6 +63,10 @@ const TopGrid = () => {
             </li>
           ))}
         </ul>
+
+        <Button asChild variant="outline" size="sm" className="mt-3 w-full">
+          <Link href="/specialties">{t("مشاهده همه تخصص‌ها")}</Link>
+        </Button>
       </nav>
 
       {/* Useful Links */}

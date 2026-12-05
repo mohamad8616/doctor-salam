@@ -1,0 +1,65 @@
+import { ChevronLeft } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { BackButton } from "@/components/ui/back-button";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { getI18n } from "@/lib/i18n/server";
+import { SPECIALTIES } from "@/lib/specialties";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return {
+    title: t("همه تخصص‌های پزشکی"),
+    description: t(
+      "تخصص مورد نظر خود را انتخاب کنید و پزشکان آن را ببینید."
+    ),
+  };
+}
+
+// Index of every specialty shown in the footer, so the footer can stay short
+// and still link to the full list.
+export default async function SpecialtiesPage() {
+  const { t } = await getI18n();
+
+  return (
+    <div className="container mx-auto px-4 py-12">
+      <div className="mx-auto max-w-6xl space-y-8">
+        <div className="space-y-3">
+          <BackButton fallbackHref="/find" />
+          <h1 className="text-3xl font-bold">{t("همه تخصص‌های پزشکی")}</h1>
+          <p className="text-lg text-muted-foreground">
+            {t("تخصص مورد نظر خود را انتخاب کنید و پزشکان آن را ببینید.")}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {SPECIALTIES.map((specialty) => {
+            const Icon = specialty.icon;
+            return (
+              <Link
+                key={specialty.slug}
+                href={`/specialties/${specialty.slug}`}
+                className="group"
+              >
+                <Card className="h-full transition-colors group-hover:bg-accent">
+                  <CardHeader className="flex flex-row items-center gap-3 space-y-0">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <CardTitle className="text-sm font-medium">
+                      {t(specialty.name)}
+                    </CardTitle>
+                    <ChevronLeft
+                      className="ms-auto h-4 w-4 shrink-0 text-muted-foreground ltr:rotate-180"
+                      aria-hidden="true"
+                    />
+                  </CardHeader>
+                </Card>
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}

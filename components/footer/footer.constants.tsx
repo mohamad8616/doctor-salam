@@ -92,6 +92,13 @@ export const MEDICAL_SPECIALTIES: FooterLink[] = SPECIALTIES.map(
   })
 );
 
+// The footer only previews the first few specialties and links to the full
+// /specialties list, so it stays compact next to the other footer columns.
+export const FOOTER_SPECIALTY_PREVIEW: FooterLink[] = MEDICAL_SPECIALTIES.slice(
+  0,
+  4
+);
+
 /* ---------------- Useful Links ---------------- */
 
 export const USEFUL_LINKS: FooterLink[] = [

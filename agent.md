@@ -713,6 +713,35 @@ doctors and links to booking.
 Not verified: the pre-selected doctor in the dropdown was not seen rendered, because that
 needs a signed-in `PATIENT` session and the seeded accounts are ADMIN and DOCTOR.
 
+## Step 14 — Compact footer specialties + `/specialties` index
+
+**Request**
+
+The footer's specialty grid was too tall; show only four tiles and add a button that leads to
+the full specialties page.
+
+**What was done**
+
+60. `components/footer/footer.constants.tsx` — new `FOOTER_SPECIALTY_PREVIEW`
+    (`MEDICAL_SPECIALTIES.slice(0, 4)`); `MEDICAL_SPECIALTIES` still holds all 16 for reuse.
+61. `components/footer/footer.TopGrid.tsx` renders the four preview tiles and, under them, an
+    outline button «مشاهده همه تخصص‌ها» linking to `/specialties`.
+62. New `app/specialties/page.tsx` — public index of every entry in `SPECIALTIES` as a
+    responsive 2/3/4-column card grid, each card linking to `/specialties/[slug]`, with a
+    `BackButton` to `/find`. New keys in `en.ts` / `ckb.ts` (button, heading, blurb); README
+    route table and project structure updated.
+
+**Verification**
+
+| Check | Result |
+| --- | --- |
+| `/specialties` | 200, 16 distinct `/specialties/*` hrefs |
+| Footer on `/` | exactly 4 `/specialties/*` hrefs (internal, cardiology, orthopedics, gastroenterology) |
+| Footer button | present, renders «مشاهده همه تخصص‌ها» / "View all specialties" with `locale=en` |
+| `npx tsc --noEmit` / `npx eslint app components lib` | clean apart from the pre-existing jest-dom matcher errors; eslint exit 0 |
+
+Not verified: the footer's rendered height and the new index page were not viewed in a browser.
+
 ## Still open (not fixed, for whoever picks this up)
 
 - `pnpm test` cannot run: there is no `jest.config.*` and no setup file registering

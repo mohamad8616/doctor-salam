@@ -29,7 +29,7 @@ status badges, dates and page metadata switch together.
 | `PATIENT` | `/patient/dashboard`         | `/patient/appointments`, `/patient/book`, `/patient/prescriptions` |
 | `DOCTOR`  | `/doctor/dashboard`          | `/doctor/patients`, `/doctor/appointments`, `/doctor/prescriptions`, `/doctor/profile` |
 | `ADMIN`   | `/admin/dashboard`           | `/admin/doctors`, `/admin/patients`, `/admin/categories`, `/admin/appointments` |
-| everyone  | —                            | `/`, `/about`, `/find`, `/specialties/[slug]`, `/login`, `/register` |
+| everyone  | —                            | `/`, `/about`, `/find`, `/specialties`, `/specialties/[slug]`, `/login`, `/register` |
 
 The `(dashboard)` layout redirects unauthenticated visitors to `/login` and passes the
 session role to the sidebar; each role has its own layout
@@ -160,6 +160,7 @@ app/
   page.tsx                  landing page
   about/                    about page
   find/                     doctor search
+  specialties/              index of all 16 specialties
   specialties/[slug]/       public listing of one specialty's doctors
   (auth)/login|register     auth pages
   (dashboard)/              role-protected dashboards (patient, doctor, admin)
