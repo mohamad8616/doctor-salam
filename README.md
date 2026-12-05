@@ -216,8 +216,14 @@ navbar (desktop and mobile toolbar) and in `DashboardHeader`.
   `const t = await getTranslator()` and passes `t` to `fieldErrorsOf(issues, t)`, so
   `FormState.message` and `fieldErrors` arrive in the visitor's language. Zod messages in
   `lib/validations.ts` are Persian keys, translated where they are shown.
-- **RTL/LTR styling** — use logical utilities (`ms-`/`me-`, `border-s`, `text-start`) instead
-  of `mr-`/`border-l` so both directions lay out correctly.
+- **Layout direction** — the direction is never hardcoded in CSS: `app/globals.css` sets
+  no `direction` on `body`, so `<html dir>` drives the whole page. English therefore gets a
+  real left-to-right layout (sidebar on the left, navbar logo on the left, content starting
+  at the left edge) instead of mirrored RTL. Only `text-align` is bound to the direction
+  (`[dir="rtl"]` → right, `[dir="ltr"]` → left).
+- **RTL/LTR styling** — use logical utilities (`ms-`/`me-`, `border-s`/`border-e`,
+  `text-start`) instead of `mr-`/`border-l`, and `rtl:`/`ltr:` variants for anything that
+  must point the other way (e.g. chevrons, the back arrow).
 
 To add a string: write it in Persian, wrap it in `t(...)`, then add the same Persian key to
 `lib/i18n/messages/en.ts` and `lib/i18n/messages/ckb.ts`.
@@ -359,6 +365,28 @@ in that file.
   available.
 - Data entered by users (names, specialty text, category names, prescriptions) is stored
   once and shown as written; only the interface is translated.
+
+## Demo data
+
+The database holds seeded demo content. It was written by a temporary script that created the
+accounts through better-auth (`signUpEmail`), so the passwords work on the normal sign-in form:
+
+| Account | Password | Role |
+| --- | --- | --- |
+| `admin@gmail.com` | `admin123` | ADMIN |
+| `doctor@gmail.com` | `doctor123` | DOCTOR (internal medicine) |
+| `dr.<specialty>.<n>@doctor-salam.ir`, e.g. `dr.cardiology.2@doctor-salam.ir` | `doctor123` | DOCTOR (seeded roster) |
+
+- **16 categories**: the eight of the footer grid (داخلی، قلب و عروق، ارتوپدی، گوارش، چشم‌پزشکی،
+  زنان و زایمان، اطفال، جراحی) plus پوست و مو، مغز و اعصاب، گوش و حلق و بینی، اورولوژی،
+  روان‌پزشکی، غدد درون‌ریز، ریه و دندان‌پزشکی.
+- **65 doctors**, four Persian-named specialists per category, each marked verified with a
+  license number and a short Persian bio.
+- The footer's «تخصص‌های پزشکی» grid lists all 16 specialties now (English and Kurdish
+  translations were added for the eight new ones).
+- The roster appears in Admin → Doctors (with its category), Admin → Categories (with doctor
+  counts) and in the patient booking doctor list. The public `/find` category pages are still
+  the static six-entry list described below and do not read this table yet.
 
 ## Deployment
 

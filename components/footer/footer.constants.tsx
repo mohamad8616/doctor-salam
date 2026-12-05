@@ -1,4 +1,5 @@
 import {
+  FaAllergies,
   FaAppleAlt,
   FaBook,
   FaBrain,
@@ -8,16 +9,22 @@ import {
   FaEye,
   FaFemale,
   FaFlask,
+  FaHeadSideMask,
   FaHeartbeat,
   FaHospitalAlt,
+  FaLungs,
   FaMars,
+  FaNotesMedical,
   FaPills,
   FaQuestionCircle,
   FaRunning,
   FaStethoscope,
+  FaTooth,
   FaUserMd,
   FaUsers,
-  FaVenus
+  FaVenus,
+  FaVial,
+  FaWeight
 } from "react-icons/fa";
 
 import {
@@ -119,6 +126,54 @@ export const MEDICAL_SPECIALTIES: FooterLink[] = [
   },
   { id: 7, name: "اطفال", href: "/specialties/pediatrics", icon: <FaChild /> },
   { id: 8, name: "جراحی", href: "/specialties/surgery", icon: <FaCut /> },
+  {
+    id: 9,
+    name: "پوست و مو",
+    href: "/specialties/dermatology",
+    icon: <FaAllergies />,
+  },
+  {
+    id: 10,
+    name: "مغز و اعصاب",
+    href: "/specialties/neurology",
+    icon: <FaBrain />,
+  },
+  {
+    id: 11,
+    name: "گوش و حلق و بینی",
+    href: "/specialties/ent",
+    icon: <FaHeadSideMask />,
+  },
+  {
+    id: 12,
+    name: "اورولوژی",
+    href: "/specialties/urology",
+    icon: <FaVial />,
+  },
+  {
+    id: 13,
+    name: "روانپزشکی",
+    href: "/specialties/psychiatry",
+    icon: <FaNotesMedical />,
+  },
+  {
+    id: 14,
+    name: "غدد درون‌ریز",
+    href: "/specialties/endocrinology",
+    icon: <FaWeight />,
+  },
+  {
+    id: 15,
+    name: "ریه",
+    href: "/specialties/pulmonology",
+    icon: <FaLungs />,
+  },
+  {
+    id: 16,
+    name: "دندانپزشکی",
+    href: "/specialties/dentistry",
+    icon: <FaTooth />,
+  },
 ];
 
 /* ---------------- Useful Links ---------------- */

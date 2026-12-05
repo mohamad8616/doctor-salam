@@ -562,6 +562,117 @@ real app's sources were already clean.
 The build prints the pre-existing `You are using the default secret` warning because
 `BETTER_AUTH_SECRET` is not set in `.env`; that is unrelated to translation.
 
+## Step 10 — English gets a true LTR layout
+
+**Request**
+
+Make the frontend design left-to-right in English.
+
+Selecting English already set `<html lang="en" dir="ltr">`, but the page still rendered
+mirrored: `app/globals.css` had `body { direction: rtl }`, which overrides the inherited
+direction, so flex rows, text order and the whole layout stayed RTL.
+
+**Fixes**
+
+48. `app/globals.css` — removed `direction: rtl` from `body`; direction now comes from
+    `<html dir>` only. Alignment stays explicit and symmetric: `[dir="rtl"] { text-align:
+    right }`, `[dir="ltr"] { text-align: left }` (`.rtl-flip` kept).
+49. `components/dashboard/Sidebar.tsx` — `border-s` → `border-e`, so the divider is on the
+    inner edge in **both** directions (left of the content in LTR, right of it in RTL).
+50. Footer chevrons (`footer.TopGrid`, `footer.UsefulLinks`) get `rtl:rotate-0
+    ltr:rotate-180`, matching the back-arrow treatment, so they point into the page in each
+    direction.
+51. Icon spacing before labels in the 404/error buttons switched from `ms-2` to `me-2`
+    (margin after the icon in either direction).
+
+**Stale CSS artifact**
+
+After the edit the dev server kept serving the old rule. `next dev` on Turbopack caches the
+compiled stylesheet under `.next/dev/static/chunks`, which `rm -rf .next/static` does not
+touch. Stopping the server and removing the whole `.next` directory (then restarting) made
+the new CSS appear; `/_next/dev/static/chunks/app_globals_css_*.single.css` was the file
+holding the stale copy.
+
+**Verification (preview, English selected)**
+
+| Check | Result |
+| --- | --- |
+| served CSS `body` rule | no `direction` declaration any more |
+| `document.body` at 1280px | `direction: ltr`, `text-align: left` |
+| public navbar | logo left (8px), language/theme/actions right (450 of 473px) |
+| dashboard (temporary patient, deleted afterwards) | sidebar 0–256px on the left, border on its right edge, content from 256px, header title left, account menu at 1249/1280; sidebar labels left-aligned |
+| Persian still RTL | `dir=rtl`, `direction: rtl`, `text-align: right`, Persian labels unchanged |
+| `npx tsc --noEmit` / `npx eslint app components` | no errors (exit 0) |
+
+A production `next build` was not re-run, since only a CSS rule and utility class names
+changed and both were confirmed in the running app; the temp account
+(`ltr.check.2026@example.com`) was deleted, leaving the two real users.
+
+## Step 11 — Demo doctor and admin accounts
+
+**Request**
+
+Add a doctor account (`doctor@gmail.com` / `doctor123`) and an admin account
+(`admin@gmail.com` / `admin123`).
+
+No admin existed yet (both real users were `PATIENT`), so `auth.api.createUser` could not be
+used — it needs an admin session. Instead a one-off script (`seed-accounts.tmp.ts`, deleted
+afterwards) called `auth.api.signUpEmail` for each account so better-auth itself hashes the
+password into the `account` row, then set the role and created the doctor's profile:
+
+- `doctor@gmail.com` → `role=DOCTOR`, `emailVerified=true`, `DoctorProfile{ specialty: "پزشک عمومی", verified: true }`
+- `admin@gmail.com` → `role=ADMIN`, `emailVerified=true`
+
+**Verification**
+
+| Check | Result |
+| --- | --- |
+| `POST /api/auth/sign-in/email` (doctor) | HTTP 200, response user has `role: "DOCTOR"` |
+| `POST /api/auth/sign-in/email` (admin) | HTTP 200, response user has `role: "ADMIN"` |
+| `/doctor/dashboard` with the doctor cookie | HTTP 200, renders «داشبورد پزشک» (no “profile not found” page) |
+| `/admin/dashboard` with the admin cookie | HTTP 200, renders «داشبورد مدیریت» |
+| Database | 4 users: 2 existing patients + 1 doctor + 1 admin |
+
+No application code changed in this step.
+
+## Step 12 — Specialists and categories seeded, with Persian names
+
+**Request**
+
+Add many specialists for every specialty in the footer grid (“تخصص‌های پزشکی”), add more
+categories with related specialists, and use Persian names.
+
+**What was done**
+
+52. A temporary script (`seed-specialists.tmp.ts`, deleted afterwards) upserted 16
+    `Category` rows: the eight visible in the footer (داخلی، قلب و عروق، ارتوپدی، گوارش،
+    چشم‌پزشکی، زنان و زایمان، اطفال، جراحی) plus پوست و مو، مغز و اعصاب، گوش و حلق و بینی،
+    اورولوژی، روان‌پزشکی، غدد درون‌ریز، ریه، دندان‌پزشکی.
+53. Four doctors per category (64 new accounts) were signed up through
+    `auth.api.signUpEmail` with the shared password `doctor123`, then given `role=DOCTOR`,
+    `emailVerified=true` and a `DoctorProfile` with the category, a Persian specialty
+    (e.g. «فوق تخصص اینترونشنال کاردیولوژی»), a license number and a short Persian bio.
+    Emails follow `dr.<category-slug>.<n>@doctor-salam.ir` so they are predictable and unique.
+54. The existing `doctor@gmail.com` demo account was moved into «داخلی» with the specialty
+    «متخصص بیماری‌های داخلی».
+55. `components/footer/footer.constants.tsx` — `MEDICAL_SPECIALTIES` extended from 8 to 16
+    items so the footer grid matches the seeded categories; 8 new keys added to
+    `lib/i18n/messages/en.ts` and `ckb.ts` (all Persian names stay the fallback).
+
+**Verification**
+
+| Check | Result |
+| --- | --- |
+| Database | 16 categories, 65 doctor profiles, 68 users |
+| Home page HTML | each of the 16 specialty tiles appears exactly once |
+| Sign in as `dr.cardiology.2@doctor-salam.ir` | HTTP 200, name «دکتر شیرین امینی», `role: "DOCTOR"`; `/doctor/dashboard` 200 and renders «داشبورد پزشک» |
+| `/admin/doctors` with the admin session | 200, lists all 64 seeded doctor emails with their category |
+| `/admin/categories` | 200, lists the 16 categories |
+| `npx tsc --noEmit` / `npx eslint components lib app` | clean (exit 0, no warnings) |
+
+Not done: the public `/find` category pages are still the static six-entry list in
+`lib/find-categories.ts`; they do not list these doctors yet.
+
 ## Still open (not fixed, for whoever picks this up)
 
 - `pnpm test` cannot run: there is no `jest.config.*` and no setup file registering
@@ -572,6 +683,8 @@ The build prints the pre-existing `You are using the default secret` warning bec
   fallback month names.
 - Content typed by users (names, specialties, category names, prescriptions) is stored once
   and not translated — deliberate, since it is user data.
+- The UI keeps the Vazirmatn font in English; a Latin-first stack (Inter/Geist) would read
+  better there but would be a separate design decision.
 - `app/proxy.ts` is dead scaffolding.
 - Google/GitHub sign-in is unconfigured by decision (no OAuth credentials); the buttons
   render on both auth pages and will fail until client IDs are set.
