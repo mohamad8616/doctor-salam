@@ -29,7 +29,7 @@ status badges, dates and page metadata switch together.
 | `PATIENT` | `/patient/dashboard`         | `/patient/appointments`, `/patient/book`, `/patient/prescriptions` |
 | `DOCTOR`  | `/doctor/dashboard`          | `/doctor/patients`, `/doctor/appointments`, `/doctor/prescriptions`, `/doctor/profile` |
 | `ADMIN`   | `/admin/dashboard`           | `/admin/doctors`, `/admin/patients`, `/admin/categories`, `/admin/appointments` |
-| everyone  | —                            | `/`, `/about`, `/find`, `/login`, `/register`      |
+| everyone  | —                            | `/`, `/about`, `/find`, `/specialties/[slug]`, `/login`, `/register` |
 
 The `(dashboard)` layout redirects unauthenticated visitors to `/login` and passes the
 session role to the sidebar; each role has its own layout
@@ -160,6 +160,7 @@ app/
   page.tsx                  landing page
   about/                    about page
   find/                     doctor search
+  specialties/[slug]/       public listing of one specialty's doctors
   (auth)/login|register     auth pages
   (dashboard)/              role-protected dashboards (patient, doctor, admin)
   api/auth/[...all]/        better-auth route handler
@@ -357,8 +358,9 @@ in that file.
 - Admin category management supports create and delete, not rename/edit.
 - `app/proxy.ts` is unused scaffolding (empty matcher, redirects to a non-existent
   `/sign-in` route).
-- The public `/find` categories are a static list in `lib/find-categories.ts` and are not
-  linked to the admin-managed `Category` table yet.
+- The six `/find` categories are still a static list in `lib/find-categories.ts` and are not
+  linked to the admin-managed `Category` table. Only `/specialties/[slug]` reads the table
+  (and only for the 16 slugs in `lib/specialties.ts`).
 - `.env.example` currently lists only `DATABASE_URL`.
 - Dates are formatted with `Intl`; for `ckb` the runtime usually falls back to Western
   digits, so month names may appear in the fallback locale until a Kurdish `Intl` locale is
@@ -385,8 +387,10 @@ accounts through better-auth (`signUpEmail`), so the passwords work on the norma
 - The footer's «تخصص‌های پزشکی» grid lists all 16 specialties now (English and Kurdish
   translations were added for the eight new ones).
 - The roster appears in Admin → Doctors (with its category), Admin → Categories (with doctor
-  counts) and in the patient booking doctor list. The public `/find` category pages are still
-  the static six-entry list described below and do not read this table yet.
+  counts), in the patient booking doctor list and on the public specialty pages
+  (`/specialties/<slug>`, e.g. `/specialties/cardiology`), which the footer tiles open and
+  where each doctor has a «رزرو نوبت» link. The `/find` category pages remain the static
+  six-entry list described below.
 
 ## Deployment
 

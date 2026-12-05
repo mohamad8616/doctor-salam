@@ -673,6 +673,46 @@ categories with related specialists, and use Persian names.
 Not done: the public `/find` category pages are still the static six-entry list in
 `lib/find-categories.ts`; they do not list these doctors yet.
 
+## Step 13 — Per-specialty listing page with booking links
+
+**Request**
+
+Wire a real per-specialty listing page (`/specialties/[slug]`) that lists each category's
+doctors and links to booking.
+
+**What was done**
+
+56. `lib/specialties.ts` is the new single source for the 16 specialties: `slug`, Persian
+    `name` (which is also `Category.name` and the i18n key) and a `react-icons` icon. The
+    footer's `MEDICAL_SPECIALTIES` in `components/footer/footer.constants.tsx` is now built
+    from it, so a tile can no longer point at a slug that has no page or a category name the
+    database does not have.
+57. `app/specialties/[slug]/page.tsx` — public server component: `getSpecialty(slug)` or
+    `notFound()`; doctors come from `prisma.doctorProfile.findMany({ where: { category: {
+    name } } })` ordered by user name, shown as cards (name, specialty, bio, license, verified
+    badge) with a «رزرو نوبت» button to `/patient/book?doctor=<id>`. Empty specialty falls
+    back to `StatusPage` with links to booking and `/find`.
+58. Booking pre-select: `app/(dashboard)/patient/book/page.tsx` reads `?doctor=` and passes
+    `defaultDoctorId` to `components/dashboard/BookingForm.tsx` only when that id is in the
+    doctor list, so the dropdown is pre-filled instead of silently empty.
+59. New keys in `en.ts` / `ckb.ts` (specialist heading, doctor count, listing blurb, empty
+    state); README route table, project structure, known gaps and demo-data notes updated.
+
+**Verification**
+
+| Check | Result |
+| --- | --- |
+| `/specialties/cardiology` | 200, «متخصصان قلب و عروق», 4 booking links with distinct `doctor` ids |
+| Same page with `locale=en` | 200, renders "Cardiology specialists" / "4 doctors in this specialty" |
+| All 16 slugs | each returns 200 |
+| `/specialties/not-a-specialty` | 404 |
+| Home page footer | 16 distinct `/specialties/*` hrefs |
+| `/patient/book?doctor=…` signed out | 307 → `/login?reason=login-required`, so the prefilled page is behind auth |
+| `npx tsc --noEmit` / `npx eslint app components lib` | clean apart from the pre-existing jest-dom matcher errors in `components/ui/__tests__` (exit 0 on eslint) |
+
+Not verified: the pre-selected doctor in the dropdown was not seen rendered, because that
+needs a signed-in `PATIENT` session and the seeded accounts are ADMIN and DOCTOR.
+
 ## Still open (not fixed, for whoever picks this up)
 
 - `pnpm test` cannot run: there is no `jest.config.*` and no setup file registering

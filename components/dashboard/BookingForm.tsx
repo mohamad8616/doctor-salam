@@ -13,8 +13,11 @@ import { bookAppointment } from "@/lib/patient-actions";
 
 export function BookingForm({
   doctors,
+  defaultDoctorId,
 }: {
   doctors: { id: string; name: string; specialty: string }[];
+  /** Preselected from a /specialties/[slug] booking link. */
+  defaultDoctorId?: string;
 }) {
   const [state, formAction, pending] = useActionState(
     bookAppointment,
@@ -38,7 +41,12 @@ export function BookingForm({
   return (
     <form ref={formRef} action={formAction} className="space-y-4" noValidate>
       <Field label={t("پزشک")} htmlFor="booking-doctor" error={state.fieldErrors?.doctorId}>
-        <NativeSelect id="booking-doctor" name="doctorId" defaultValue="" required>
+        <NativeSelect
+          id="booking-doctor"
+          name="doctorId"
+          defaultValue={defaultDoctorId ?? ""}
+          required
+        >
           <option value="" disabled>
             {t("انتخاب پزشک…")}
           </option>

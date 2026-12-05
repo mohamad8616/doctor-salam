@@ -1,30 +1,18 @@
 import {
-  FaAllergies,
   FaAppleAlt,
   FaBook,
   FaBrain,
   FaCalendarAlt,
   FaChild,
-  FaCut,
-  FaEye,
-  FaFemale,
   FaFlask,
-  FaHeadSideMask,
   FaHeartbeat,
   FaHospitalAlt,
-  FaLungs,
   FaMars,
-  FaNotesMedical,
   FaPills,
   FaQuestionCircle,
   FaRunning,
-  FaStethoscope,
-  FaTooth,
-  FaUserMd,
   FaUsers,
   FaVenus,
-  FaVial,
-  FaWeight
 } from "react-icons/fa";
 
 import {
@@ -35,6 +23,7 @@ import {
   FaYoutube,
 } from "react-icons/fa";
 
+import { SPECIALTIES } from "@/lib/specialties";
 import { FooterLink, SocialLink } from "./footer.types";
 
 /* ---------------- Health Categories ---------------- */
@@ -92,89 +81,16 @@ export const HEALTH_CATEGORIES: FooterLink[] = [
 
 /* ---------------- Medical Specialties ---------------- */
 
-export const MEDICAL_SPECIALTIES: FooterLink[] = [
-  { id: 1, name: "داخلی", href: "/specialties/internal", icon: <FaUserMd /> },
-  {
-    id: 2,
-    name: "قلب و عروق",
-    href: "/specialties/cardiology",
-    icon: <FaHeartbeat />,
-  },
-  {
-    id: 3,
-    name: "ارتوپدی",
-    href: "/specialties/orthopedics",
-    icon: <FaStethoscope />,
-  },
-  {
-    id: 4,
-    name: "گوارش",
-    href: "/specialties/gastroenterology",
-    icon: <FaStethoscope />,
-  },
-  {
-    id: 5,
-    name: "چشم پزشکی",
-    href: "/specialties/ophthalmology",
-    icon: <FaEye />,
-  },
-  {
-    id: 6,
-    name: "زنان و زایمان",
-    href: "/specialties/gynecology",
-    icon: <FaFemale />,
-  },
-  { id: 7, name: "اطفال", href: "/specialties/pediatrics", icon: <FaChild /> },
-  { id: 8, name: "جراحی", href: "/specialties/surgery", icon: <FaCut /> },
-  {
-    id: 9,
-    name: "پوست و مو",
-    href: "/specialties/dermatology",
-    icon: <FaAllergies />,
-  },
-  {
-    id: 10,
-    name: "مغز و اعصاب",
-    href: "/specialties/neurology",
-    icon: <FaBrain />,
-  },
-  {
-    id: 11,
-    name: "گوش و حلق و بینی",
-    href: "/specialties/ent",
-    icon: <FaHeadSideMask />,
-  },
-  {
-    id: 12,
-    name: "اورولوژی",
-    href: "/specialties/urology",
-    icon: <FaVial />,
-  },
-  {
-    id: 13,
-    name: "روانپزشکی",
-    href: "/specialties/psychiatry",
-    icon: <FaNotesMedical />,
-  },
-  {
-    id: 14,
-    name: "غدد درون‌ریز",
-    href: "/specialties/endocrinology",
-    icon: <FaWeight />,
-  },
-  {
-    id: 15,
-    name: "ریه",
-    href: "/specialties/pulmonology",
-    icon: <FaLungs />,
-  },
-  {
-    id: 16,
-    name: "دندانپزشکی",
-    href: "/specialties/dentistry",
-    icon: <FaTooth />,
-  },
-];
+// Built from the shared list so a footer tile always links to a real
+// /specialties/[slug] page and to the matching category name.
+export const MEDICAL_SPECIALTIES: FooterLink[] = SPECIALTIES.map(
+  ({ slug, name, icon: Icon }, index) => ({
+    id: index + 1,
+    name,
+    href: `/specialties/${slug}`,
+    icon: <Icon />,
+  })
+);
 
 /* ---------------- Useful Links ---------------- */
 

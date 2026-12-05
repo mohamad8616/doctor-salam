@@ -7,7 +7,12 @@ import { prisma } from "@/prisma/prisma";
 import { Home } from "lucide-react";
 import Link from "next/link";
 
-export default async function PatientBookPage() {
+export default async function PatientBookPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ doctor?: string }>;
+}) {
+  const { doctor: requestedDoctorId } = await searchParams;
   const doctors = await prisma.doctorProfile.findMany({
     orderBy: { user: { name: "asc" } },
     select: {
@@ -44,6 +49,11 @@ export default async function PatientBookPage() {
         </CardHeader>
         <CardContent>
           <BookingForm
+            defaultDoctorId={
+              doctors.some((doctor) => doctor.id === requestedDoctorId)
+                ? requestedDoctorId
+                : undefined
+            }
             doctors={doctors.map((doctor) => ({
               id: doctor.id,
               name: doctor.user.name,

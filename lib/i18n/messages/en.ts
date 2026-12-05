@@ -617,6 +617,16 @@ export const en: Record<string, string> = {
   "لینکدین": "LinkedIn",
   "یوتیوب": "YouTube",
 
+  // ---------- Specialties ----------
+  "متخصصان {specialty}": "{specialty} specialists",
+  "{count} پزشک در این تخصص": "{count} doctors in this specialty",
+  "پزشکان این تخصص را ببینید و برای هر کدام نوبت رزرو کنید.":
+    "Browse the doctors of this specialty and book an appointment with any of them.",
+  "در حال حاضر پزشکی در این تخصص ثبت نشده است.":
+    "No doctor is registered in this specialty yet.",
+  "به‌زودی پزشکان این تخصص اضافه می‌شوند. تا آن زمان می‌توانید از صفحه رزرو نوبت پزشک دیگری انتخاب کنید.":
+    "Doctors for this specialty will be added soon. Meanwhile you can pick another doctor on the booking page.",
+
   // ---------- Misc ----------
   "تغییر پوسته": "Toggle theme",
   "پروفایل پزشکی پیدا نشد": "No doctor profile found",
