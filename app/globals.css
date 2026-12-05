@@ -23,6 +23,11 @@
     --input: 214.3 31.8% 91.4%;
     --ring: 217.2 91.2% 59.8%;
     --radius: 0.5rem;
+
+    /* Ambient page background: glow strength and dot texture opacity. */
+    --ambient-strong: 0.16;
+    --ambient-soft: 0.07;
+    --ambient-dot: 0.05;
   }
 
   .dark {
@@ -45,6 +50,11 @@
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
     --ring: 217.2 91.2% 59.8%;
+
+    /* Glows read stronger on the dark background, dots stay faint. */
+    --ambient-strong: 0.24;
+    --ambient-soft: 0.1;
+    --ambient-dot: 0.08;
   }
 }
 
@@ -68,6 +78,54 @@
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
+
+  /* Motion tokens: used through `animate-fade-in` / `animate-fade-up` and by
+     the classes below. Keeping them here means the easing stays consistent. */
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fade-in: fade-in 0.4s ease-out both;
+  --animate-fade-up: fade-up 0.55s var(--ease-soft) both;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes reveal-up {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 }
 
 * {
@@ -76,6 +134,32 @@
 
 body {
   background-color: hsl(var(--background));
+  /* Soft coloured glows in the corners plus a faint dot grid, painted behind
+     every page. Fixed attachment keeps the light where the viewport is instead
+     of stretching it over the whole document height. */
+  background-image:
+    radial-gradient(
+      48rem 34rem at 100% -10%,
+      hsl(var(--primary) / var(--ambient-strong)),
+      transparent 65%
+    ),
+    radial-gradient(
+      40rem 30rem at -12% 6%,
+      hsl(var(--ring) / var(--ambient-soft)),
+      transparent 60%
+    ),
+    radial-gradient(
+      60rem 42rem at 50% 118%,
+      hsl(var(--primary) / var(--ambient-soft)),
+      transparent 68%
+    ),
+    radial-gradient(
+      hsl(var(--foreground) / var(--ambient-dot)) 1px,
+      transparent 1px
+    );
+  background-size: auto, auto, auto, 22px 22px;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  background-attachment: fixed;
   color: hsl(var(--foreground));
   font-family: var(--font-vazirmatn), "Vazirmatn", "Tahoma", "Arial", sans-serif;
   /* Direction comes from <html dir>, which follows the active language, so the
@@ -97,4 +181,59 @@ body {
 
 [dir="rtl"] .rtl-flip {
   transform: scaleX(-1);
+}
+
+/* Route changes: app/template.tsx re-mounts on navigation, so this fades the
+   new page in instead of snapping. */
+.page-enter {
+  animation: page-in 0.35s var(--ease-soft) both;
+}
+
+/* Scroll reveal, driven by the scroll timeline (no JavaScript, no observers).
+   Browsers without `animation-timeline` simply show the content. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 30%;
+    }
+  }
+}
+
+/* Hover lift for cards and tiles that lead somewhere. */
+@media (prefers-reduced-motion: no-preference) {
+  .card-lift {
+    transition:
+      transform 0.3s var(--ease-soft),
+      box-shadow 0.3s var(--ease-soft),
+      border-color 0.3s var(--ease-soft),
+      background-color 0.3s var(--ease-soft);
+  }
+
+  .card-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 34px -16px hsl(var(--foreground) / 0.25);
+    border-color: hsl(var(--ring) / 0.35);
+  }
+
+  .card-lift:focus-visible {
+    transform: translateY(-2px);
+  }
+}
+
+/* Respect the OS setting for people who asked for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .reveal {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

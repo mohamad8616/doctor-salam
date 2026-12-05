@@ -32,13 +32,13 @@ export default async function Home() {
     <div className="min-h-screen">
       {/* Hero Section */}
       <section className="container mx-auto px-4 py-20 text-center">
-        <h1 className="text-4xl md:text-6xl font-bold mb-6">
+        <h1 className="animate-fade-up text-4xl md:text-6xl font-bold mb-6">
           {t("سیستم نوبت دهی آنلاین")}
         </h1>
-        <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+        <p className="animate-fade-up text-xl text-muted-foreground mb-8 max-w-2xl mx-auto [animation-delay:100ms]">
           {t("رزرو نوبت به راحتی و در سریع‌ترین زمان ممکن")}
         </p>
-        <div className="flex gap-4 justify-center">
+        <div className="animate-fade-up flex gap-4 justify-center [animation-delay:200ms]">
           <Button size="lg" asChild>
             <Link href="/find">{t("جستجو و رزرو نوبت")}</Link>
           </Button>
@@ -50,11 +50,11 @@ export default async function Home() {
 
       {/* Features Section */}
       <section className="container mx-auto px-4 py-12">
-        <h2 className="text-3xl font-bold text-center mb-12">
+        <h2 className="reveal text-3xl font-bold text-center mb-12">
           {t("ویژگی‌های ما")}
         </h2>
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          <Card>
+        <div className="reveal grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          <Card className="card-lift">
             <CardHeader>
               <Calendar className="h-10 w-10 text-primary mb-2" />
               <CardTitle>{t("رزرو آسان")}</CardTitle>
@@ -62,7 +62,7 @@ export default async function Home() {
             </CardHeader>
           </Card>
 
-          <Card>
+          <Card className="card-lift">
             <CardHeader>
               <Clock className="h-10 w-10 text-primary mb-2" />
               <CardTitle>{t("۲۴/۷")}</CardTitle>
@@ -70,7 +70,7 @@ export default async function Home() {
             </CardHeader>
           </Card>
 
-          <Card>
+          <Card className="card-lift">
             <CardHeader>
               <Stethoscope className="h-10 w-10 text-primary mb-2" />
               <CardTitle>{t("پزشکان معتبر")}</CardTitle>
@@ -78,7 +78,7 @@ export default async function Home() {
             </CardHeader>
           </Card>
 
-          <Card>
+          <Card className="card-lift">
             <CardHeader>
               <Shield className="h-10 w-10 text-primary mb-2" />
               <CardTitle>{t("امن و مطمئن")}</CardTitle>

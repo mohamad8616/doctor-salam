@@ -86,7 +86,7 @@ export default async function FindCategoryPage({ params }: PageProps) {
               <Stethoscope className="h-5 w-5 text-primary" aria-hidden="true" />
               {t("تخصص‌های پزشکی")}
             </h2>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            <div className="reveal grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {specialties.map((specialty) => {
                 const SpecialtyIcon = specialtyIcon(specialty.icon);
                 return (
@@ -95,10 +95,10 @@ export default async function FindCategoryPage({ params }: PageProps) {
                     href={`/specialties/${specialty.slug}`}
                     className="group"
                   >
-                    <Card className="h-full transition-colors group-hover:bg-accent">
+                    <Card className="card-lift h-full transition-colors group-hover:bg-accent">
                       <CardHeader className="space-y-2">
                         <SpecialtyIcon
-                          className="h-5 w-5 text-primary"
+                          className="h-5 w-5 text-primary transition-transform duration-300 ease-out group-hover:scale-110"
                           aria-hidden="true"
                         />
                         <CardTitle className="text-sm font-medium">
@@ -123,7 +123,7 @@ export default async function FindCategoryPage({ params }: PageProps) {
               {t("همه پزشکان")}
             </h2>
             {doctors.length > 0 ? (
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <div className="reveal grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {doctors.map((doctor) => (
                   <DoctorCard key={doctor.id} doctor={doctor} t={t} />
                 ))}
@@ -223,9 +223,9 @@ export default async function FindCategoryPage({ params }: PageProps) {
           </p>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="reveal grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {facilities.map((facility) => (
-            <Card key={facility.id} className="flex flex-col">
+            <Card key={facility.id} className="card-lift flex flex-col">
               <CardHeader className="flex-1 space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <CardTitle className="text-lg">{facility.name}</CardTitle>

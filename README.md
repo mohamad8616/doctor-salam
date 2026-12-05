@@ -160,6 +160,7 @@ the doctor keeps the account and the specialty text.
 ```
 app/
   icon.png                  app icon served as /icon.png (Next.js metadata file)
+  template.tsx              re-mounts per route, fades each new page in
   page.tsx                  landing page
   about/                    about page
   find/                     doctor search
@@ -300,6 +301,38 @@ Every failure has its own screen (all built on `components/ui/status-page.tsx`, 
 error (Prisma connection errors like `ECONNREFUSED`/`P1001`, fetch failures, `Forbidden`),
 and never shows technical text to the user — the Next error digest is shown only as a code
 to quote to support.
+
+## Look and feel
+
+`body` paints the page background: three soft radial glows (primary in the top-right,
+ring-tinted in the top-left, primary again at the bottom) over a 22px dot grid. Strength is
+a token per theme (`--ambient-strong`, `--ambient-soft`, `--ambient-dot`), so light mode stays
+airy and dark mode glows a little more. `background-attachment: fixed` keeps the light where
+the viewport is instead of stretching it down long pages.
+
+Surfaces sit on top of it: cards are `bg-card/90` with a 1px blur, and the navbar, mobile
+bottom bar and footer use `bg-background/70–90` with `backdrop-blur`, so the texture shows
+through the chrome. Because the glows come from theme variables, they follow light/dark
+automatically.
+
+Small UX details worth knowing: nav items stay highlighted on their sub-routes
+(`/find/hospitals` keeps «جستجو» active, via `isNavItemActive`), the mobile bottom bar's
+«پنل» button opens the signed-in user's own role dashboard instead of a non-existent
+`/dashboard`, and `app/loading.tsx` shows a skeleton while a database-backed page loads.
+
+## Motion
+
+The UI animates with CSS only — no animation library, no layout shift:
+
+| Piece | Where | How |
+| --- | --- | --- |
+| Page change | `app/template.tsx` + `.page-enter` in `app/globals.css` | a template re-mounts on every navigation, so the new page fades and rises 8px over 350ms |
+| Scrolling | `.reveal` class on section/grid wrappers | CSS scroll timeline (`animation-timeline: view()`); content is visible in browsers without support |
+| Actions | `Button` base classes | 200ms colour/shadow transition plus a 0.97 press scale |
+| Exploring | `.card-lift` on clickable cards/tiles | hover lifts 4px with a soft shadow; icons scale 110% inside `group` cards |
+
+Every rule is disabled under `prefers-reduced-motion: reduce`, and the animation tokens
+(`--ease-soft`, `--animate-fade-in`, `--animate-fade-up`) live in the `@theme` block.
 
 ## Notes
 

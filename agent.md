@@ -873,6 +873,76 @@ so the same pair cannot be inserted twice. Deleting either side cascades.
 
 Not verified: nothing was opened in a browser (HTML only), and `pnpm build` was not run.
 
+## Step 18 — Motion layer (page fade, scroll reveal, action feedback)
+
+No animation dependency was added; everything is CSS and respects
+`prefers-reduced-motion`.
+
+- **Page change:** new `app/template.tsx` renders children inside `.page-enter`. Next.js
+  re-mounts a template on navigation (a layout does not), so the new route fades in and rises
+  8px over 350ms without any client state.
+- **Scrolling:** `.reveal` uses the CSS scroll timeline (`animation-timeline: view()`,
+  `animation-range: entry 5% cover 30%`). It sits inside `@supports`, so browsers without
+  scroll timelines (Firefox/Safari today) simply show the content — no hidden sections, no JS
+  observers. Applied to the landing features, `/find` categories, specialty grids, doctor
+  grids and facility grids.
+- **Actions:** `Button` moved from `transition-colors` to a 200ms colour/shadow/transform
+  transition with `active:scale-[0.97]`, and default/outline gained a hover shadow. Navbar
+  links gained `transition-all` and the active icon scales 110% (desktop pill gets a soft
+  shadow).
+- **Exploring:** `.card-lift` lifts clickable cards 4px with a soft shadow and a subtle
+  border tint on hover; `group-hover:scale-110` on the icons of `/find` category cards and
+  specialty tiles. Applied to landing features, `/find` cards, specialty tiles, doctor cards
+  and facility cards.
+- Tokens in `@theme`: `--ease-soft`, `--animate-fade-in`, `--animate-fade-up`.
+
+| Check | Result |
+| --- | --- |
+| `/`, `/find`, `/specialties`, `/find/hospitals`, `/specialties/cardiology` | 200, one `.page-enter` wrapper each |
+| compiled CSS | contains `@keyframes page-in/reveal-up/fade-up`, `.card-lift:hover`, `animation-timeline: view()` |
+| computed styles in the browser | `.page-enter` → `page-in` 0.35s; `.reveal` → `reveal-up` on `view()`; `.card-lift` transitions transform/box-shadow/border/background |
+| console | no errors (only the pre-existing Next `<Image>` warnings) |
+| `npx tsc --noEmit` | only the pre-existing jest-dom errors in `components/ui/__tests__` |
+| `npx eslint app components lib` | exit 0 |
+
+Not verified: hover and press states were not clicked through, and `pnpm build` was not run.
+
+## Step 19 — Ambient background and UX polish
+
+**Background.** `body` was a flat `hsl(var(--background))` fill. It now layers three radial
+glows — primary at 100%/-10% (`--ambient-strong`), ring-tinted at -12%/6% and primary at
+50%/118% (`--ambient-soft`) — plus a repeating 1px dot grid (`--ambient-dot`, 22px cell).
+The three tokens are defined in `:root` (0.16 / 0.07 / 0.05) and `.dark` (0.24 / 0.10 / 0.08),
+so the texture follows the theme. `background-attachment: fixed` keeps the glows anchored to
+the viewport, and `background-repeat`/`background-size` are listed per layer.
+
+**Surfaces on top of it.** Cards became `bg-card/90` with a 1px `backdrop-blur`; the desktop
+navbar (`bg-background/80`, `supports-[backdrop-filter]:bg-background/65`), mobile bottom bar
+(`bg-background/90`) and footer (`bg-background/70`) are glassy with `backdrop-blur-md`.
+The dashboard header already had this treatment.
+
+**UX fixes found while looking:**
+
+- Nav items only matched exact paths, so `/find/hospitals` dropped the «جستجو» highlight.
+  `isNavItemActive(pathname, href)` in `components/navbar/Navbar.tsx` now matches sub-routes
+  (and treats `/` separately) and is used by both navbars.
+- The mobile bottom bar hardcoded `/dashboard`, a route that does not exist; it now links to
+  `/${role}/dashboard` like the desktop button and highlights on the role's own routes.
+- New `app/loading.tsx`: a pulse skeleton (heading lines + six card placeholders) that the
+  App Router shows while a database-backed page segment loads.
+
+| Check | Result |
+| --- | --- |
+| `/`, `/find`, `/find/hospitals`, `/specialties`, `/specialties/cardiology` | 200 |
+| compiled CSS | ambient layers and `--ambient-*` tokens per theme present; `bg-card/90` compiled |
+| computed `body` background | 4 background images, dot layer repeating at 22px, `fixed` attachment |
+| nav active state | `/find/hospitals` renders the «جستجو» link as active |
+| `npx tsc --noEmit` | only the pre-existing jest-dom errors |
+| `npx eslint app components lib` | exit 0 |
+
+Not verified: the new background was not looked at in a screenshot, so light/dark contrast is
+unreviewed; `pnpm build` was not run.
+
 ## Still open (not fixed, for whoever picks this up)
 
 - `pnpm test` cannot run: there is no `jest.config.*` and no setup file registering

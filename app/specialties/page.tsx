@@ -34,7 +34,7 @@ export default async function SpecialtiesPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="reveal grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {specialties.map((specialty) => {
             const Icon = specialtyIcon(specialty.icon);
             return (
@@ -43,9 +43,9 @@ export default async function SpecialtiesPage() {
                 href={`/specialties/${specialty.slug}`}
                 className="group"
               >
-                <Card className="h-full transition-colors group-hover:bg-accent">
+                <Card className="card-lift h-full transition-colors group-hover:bg-accent">
                   <CardHeader className="flex flex-row items-center gap-3 space-y-0">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-transform duration-300 ease-out group-hover:scale-110">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </div>
                     <div className="min-w-0">

@@ -102,7 +102,7 @@ export default async function SpecialtyPage({ params }: PageProps) {
         </div>
 
         {doctors.length > 0 ? (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="reveal grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {doctors.map((doctor) => (
               <DoctorCard key={doctor.id} doctor={doctor} t={t} />
             ))}

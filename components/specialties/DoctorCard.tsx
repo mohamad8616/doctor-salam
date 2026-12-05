@@ -35,11 +35,11 @@ export const DoctorCard = ({
   doctor: DoctorCardData;
   t: Translate;
 }) => (
-  <Card className="flex flex-col">
+  <Card className="card-lift group flex flex-col">
     <CardHeader className="flex-1 space-y-3">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground transition-transform duration-300 ease-out group-hover:scale-105">
             <Stethoscope className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>

@@ -8,6 +8,14 @@ import LargeNavbar from "./LargeNavbar";
 import SmallNavbar from "./SmallNavbar";
 import { usePathname } from "next/navigation";
 
+// A nav item stays active on its own sub-routes (/find/hospitals etc.).
+export const isNavItemActive = (pathname: string | null, href: string) => {
+  if (!pathname) return false;
+  return href === "/"
+    ? pathname === "/"
+    : pathname === href || pathname.startsWith(`${href}/`);
+};
+
 export const navItems = [
   {
     title: "خانه",
