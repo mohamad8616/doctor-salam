@@ -1,3 +1,6 @@
+"use client";
+
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SpinnerIsSubmitting } from "@/components/ui/isSubmittigSpinner";
@@ -8,6 +11,8 @@ import LoginSubmitFn from "./LoginSubmitFn";
 const LoginCredentials = () => {
   const { register, handleSubmit, onSubmit, errors, isSubmitting } =
     LoginSubmitFn();
+  const { t } = useI18n();
+
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4">
       {/* Global Error Message */}
@@ -16,12 +21,12 @@ const LoginCredentials = () => {
           role="alert"
           className="p-3 text-sm text-destructive bg-destructive/10 rounded-md text-center font-medium"
         >
-          {errors.root?.message}
+          {t(errors.root.message)}
         </div>
       )}
 
       <div className="grid gap-2">
-        <Label htmlFor="email">ایمیل</Label>
+        <Label htmlFor="email">{t("ایمیل")}</Label>
         <Input
           id="email"
           type="email"
@@ -32,18 +37,18 @@ const LoginCredentials = () => {
           className={errors.email ? "border-destructive" : ""}
           {...register("email")}
         />
-        {errors.email && (
+        {errors.email?.message && (
           <p role="alert" className="text-xs text-destructive font-medium">
-            {errors.email.message}
+            {t(errors.email.message)}
           </p>
         )}
       </div>
 
       <div className="grid gap-2">
         <div className="flex items-center justify-between">
-          <Label htmlFor="password">رمز عبور</Label>
+          <Label htmlFor="password">{t("رمز عبور")}</Label>
           <a href="#" className="text-xs text-primary hover:underline">
-            فراموشی رمز؟
+            {t("فراموشی رمز؟")}
           </a>
         </div>
         <Password
@@ -53,22 +58,22 @@ const LoginCredentials = () => {
           {...register("password")}
           className={errors.password ? "border-destructive" : ""}
         />
-        {errors.password && (
+        {errors.password?.message && (
           <p role="alert" className="text-xs text-destructive font-medium">
-            {errors.password.message}
+            {t(errors.password.message)}
           </p>
         )}
       </div>
 
       {isSubmitting ? (
-        <SpinnerIsSubmitting text="در حال ورود به حساب " />
+        <SpinnerIsSubmitting text={t("در حال ورود به حساب")} />
       ) : (
         <Button
           type="submit"
           className="w-full mt-2 disabled:cursor-not-allowed disabled:opacity-90"
           disabled={isSubmitting}
         >
-          ورود به حساب
+          {t("ورود به حساب")}
         </Button>
       )}
     </form>

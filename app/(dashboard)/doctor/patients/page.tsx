@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/card";
 import { getCurrentDoctorProfile } from "@/lib/doctor-profile";
 import { formatDateTime } from "@/lib/format";
+import { getI18n } from "@/lib/i18n/server";
 import { prisma } from "@/prisma/prisma";
 import { FilePlus2, Home } from "lucide-react";
 import Link from "next/link";
@@ -20,6 +21,8 @@ import Link from "next/link";
 export default async function DoctorPatientsPage() {
   const profile = await getCurrentDoctorProfile();
   if (!profile) return <NoDoctorProfile />;
+
+  const { t, locale } = await getI18n();
 
   const [pending, appointments] = await Promise.all([
     prisma.appointment.findMany({
@@ -70,13 +73,15 @@ export default async function DoctorPatientsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="بیماران من"
-        description="درخواست‌های پذیرش و بیمارانی که با شما نوبت گرفته‌اند"
+        title={t("بیماران من")}
+        description={t(
+          "درخواست‌های پذیرش و بیمارانی که با شما نوبت گرفته‌اند"
+        )}
         actions={
           <Button asChild variant="outline">
             <Link href="/">
               <Home className="h-4 w-4" aria-hidden="true" />
-              صفحه اصلی
+              {t("صفحه اصلی")}
             </Link>
           </Button>
         }
@@ -84,9 +89,13 @@ export default async function DoctorPatientsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">درخواست‌های در انتظار پذیرش</CardTitle>
+          <CardTitle className="text-lg">
+            {t("درخواست‌های در انتظار پذیرش")}
+          </CardTitle>
           <CardDescription>
-            با پذیرش بیمار، نوبت او تایید می‌شود و می‌توانید برایش نسخه بنویسید.
+            {t(
+              "با پذیرش بیمار، نوبت او تایید می‌شود و می‌توانید برایش نسخه بنویسید."
+            )}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -102,10 +111,10 @@ export default async function DoctorPatientsPage() {
                     <p className="text-muted-foreground" dir="ltr">
                       {appointment.patient.email}
                     </p>
-                    <p>{formatDateTime(appointment.scheduledAt)}</p>
+                    <p>{formatDateTime(appointment.scheduledAt, locale)}</p>
                     {appointment.reason && (
                       <p className="text-muted-foreground">
-                        علت مراجعه: {appointment.reason}
+                        {t("علت مراجعه:")} {appointment.reason}
                       </p>
                     )}
                   </div>
@@ -118,8 +127,10 @@ export default async function DoctorPatientsPage() {
             </ul>
           ) : (
             <EmptyList
-              title="درخواست پذیرشی وجود ندارد"
-              description="درخواست‌های جدید بیماران در این بخش نمایش داده می‌شوند."
+              title={t("درخواست پذیرشی وجود ندارد")}
+              description={t(
+                "درخواست‌های جدید بیماران در این بخش نمایش داده می‌شوند."
+              )}
             />
           )}
         </CardContent>
@@ -127,8 +138,10 @@ export default async function DoctorPatientsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">لیست بیماران</CardTitle>
-          <CardDescription>همه بیمارانی که با شما نوبت داشته‌اند</CardDescription>
+          <CardTitle className="text-lg">{t("لیست بیماران")}</CardTitle>
+          <CardDescription>
+            {t("همه بیمارانی که با شما نوبت داشته‌اند")}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {patientList.length > 0 ? (
@@ -144,8 +157,10 @@ export default async function DoctorPatientsPage() {
                       {patient.email}
                     </p>
                     <p className="text-muted-foreground">
-                      {patient.visits} نوبت — آخرین نوبت:{" "}
-                      {formatDateTime(patient.lastScheduledAt)}
+                      {t("{count} نوبت — آخرین نوبت: {date}", {
+                        count: patient.visits,
+                        date: formatDateTime(patient.lastScheduledAt, locale),
+                      })}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -156,7 +171,7 @@ export default async function DoctorPatientsPage() {
                           href={`/doctor/prescriptions?appointment=${patient.lastAppointmentId}`}
                         >
                           <FilePlus2 className="h-4 w-4" aria-hidden="true" />
-                          نوشتن نسخه
+                          {t("نوشتن نسخه")}
                         </Link>
                       </Button>
                     )}
@@ -166,8 +181,10 @@ export default async function DoctorPatientsPage() {
             </ul>
           ) : (
             <EmptyList
-              title="هنوز بیماری ندارید"
-              description="بعد از رزرو نوبت توسط بیماران، نام آن‌ها در این بخش نمایش داده می‌شود."
+              title={t("هنوز بیماری ندارید")}
+              description={t(
+                "بعد از رزرو نوبت توسط بیماران، نام آن‌ها در این بخش نمایش داده می‌شود."
+              )}
             />
           )}
         </CardContent>

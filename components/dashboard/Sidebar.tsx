@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
@@ -12,12 +13,10 @@ import {
   patientMenuItems,
 } from "./Dashboard.userItems";
 
-
-
-
-export function Sidebar({ role }: {role:string}) {
+export function Sidebar({ role }: { role: string }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { t } = useI18n();
 
   const menuItems =
     role === "ADMIN"
@@ -32,9 +31,9 @@ export function Sidebar({ role }: {role:string}) {
   };
 
   return (
-    <div className="flex h-full w-64 flex-col border-l bg-card">
+    <div className="flex h-full w-64 flex-col border-s bg-card">
       <div className="flex h-16 items-center border-b px-6">
-        <h2 className="text-lg font-semibold">منو</h2>
+        <h2 className="text-lg font-semibold">{t("منو")}</h2>
       </div>
       <nav className="flex-1 space-y-1 p-4">
         {menuItems.map((item) => {
@@ -52,7 +51,7 @@ export function Sidebar({ role }: {role:string}) {
               )}
             >
               <Icon className="h-5 w-5" />
-              <span>{item.title}</span>
+              <span>{t(item.title)}</span>
             </Link>
           );
         })}
@@ -63,8 +62,8 @@ export function Sidebar({ role }: {role:string}) {
           className="w-full justify-start"
           onClick={handleLogout}
         >
-          <LogOut className="mr-2 h-4 w-4" />
-          خروج
+          <LogOut className="me-2 h-4 w-4" />
+          {t("خروج")}
         </Button>
       </div>
     </div>

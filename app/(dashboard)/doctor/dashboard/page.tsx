@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/card";
 import { getCurrentDoctorProfile } from "@/lib/doctor-profile";
 import { formatDateTime } from "@/lib/format";
+import { getI18n } from "@/lib/i18n/server";
 import { prisma } from "@/prisma/prisma";
 import { CalendarCheck, Clock, FileText, Home, Users } from "lucide-react";
 import Link from "next/link";
@@ -20,6 +21,8 @@ import Link from "next/link";
 export default async function DoctorDashboardPage() {
   const profile = await getCurrentDoctorProfile();
   if (!profile) return <NoDoctorProfile />;
+
+  const { t, locale } = await getI18n();
 
   const startOfToday = new Date();
   startOfToday.setHours(0, 0, 0, 0);
@@ -54,17 +57,20 @@ export default async function DoctorDashboardPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="داشبورد پزشک"
-        description={`خوش آمدید دکتر ${profile.user.name} — ${profile.specialty}`}
+        title={t("داشبورد پزشک")}
+        description={t("خوش آمدید دکتر {name} — {specialty}", {
+          name: profile.user.name,
+          specialty: profile.specialty,
+        })}
         actions={
           <>
             <Button asChild>
-              <Link href="/doctor/patients">بیماران من</Link>
+              <Link href="/doctor/patients">{t("بیماران من")}</Link>
             </Button>
             <Button asChild variant="outline">
               <Link href="/">
                 <Home className="h-4 w-4" aria-hidden="true" />
-                بازگشت به صفحه اصلی
+                {t("بازگشت به صفحه اصلی")}
               </Link>
             </Button>
           </>
@@ -74,45 +80,55 @@ export default async function DoctorDashboardPage() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">در انتظار پذیرش</CardTitle>
+            <CardTitle className="text-sm font-medium">
+              {t("در انتظار پذیرش")}
+            </CardTitle>
             <Clock className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{pending.length}</div>
-            <p className="text-xs text-muted-foreground">درخواست‌های تاییدنشده</p>
+            <p className="text-xs text-muted-foreground">
+              {t("درخواست‌های تاییدنشده")}
+            </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">نوبت‌های امروز</CardTitle>
+            <CardTitle className="text-sm font-medium">
+              {t("نوبت‌های امروز")}
+            </CardTitle>
             <CalendarCheck className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{todayAppointments.length}</div>
-            <p className="text-xs text-muted-foreground">برنامه امروز شما</p>
+            <p className="text-xs text-muted-foreground">{t("برنامه امروز شما")}</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">بیماران</CardTitle>
+            <CardTitle className="text-sm font-medium">{t("بیماران")}</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{patients.length}</div>
-            <p className="text-xs text-muted-foreground">بیماران ثبت‌شده برای شما</p>
+            <p className="text-xs text-muted-foreground">
+              {t("بیماران ثبت‌شده برای شما")}
+            </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">نسخه‌ها</CardTitle>
+            <CardTitle className="text-sm font-medium">{t("نسخه‌ها")}</CardTitle>
             <FileText className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{prescriptionsCount}</div>
-            <p className="text-xs text-muted-foreground">نسخه‌های نوشته‌شده</p>
+            <p className="text-xs text-muted-foreground">
+              {t("نسخه‌های نوشته‌شده")}
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -120,8 +136,8 @@ export default async function DoctorDashboardPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">درخواست‌های پذیرش</CardTitle>
-            <CardDescription>بیماران منتظر تایید شما</CardDescription>
+            <CardTitle className="text-lg">{t("درخواست‌های پذیرش")}</CardTitle>
+            <CardDescription>{t("بیماران منتظر تایید شما")}</CardDescription>
           </CardHeader>
           <CardContent>
             {pending.length > 0 ? (
@@ -134,7 +150,7 @@ export default async function DoctorDashboardPage() {
                     <div className="space-y-1">
                       <p className="font-medium">{appointment.patient.name}</p>
                       <p className="text-muted-foreground">
-                        {formatDateTime(appointment.scheduledAt)}
+                        {formatDateTime(appointment.scheduledAt, locale)}
                       </p>
                     </div>
                     <AppointmentActions
@@ -146,8 +162,10 @@ export default async function DoctorDashboardPage() {
               </ul>
             ) : (
               <EmptyList
-                title="درخواست جدیدی ندارید"
-                description="وقتی بیماری نوبت بگیرد، در این بخش نمایش داده می‌شود."
+                title={t("درخواست جدیدی ندارید")}
+                description={t(
+                  "وقتی بیماری نوبت بگیرد، در این بخش نمایش داده می‌شود."
+                )}
               />
             )}
           </CardContent>
@@ -155,8 +173,8 @@ export default async function DoctorDashboardPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">برنامه امروز</CardTitle>
-            <CardDescription>نوبت‌های امروز شما</CardDescription>
+            <CardTitle className="text-lg">{t("برنامه امروز")}</CardTitle>
+            <CardDescription>{t("نوبت‌های امروز شما")}</CardDescription>
           </CardHeader>
           <CardContent>
             {todayAppointments.length > 0 ? (
@@ -169,7 +187,7 @@ export default async function DoctorDashboardPage() {
                     <div className="space-y-1">
                       <p className="font-medium">{appointment.patient.name}</p>
                       <p className="text-muted-foreground">
-                        {formatDateTime(appointment.scheduledAt)}
+                        {formatDateTime(appointment.scheduledAt, locale)}
                       </p>
                     </div>
                     <AppointmentStatusBadge status={appointment.status} />
@@ -178,11 +196,15 @@ export default async function DoctorDashboardPage() {
               </ul>
             ) : (
               <EmptyList
-                title="امروز نوبتی ندارید"
-                description="نوبت‌های آینده در بخش «نوبت‌ها» قابل مشاهده است."
+                title={t("امروز نوبتی ندارید")}
+                description={t(
+                  "نوبت‌های آینده در بخش «نوبت‌ها» قابل مشاهده است."
+                )}
                 action={
                   <Button asChild size="sm" variant="outline">
-                    <Link href="/doctor/appointments">مشاهده همه نوبت‌ها</Link>
+                    <Link href="/doctor/appointments">
+                      {t("مشاهده همه نوبت‌ها")}
+                    </Link>
                   </Button>
                 }
               />

@@ -1,15 +1,21 @@
 import { RegisterForm } from "@/components/auth/register/RegisterForm";
+import { getI18n } from "@/lib/i18n/server";
 import karola from "@/public/karola.webp";
 import { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "ثبت نام",
-  description: "ثبت نام در سیستم نوبت دهی آنلاین",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return {
+    title: t("ثبت نام"),
+    description: t("ثبت نام در سیستم نوبت دهی آنلاین"),
+  };
+}
 
-export default function RegisterPage() {
+export default async function RegisterPage() {
+  const { t } = await getI18n();
+
   return (
     <div className="w-full lg:grid lg:min-h-[600px] lg:grid-cols-2 xl:min-h-[800px] h-screen overflow-hidden">
       {/* LEFT SIDE: Register Form */}
@@ -18,18 +24,18 @@ export default function RegisterPage() {
           {/* Header */}
           <div className="grid gap-2 text-center">
             <h1 className="text-3xl font-bold tracking-tight">
-              ایجاد حساب کاربری
+              {t("ایجاد حساب کاربری")}
             </h1>
             <p className="text-balance text-muted-foreground">
-              اطلاعات خود را برای عضویت وارد کنید
+              {t("اطلاعات خود را برای عضویت وارد کنید")}
             </p>
             <div className="mt-1 text-center text-sm text-muted-foreground">
-              قبلا ثبت نام کرده‌اید؟{" "}
+              {t("قبلا ثبت نام کرده‌اید؟")}{" "}
               <Link
                 href="/login"
                 className="underline underline-offset-4 hover:text-primary font-medium"
               >
-                وارد شوید
+                {t("وارد شوید")}
               </Link>
             </div>
           </div>
@@ -43,7 +49,7 @@ export default function RegisterPage() {
       <div className="hidden bg-muted lg:block relative h-full w-full">
         <Image
           src={karola}
-          alt="Register Background"
+          alt={t("ثبت نام")}
           fill
           className="h-full w-full object-cover dark:brightness-[0.7]"
           priority
@@ -52,8 +58,9 @@ export default function RegisterPage() {
         <div className="absolute inset-0 bg-black/20 flex flex-col justify-end p-12 text-white">
           <blockquote className="space-y-2">
             <p className="text-lg font-medium leading-relaxed">
-              &ldquo;عضویت در این سیستم اولین قدم برای نظم‌دهی به برنامه‌های
-              کاری شماست.&rdquo;
+              &ldquo;
+              {t("عضویت در این سیستم اولین قدم برای نظم‌دهی به برنامه‌های کاری شماست.")}
+              &rdquo;
             </p>
           </blockquote>
         </div>

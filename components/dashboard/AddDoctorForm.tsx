@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { Loader2, UserPlus } from "lucide-react";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -16,6 +17,7 @@ export function AddDoctorForm({
 }) {
   const [state, formAction, pending] = useActionState(addDoctor, IDLE_FORM_STATE);
   const formRef = useRef<HTMLFormElement>(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     if (state.status === "success") formRef.current?.reset();
@@ -26,11 +28,11 @@ export function AddDoctorForm({
   return (
     <form ref={formRef} action={formAction} className="space-y-4" noValidate>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="نام و نام خانوادگی" htmlFor="doctor-name" error={fieldError("name")}>
+        <Field label={t("نام و نام خانوادگی")} htmlFor="doctor-name" error={fieldError("name")}>
           <Input id="doctor-name" name="name" autoComplete="name" required />
         </Field>
 
-        <Field label="ایمیل" htmlFor="doctor-email" error={fieldError("email")}>
+        <Field label={t("ایمیل")} htmlFor="doctor-email" error={fieldError("email")}>
           <Input
             id="doctor-email"
             name="email"
@@ -42,10 +44,10 @@ export function AddDoctorForm({
         </Field>
 
         <Field
-          label="رمز عبور اولیه"
+          label={t("رمز عبور اولیه")}
           htmlFor="doctor-password"
           error={fieldError("password")}
-          hint="پزشک می‌تواند بعدا رمز خود را تغییر دهد."
+          hint={t("پزشک می‌تواند بعدا رمز خود را تغییر دهد.")}
         >
           <Input
             id="doctor-password"
@@ -58,23 +60,23 @@ export function AddDoctorForm({
           />
         </Field>
 
-        <Field label="تخصص" htmlFor="doctor-specialty" error={fieldError("specialty")}>
+        <Field label={t("تخصص")} htmlFor="doctor-specialty" error={fieldError("specialty")}>
           <Input
             id="doctor-specialty"
             name="specialty"
-            placeholder="مثلا متخصص داخلی"
+            placeholder={t("مثلا متخصص داخلی")}
             required
           />
         </Field>
 
         <Field
-          label="دسته‌بندی"
+          label={t("دسته‌بندی")}
           htmlFor="doctor-category"
           error={fieldError("categoryId")}
-          hint="دسته‌بندی نمایش پزشک در بخش «جستجوی پزشک» است."
+          hint={t("دسته‌بندی نمایش پزشک در بخش «جستجوی پزشک» است.")}
         >
           <NativeSelect id="doctor-category" name="categoryId" defaultValue="">
-            <option value="">بدون دسته‌بندی</option>
+            <option value="">{t("بدون دسته‌بندی")}</option>
             {categories.map((category) => (
               <option key={category.id} value={category.id}>
                 {category.name}
@@ -84,7 +86,7 @@ export function AddDoctorForm({
         </Field>
 
         <Field
-          label="شماره نظام پزشکی (اختیاری)"
+          label={t("شماره نظام پزشکی (اختیاری)")}
           htmlFor="doctor-license"
           error={fieldError("licenseId")}
         >
@@ -111,7 +113,7 @@ export function AddDoctorForm({
         ) : (
           <UserPlus className="h-4 w-4" aria-hidden="true" />
         )}
-        افزودن پزشک
+        {t("افزودن پزشک")}
       </Button>
     </form>
   );

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getSession } from "@/lib/actions";
 import { formatDateTime } from "@/lib/format";
+import { getI18n } from "@/lib/i18n/server";
 import { prisma } from "@/prisma/prisma";
 import { Home, Plus } from "lucide-react";
 import Link from "next/link";
@@ -12,6 +13,7 @@ import Link from "next/link";
 export default async function PatientAppointmentsPage() {
   const session = await getSession();
   const userId = session?.session.user.id;
+  const { t, locale } = await getI18n();
   if (!userId) return null;
 
   const appointments = await prisma.appointment.findMany({
@@ -26,20 +28,20 @@ export default async function PatientAppointmentsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="نوبت‌های من"
-        description="تمام نوبت‌های شما و وضعیت تایید آن‌ها"
+        title={t("نوبت‌های من")}
+        description={t("تمام نوبت‌های شما و وضعیت تایید آن‌ها")}
         actions={
           <>
             <Button asChild>
               <Link href="/patient/book">
                 <Plus className="h-4 w-4" aria-hidden="true" />
-                رزرو نوبت جدید
+                {t("رزرو نوبت جدید")}
               </Link>
             </Button>
             <Button asChild variant="outline">
               <Link href="/">
                 <Home className="h-4 w-4" aria-hidden="true" />
-                صفحه اصلی
+                {t("صفحه اصلی")}
               </Link>
             </Button>
           </>
@@ -48,8 +50,10 @@ export default async function PatientAppointmentsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">لیست نوبت‌ها</CardTitle>
-          <CardDescription>نوبت‌ها از جدید به قدیم مرتب شده‌اند</CardDescription>
+          <CardTitle className="text-lg">{t("لیست نوبت‌ها")}</CardTitle>
+          <CardDescription>
+            {t("نوبت‌ها از جدید به قدیم مرتب شده‌اند")}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {appointments.length > 0 ? (
@@ -62,11 +66,12 @@ export default async function PatientAppointmentsPage() {
                   <div className="space-y-1 text-sm">
                     <p className="font-medium">{appointment.doctor.user.name}</p>
                     <p className="text-muted-foreground">
-                      {appointment.doctor.specialty} — {formatDateTime(appointment.scheduledAt)}
+                      {appointment.doctor.specialty} —{" "}
+                      {formatDateTime(appointment.scheduledAt, locale)}
                     </p>
                     {appointment.reason && (
                       <p className="text-muted-foreground">
-                        علت مراجعه: {appointment.reason}
+                        {t("علت مراجعه:")} {appointment.reason}
                       </p>
                     )}
                   </div>
@@ -74,7 +79,9 @@ export default async function PatientAppointmentsPage() {
                     <AppointmentStatusBadge status={appointment.status} />
                     {appointment.prescriptions.length > 0 && (
                       <Button asChild size="sm" variant="outline">
-                        <Link href="/patient/prescriptions">مشاهده نسخه</Link>
+                        <Link href="/patient/prescriptions">
+                          {t("مشاهده نسخه")}
+                        </Link>
                       </Button>
                     )}
                   </div>
@@ -83,11 +90,13 @@ export default async function PatientAppointmentsPage() {
             </ul>
           ) : (
             <EmptyList
-              title="هنوز نوبتی ثبت نکرده‌اید"
-              description="با رزرو نوبت، درخواست شما برای پزشک ارسال می‌شود و پس از تایید او نمایش داده می‌شود."
+              title={t("هنوز نوبتی ثبت نکرده‌اید")}
+              description={t(
+                "با رزرو نوبت، درخواست شما برای پزشک ارسال می‌شود و پس از تایید او نمایش داده می‌شود."
+              )}
               action={
                 <Button asChild size="sm">
-                  <Link href="/patient/book">رزرو نوبت</Link>
+                  <Link href="/patient/book">{t("رزرو نوبت")}</Link>
                 </Button>
               }
             />

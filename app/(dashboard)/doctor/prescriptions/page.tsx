@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/card";
 import { getCurrentDoctorProfile } from "@/lib/doctor-profile";
 import { formatDateTime } from "@/lib/format";
+import { getI18n } from "@/lib/i18n/server";
 import { prisma } from "@/prisma/prisma";
 import { Home } from "lucide-react";
 import Link from "next/link";
@@ -25,6 +26,7 @@ export default async function DoctorPrescriptionsPage({
   if (!profile) return <NoDoctorProfile />;
 
   const { appointment: selectedAppointment } = await searchParams;
+  const { t, locale } = await getI18n();
 
   const [appointments, prescriptions] = await Promise.all([
     prisma.appointment.findMany({
@@ -46,13 +48,15 @@ export default async function DoctorPrescriptionsPage({
   return (
     <div className="space-y-6">
       <PageHeader
-        title="نسخه‌های پزشکی"
-        description="برای بیماران پذیرش‌شده نسخه بنویسید و نسخه‌های قبلی را ببینید"
+        title={t("نسخه‌های پزشکی")}
+        description={t(
+          "برای بیماران پذیرش‌شده نسخه بنویسید و نسخه‌های قبلی را ببینید"
+        )}
         actions={
           <Button asChild variant="outline">
             <Link href="/">
               <Home className="h-4 w-4" aria-hidden="true" />
-              صفحه اصلی
+              {t("صفحه اصلی")}
             </Link>
           </Button>
         }
@@ -60,9 +64,11 @@ export default async function DoctorPrescriptionsPage({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">نوشتن نسخه جدید</CardTitle>
+          <CardTitle className="text-lg">{t("نوشتن نسخه جدید")}</CardTitle>
           <CardDescription>
-            تشخیص بیماری و داروهای تجویزی را وارد کنید؛ نسخه در پنل بیمار نمایش داده می‌شود.
+            {t(
+              "تشخیص بیماری و داروهای تجویزی را وارد کنید؛ نسخه در پنل بیمار نمایش داده می‌شود."
+            )}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -71,7 +77,7 @@ export default async function DoctorPrescriptionsPage({
             appointments={appointments.map((appointment) => ({
               id: appointment.id,
               patientName: appointment.patient.name,
-              scheduledAt: formatDateTime(appointment.scheduledAt),
+              scheduledAt: formatDateTime(appointment.scheduledAt, locale),
             }))}
           />
         </CardContent>
@@ -79,8 +85,10 @@ export default async function DoctorPrescriptionsPage({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">نسخه‌های ثبت‌شده</CardTitle>
-          <CardDescription>تمام نسخه‌هایی که برای بیماران خود نوشته‌اید</CardDescription>
+          <CardTitle className="text-lg">{t("نسخه‌های ثبت‌شده")}</CardTitle>
+          <CardDescription>
+            {t("تمام نسخه‌هایی که برای بیماران خود نوشته‌اید")}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {prescriptions.length > 0 ? (
@@ -89,10 +97,11 @@ export default async function DoctorPrescriptionsPage({
                 <li key={prescription.id} className="space-y-2 py-4 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="font-medium">
-                      {prescription.patient.name} — {prescription.diagnosis ?? "بدون تشخیص"}
+                      {prescription.patient.name} —{" "}
+                      {prescription.diagnosis ?? t("بدون تشخیص")}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {formatDateTime(prescription.issuedAt)}
+                      {formatDateTime(prescription.issuedAt, locale)}
                     </p>
                   </div>
                   <p className="whitespace-pre-line text-muted-foreground">
@@ -103,8 +112,10 @@ export default async function DoctorPrescriptionsPage({
             </ul>
           ) : (
             <EmptyList
-              title="هنوز نسخه‌ای ننوشته‌اید"
-              description="پس از پذیرش بیمار، از فرم بالا برای او نسخه ثبت کنید."
+              title={t("هنوز نسخه‌ای ننوشته‌اید")}
+              description={t(
+                "پس از پذیرش بیمار، از فرم بالا برای او نسخه ثبت کنید."
+              )}
             />
           )}
         </CardContent>

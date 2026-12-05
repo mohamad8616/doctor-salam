@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getSession } from "@/lib/actions";
 import { formatDateTime } from "@/lib/format";
+import { getI18n } from "@/lib/i18n/server";
 import { prisma } from "@/prisma/prisma";
 import { Home } from "lucide-react";
 import Link from "next/link";
@@ -11,6 +12,7 @@ import Link from "next/link";
 export default async function PatientPrescriptionsPage() {
   const session = await getSession();
   const userId = session?.session.user.id;
+  const { t, locale } = await getI18n();
   if (!userId) return null;
 
   const prescriptions = await prisma.prescription.findMany({
@@ -25,13 +27,13 @@ export default async function PatientPrescriptionsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="نسخه‌های من"
-        description="نسخه‌هایی که پزشکان برای شما ثبت کرده‌اند"
+        title={t("نسخه‌های من")}
+        description={t("نسخه‌هایی که پزشکان برای شما ثبت کرده‌اند")}
         actions={
           <Button asChild variant="outline">
             <Link href="/">
               <Home className="h-4 w-4" aria-hidden="true" />
-              صفحه اصلی
+              {t("صفحه اصلی")}
             </Link>
           </Button>
         }
@@ -39,8 +41,10 @@ export default async function PatientPrescriptionsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">لیست نسخه‌ها</CardTitle>
-          <CardDescription>برای دیدن جزئیات هر نسخه، متن آن را بخوانید.</CardDescription>
+          <CardTitle className="text-lg">{t("لیست نسخه‌ها")}</CardTitle>
+          <CardDescription>
+            {t("برای دیدن جزئیات هر نسخه، متن آن را بخوانید.")}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {prescriptions.length > 0 ? (
@@ -49,14 +53,15 @@ export default async function PatientPrescriptionsPage() {
                 <li key={prescription.id} className="rounded-md border p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="font-medium">
-                      {prescription.diagnosis ?? "نسخه پزشکی"}
+                      {prescription.diagnosis ?? t("نسخه پزشکی")}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {formatDateTime(prescription.issuedAt)}
+                      {formatDateTime(prescription.issuedAt, locale)}
                     </p>
                   </div>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    پزشک: {prescription.doctor.user.name} ({prescription.doctor.specialty})
+                    {t("پزشک:")} {prescription.doctor.user.name} (
+                    {prescription.doctor.specialty})
                   </p>
                   <p className="mt-3 whitespace-pre-line text-sm">
                     {prescription.notes}
@@ -66,8 +71,10 @@ export default async function PatientPrescriptionsPage() {
             </ul>
           ) : (
             <EmptyList
-              title="هنوز نسخه‌ای ثبت نشده است"
-              description="بعد از ویزیت و تایید پزشک، نسخه شما در این بخش نمایش داده می‌شود."
+              title={t("هنوز نسخه‌ای ثبت نشده است")}
+              description={t(
+                "بعد از ویزیت و تایید پزشک، نسخه شما در این بخش نمایش داده می‌شود."
+              )}
             />
           )}
         </CardContent>

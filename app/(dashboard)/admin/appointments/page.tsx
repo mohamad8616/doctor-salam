@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/dashboard/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDateTime } from "@/lib/format";
+import { getI18n } from "@/lib/i18n/server";
 import { prisma } from "@/prisma/prisma";
 import { Home } from "lucide-react";
 import Link from "next/link";
@@ -17,17 +18,18 @@ export default async function AdminAppointmentsPage() {
       doctor: { include: { user: { select: { name: true } } } },
     },
   });
+  const { t, locale } = await getI18n();
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="مدیریت نوبت‌ها"
-        description="مشاهده تمام نوبت‌های ثبت‌شده در سیستم"
+        title={t("مدیریت نوبت‌ها")}
+        description={t("مشاهده تمام نوبت‌های ثبت‌شده در سیستم")}
         actions={
           <Button asChild variant="outline">
             <Link href="/">
               <Home className="h-4 w-4" aria-hidden="true" />
-              صفحه اصلی
+              {t("صفحه اصلی")}
             </Link>
           </Button>
         }
@@ -35,8 +37,10 @@ export default async function AdminAppointmentsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">لیست نوبت‌ها</CardTitle>
-          <CardDescription>۱۰۰ نوبت آخر، از جدید به قدیم</CardDescription>
+          <CardTitle className="text-lg">{t("لیست نوبت‌ها")}</CardTitle>
+          <CardDescription>
+            {t("۱۰۰ نوبت آخر، از جدید به قدیم")}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {appointments.length > 0 ? (
@@ -49,10 +53,11 @@ export default async function AdminAppointmentsPage() {
                   <div className="space-y-1 text-sm">
                     <p className="font-medium">{appointment.patient.name}</p>
                     <p className="text-muted-foreground">
-                      پزشک: {appointment.doctor.user.name} — {appointment.doctor.specialty}
+                      {t("پزشک:")} {appointment.doctor.user.name} —{" "}
+                      {appointment.doctor.specialty}
                     </p>
                     <p className="text-muted-foreground">
-                      {formatDateTime(appointment.scheduledAt)}
+                      {formatDateTime(appointment.scheduledAt, locale)}
                     </p>
                   </div>
                   <AppointmentStatusBadge status={appointment.status} />
@@ -61,8 +66,10 @@ export default async function AdminAppointmentsPage() {
             </ul>
           ) : (
             <EmptyList
-              title="نوبتی ثبت نشده است"
-              description="وقتی بیماران نوبت بگیرند، در این بخش نمایش داده می‌شود."
+              title={t("نوبتی ثبت نشده است")}
+              description={t(
+                "وقتی بیماران نوبت بگیرند، در این بخش نمایش داده می‌شود."
+              )}
             />
           )}
         </CardContent>

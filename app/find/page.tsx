@@ -11,47 +11,53 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { findCategories } from "@/lib/find-categories";
+import { getI18n } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "جستجو",
-  description: "جستجوی پزشکان، بیمارستان‌ها، کلینیک‌ها و مراکز درمانی",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return {
+    title: t("جستجو"),
+    description: t("جستجوی پزشکان، بیمارستان‌ها، کلینیک‌ها و مراکز درمانی"),
+  };
+}
 
-export default function FindPage() {
+export default async function FindPage() {
+  const { t } = await getI18n();
+
   return (
     <div className="container mx-auto px-4 py-12">
       <div className="max-w-6xl mx-auto space-y-8">
         <div className="text-center space-y-4">
-          <h1 className="text-4xl font-bold">جستجو و پیدا کردن</h1>
+          <h1 className="text-4xl font-bold">{t("جستجو و پیدا کردن")}</h1>
           <p className="text-lg text-muted-foreground">
-            جستجوی پزشکان، بیمارستان‌ها، کلینیک‌ها و مراکز درمانی
+            {t("جستجوی پزشکان، بیمارستان‌ها، کلینیک‌ها و مراکز درمانی")}
           </p>
         </div>
 
         <Card>
           <CardHeader>
-            <CardTitle>جستجو</CardTitle>
+            <CardTitle>{t("جستجو")}</CardTitle>
             <CardDescription>
-              جستجوی پزشک، مرکز درمانی یا تخصص
+              {t("جستجوی پزشک، مرکز درمانی یا تخصص")}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex gap-2">
               <Input
                 type="search"
-                placeholder="جستجو..."
+                placeholder={t("جستجو...")}
                 className="flex-1"
               />
               <Button>
-                <Search className="h-4 w-4 mr-2" />
-                جستجو
+                <Search className="h-4 w-4 me-2" />
+                {t("جستجو")}
               </Button>
             </div>
           </CardContent>
         </Card>
 
         <div>
-          <h2 className="text-2xl font-bold mb-6">دسته‌بندی‌ها</h2>
+          <h2 className="text-2xl font-bold mb-6">{t("دسته‌بندی‌ها")}</h2>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {findCategories.map((category) => {
               const Icon = category.icon;
@@ -62,12 +68,12 @@ export default function FindPage() {
                 >
                   <CardHeader>
                     <Icon className="h-10 w-10 text-primary mb-2" />
-                    <CardTitle>{category.title}</CardTitle>
-                    <CardDescription>{category.description}</CardDescription>
+                    <CardTitle>{t(category.title)}</CardTitle>
+                    <CardDescription>{t(category.description)}</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <Button variant="outline" className="w-full" asChild>
-                      <Link href={`/find/${category.slug}`}>مشاهده</Link>
+                      <Link href={`/find/${category.slug}`}>{t("مشاهده")}</Link>
                     </Button>
                   </CardContent>
                 </Card>

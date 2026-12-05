@@ -2,13 +2,14 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { CalendarPlus, Loader2 } from "lucide-react";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
-import { bookAppointment } from "@/lib/patient-actions";
 import { IDLE_FORM_STATE } from "@/lib/form-state";
+import { bookAppointment } from "@/lib/patient-actions";
 
 export function BookingForm({
   doctors,
@@ -20,6 +21,7 @@ export function BookingForm({
     IDLE_FORM_STATE
   );
   const formRef = useRef<HTMLFormElement>(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     if (state.status === "success") formRef.current?.reset();
@@ -28,17 +30,17 @@ export function BookingForm({
   if (doctors.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        در حال حاضر پزشکی در سیستم ثبت نشده است. کمی بعد دوباره سر بزنید.
+        {t("در حال حاضر پزشکی در سیستم ثبت نشده است. کمی بعد دوباره سر بزنید.")}
       </p>
     );
   }
 
   return (
     <form ref={formRef} action={formAction} className="space-y-4" noValidate>
-      <Field label="پزشک" htmlFor="booking-doctor" error={state.fieldErrors?.doctorId}>
+      <Field label={t("پزشک")} htmlFor="booking-doctor" error={state.fieldErrors?.doctorId}>
         <NativeSelect id="booking-doctor" name="doctorId" defaultValue="" required>
           <option value="" disabled>
-            انتخاب پزشک…
+            {t("انتخاب پزشک…")}
           </option>
           {doctors.map((doctor) => (
             <option key={doctor.id} value={doctor.id}>
@@ -49,7 +51,7 @@ export function BookingForm({
       </Field>
 
       <Field
-        label="تاریخ و ساعت نوبت"
+        label={t("تاریخ و ساعت نوبت")}
         htmlFor="booking-time"
         error={state.fieldErrors?.scheduledAt}
       >
@@ -57,7 +59,7 @@ export function BookingForm({
       </Field>
 
       <Field
-        label="علت مراجعه (اختیاری)"
+        label={t("علت مراجعه (اختیاری)")}
         htmlFor="booking-reason"
         error={state.fieldErrors?.reason}
       >
@@ -65,7 +67,7 @@ export function BookingForm({
           id="booking-reason"
           name="reason"
           rows={3}
-          placeholder="شرح کوتاهی از مشکل خود بنویسید"
+          placeholder={t("شرح کوتاهی از مشکل خود بنویسید")}
         />
       </Field>
 
@@ -88,7 +90,7 @@ export function BookingForm({
         ) : (
           <CalendarPlus className="h-4 w-4" aria-hidden="true" />
         )}
-        ثبت درخواست نوبت
+        {t("ثبت درخواست نوبت")}
       </Button>
     </form>
   );

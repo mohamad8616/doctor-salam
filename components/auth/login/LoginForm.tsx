@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import karola from "@/public/karola.webp";
 import Image from "next/image";
 import Link from "next/link";
@@ -6,6 +7,8 @@ import LoginCredentials from "./Login.credentials";
 import LoginSocialProvider from "./Login.social.provider";
 
 export function LoginForm({ notice }: { notice?: string }) {
+  const { t } = useI18n();
+
   return (
     <div className="w-full lg:grid lg:min-h-150 lg:grid-cols-2  h-screen overflow-hidden ">
       {/* SECTION 1: The Login Form (Left on LTR, Right on RTL) */}
@@ -23,17 +26,19 @@ export function LoginForm({ notice }: { notice?: string }) {
 
           {/* Header Text */}
           <div className="grid gap-2 text-center">
-            <h1 className="text-3xl font-bold tracking-tight">ورود به حساب</h1>
+            <h1 className="text-3xl font-bold tracking-tight">
+              {t("ورود به حساب")}
+            </h1>
             <p className="text-balance text-muted-foreground">
-              برای دسترسی به داشبورد، اطلاعات خود را وارد کنید
+              {t("برای دسترسی به داشبورد، اطلاعات خود را وارد کنید")}
             </p>
             <p className="text-sm text-muted-foreground">
-              حساب کاربری ندارید؟{" "}
+              {t("حساب کاربری ندارید؟")}{" "}
               <Link
                 href="/register"
                 className="underline underline-offset-4 hover:text-primary"
               >
-                ثبت نام کنید
+                {t("ثبت نام کنید")}
               </Link>
             </p>
           </div>
@@ -48,7 +53,7 @@ export function LoginForm({ notice }: { notice?: string }) {
             </div>
             <div className="relative flex justify-center text-xs uppercase">
               <span className="bg-background px-2 text-muted-foreground">
-                یا ورود با ایمیل
+                {t("یا ورود با ایمیل")}
               </span>
             </div>
           </div>
@@ -62,7 +67,7 @@ export function LoginForm({ notice }: { notice?: string }) {
       <div className="hidden bg-blue-500 lg:block relative h-full w-full">
         <Image
           src={karola}
-          alt="Login Background"
+          alt={t("ورود به حساب")}
           fill
           className="h-full w-full object-cover dark:brightness-[0.7]"
           priority

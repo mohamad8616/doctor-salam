@@ -2,6 +2,7 @@
 
 import { ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useI18n } from "../i18n/I18nProvider";
 import { Button } from "./button";
 
 type BackButtonProps = {
@@ -13,12 +14,13 @@ type BackButtonProps = {
 };
 
 export function BackButton({
-  label = "بازگشت به صفحه قبل",
+  label,
   fallbackHref = "/",
   variant = "outline",
   className,
 }: BackButtonProps) {
   const router = useRouter();
+  const { t } = useI18n();
 
   return (
     <Button
@@ -34,8 +36,8 @@ export function BackButton({
         }
       }}
     >
-      <ArrowRight className="ms-2 h-4 w-4" aria-hidden="true" />
-      {label}
+      <ArrowRight className="ms-2 h-4 w-4 rtl:rotate-0 ltr:rotate-180" aria-hidden="true" />
+      {label ?? t("بازگشت به صفحه قبل")}
     </Button>
   );
 }

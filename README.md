@@ -1,8 +1,9 @@
 # سیستم نوبت دهی آنلاین (Doctor Salam)
 
 A full-stack appointment booking system for clinics and doctors' offices, built with
-Next.js 16 (App Router), Prisma 7, PostgreSQL and better-auth. The UI is in Persian (RTL)
-and built with Tailwind CSS 4 and shadcn/ui components.
+Next.js 16 (App Router), Prisma 7, PostgreSQL and better-auth. The UI is multilingual —
+Persian (default, RTL), English (LTR) and Kurdish Sorani (RTL) — and built with
+Tailwind CSS 4 and shadcn/ui components.
 
 ## Features
 
@@ -14,6 +15,10 @@ and built with Tailwind CSS 4 and shadcn/ui components.
   write a prescription (diagnosis + medications) for a patient.
 - Admins: add a doctor manually, promote a patient to doctor, manage the medical
   categories, and see every appointment.
+- Three languages — Persian, English, Kurdish Sorani — with a switcher next to the
+dark/light toggle in the navbar and in the dashboard header (see
+[Languages](#languages-i18n)). The whole UI, server-action messages, validation errors,
+status badges, dates and page metadata switch together.
 - Every dashboard has a «بازگشت به صفحه اصلی» button back to the public site.
 - Light/dark theme, Persian typography (`Vazirmatn`), responsive navbar and sidebar.
 
@@ -161,6 +166,7 @@ app/
   layout.tsx                RTL root layout, theme provider, navbar, footer
 components/
   auth/                     login & register forms + submit hooks
+  i18n/                     I18nProvider (locale context) + LanguageSwitcher
   dashboard/                dashboard header, sidebar, nav items
   navbar/ footer/           site chrome
   ui/                       shadcn/ui primitives
@@ -174,7 +180,9 @@ lib/
   validations.ts            Zod schemas shared by actions and forms
   form-state.ts             shared `FormState` + field-error helpers
   doctor-profile.ts         loads the signed-in doctor's profile
-  format.ts                 Persian date formatting
+  format.ts                 locale-aware date/time formatting
+  i18n/                     config.ts (locales), translate.ts, server.ts,
+                            messages/{en,ckb}.ts dictionaries
   types.ts                  session and Prisma-derived types
   utils.ts                  `cn()`, `requireRole()`, `isDoctor()`
 prisma/
@@ -183,6 +191,36 @@ prisma/
   prisma.ts                 PrismaClient with the pg driver adapter
   migrations/               SQL migrations
 ```
+
+## Languages (i18n)
+
+The app ships in three languages: `fa` (Persian, default, RTL), `en` (English, LTR) and
+`ckb` (Kurdish Sorani, RTL). `LanguageSwitcher` sits next to the dark/light toggle in the
+navbar (desktop and mobile toolbar) and in `DashboardHeader`.
+
+- **Choosing a language** — the choice is written to the `locale` cookie (one year,
+  `SameSite=Lax`) and `router.refresh()` re-renders the server components with it.
+- **Root layout** — `app/layout.tsx` reads the cookie through `getI18n()` and sets
+  `<html lang dir>` (`fa`/`ckb` → `rtl`, `en` → `ltr`); metadata is generated per locale.
+- **Dictionaries** — Persian is the source language, so messages are keyed by the Persian
+  sentence: `t("جستجو")` → "Search" / "گەڕان". `lib/i18n/messages/{en,ckb}.ts` hold those
+  maps, and a missing entry falls back to the Persian text, so a new string degrades
+  gracefully instead of breaking. Lookup normalises ZWNJ, Arabic `ي`/`ك` and extra spaces
+  so a typo cannot hide a translation. Values can use placeholders:
+  `t("{count} پزشک", { count: 3 })`.
+- **Server components** — `const { t, locale } = await getI18n()`; pass `locale` to
+  `formatDate` / `formatDateTime` from `lib/format.ts`.
+- **Client components** — `const { t } = useI18n()` from `components/i18n/I18nProvider.tsx`
+  (it also exposes `locale`, `dir` and `setLocale`).
+- **Server actions** — each action translates its own messages with
+  `const t = await getTranslator()` and passes `t` to `fieldErrorsOf(issues, t)`, so
+  `FormState.message` and `fieldErrors` arrive in the visitor's language. Zod messages in
+  `lib/validations.ts` are Persian keys, translated where they are shown.
+- **RTL/LTR styling** — use logical utilities (`ms-`/`me-`, `border-s`, `text-start`) instead
+  of `mr-`/`border-l` so both directions lay out correctly.
+
+To add a string: write it in Persian, wrap it in `t(...)`, then add the same Persian key to
+`lib/i18n/messages/en.ts` and `lib/i18n/messages/ckb.ts`.
 
 ## Authentication and validation
 
@@ -316,6 +354,11 @@ in that file.
 - The public `/find` categories are a static list in `lib/find-categories.ts` and are not
   linked to the admin-managed `Category` table yet.
 - `.env.example` currently lists only `DATABASE_URL`.
+- Dates are formatted with `Intl`; for `ckb` the runtime usually falls back to Western
+  digits, so month names may appear in the fallback locale until a Kurdish `Intl` locale is
+  available.
+- Data entered by users (names, specialty text, category names, prescriptions) is stored
+  once and shown as written; only the interface is translated.
 
 ## Deployment
 

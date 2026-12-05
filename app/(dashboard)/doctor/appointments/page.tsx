@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getCurrentDoctorProfile } from "@/lib/doctor-profile";
 import { formatDateTime } from "@/lib/format";
+import { getI18n } from "@/lib/i18n/server";
 import { prisma } from "@/prisma/prisma";
 import { Home } from "lucide-react";
 import Link from "next/link";
@@ -14,6 +15,8 @@ import Link from "next/link";
 export default async function DoctorAppointmentsPage() {
   const profile = await getCurrentDoctorProfile();
   if (!profile) return <NoDoctorProfile />;
+
+  const { t, locale } = await getI18n();
 
   const appointments = await prisma.appointment.findMany({
     where: { doctorId: profile.id },
@@ -24,13 +27,13 @@ export default async function DoctorAppointmentsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="نوبت‌های من"
-        description="مدیریت نوبت‌هایی که بیماران برای شما ثبت کرده‌اند"
+        title={t("نوبت‌های من")}
+        description={t("مدیریت نوبت‌هایی که بیماران برای شما ثبت کرده‌اند")}
         actions={
           <Button asChild variant="outline">
             <Link href="/">
               <Home className="h-4 w-4" aria-hidden="true" />
-              صفحه اصلی
+              {t("صفحه اصلی")}
             </Link>
           </Button>
         }
@@ -38,8 +41,10 @@ export default async function DoctorAppointmentsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">لیست نوبت‌ها</CardTitle>
-          <CardDescription>پذیرش بیمار یا بستن ویزیت از همین بخش انجام می‌شود.</CardDescription>
+          <CardTitle className="text-lg">{t("لیست نوبت‌ها")}</CardTitle>
+          <CardDescription>
+            {t("پذیرش بیمار یا بستن ویزیت از همین بخش انجام می‌شود.")}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {appointments.length > 0 ? (
@@ -54,10 +59,10 @@ export default async function DoctorAppointmentsPage() {
                     <p className="text-muted-foreground" dir="ltr">
                       {appointment.patient.email}
                     </p>
-                    <p>{formatDateTime(appointment.scheduledAt)}</p>
+                    <p>{formatDateTime(appointment.scheduledAt, locale)}</p>
                     {appointment.reason && (
                       <p className="text-muted-foreground">
-                        علت مراجعه: {appointment.reason}
+                        {t("علت مراجعه:")} {appointment.reason}
                       </p>
                     )}
                   </div>
@@ -73,8 +78,10 @@ export default async function DoctorAppointmentsPage() {
             </ul>
           ) : (
             <EmptyList
-              title="هنوز نوبتی ثبت نشده است"
-              description="بیماران می‌توانند از پنل خود برای شما نوبت بگیرند."
+              title={t("هنوز نوبتی ثبت نشده است")}
+              description={t(
+                "بیماران می‌توانند از پنل خود برای شما نوبت بگیرند."
+              )}
             />
           )}
         </CardContent>

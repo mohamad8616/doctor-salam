@@ -11,6 +11,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { formatDate } from "@/lib/format";
+import { getI18n } from "@/lib/i18n/server";
 import { prisma } from "@/prisma/prisma";
 import { Home } from "lucide-react";
 import Link from "next/link";
@@ -27,17 +28,18 @@ export default async function AdminDoctorsPage() {
     }),
     prisma.category.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
   ]);
+  const { t, locale } = await getI18n();
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="مدیریت پزشکان"
-        description="افزودن پزشک جدید و مشاهده پزشکان ثبت‌شده"
+        title={t("مدیریت پزشکان")}
+        description={t("افزودن پزشک جدید و مشاهده پزشکان ثبت‌شده")}
         actions={
           <Button asChild variant="outline">
             <Link href="/">
               <Home className="h-4 w-4" aria-hidden="true" />
-              صفحه اصلی
+              {t("صفحه اصلی")}
             </Link>
           </Button>
         }
@@ -45,9 +47,9 @@ export default async function AdminDoctorsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">افزودن پزشک</CardTitle>
+          <CardTitle className="text-lg">{t("افزودن پزشک")}</CardTitle>
           <CardDescription>
-            با این فرم یک حساب پزشک همراه با پروفایل تخصصی ساخته می‌شود.
+            {t("با این فرم یک حساب پزشک همراه با پروفایل تخصصی ساخته می‌شود.")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -57,8 +59,8 @@ export default async function AdminDoctorsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">لیست پزشکان</CardTitle>
-          <CardDescription>تمام پزشکان ثبت‌شده در سیستم</CardDescription>
+          <CardTitle className="text-lg">{t("لیست پزشکان")}</CardTitle>
+          <CardDescription>{t("تمام پزشکان ثبت‌شده در سیستم")}</CardDescription>
         </CardHeader>
         <CardContent>
           {doctors.length > 0 ? (
@@ -76,23 +78,30 @@ export default async function AdminDoctorsPage() {
                     <p className="text-muted-foreground">
                       {doctor.specialty}
                       {doctor.category ? ` — ${doctor.category.name}` : ""}
-                      {doctor.licenseId ? ` — نظام پزشکی: ${doctor.licenseId}` : ""}
+                      {doctor.licenseId
+                        ? ` — ${t("نظام پزشکی: {id}", { id: doctor.licenseId })}`
+                        : ""}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {doctor._count.appointments} نوبت — {doctor._count.prescriptions} نسخه
-                      — عضویت از {formatDate(doctor.createdAt)}
+                      {t("{appointments} نوبت — {prescriptions} نسخه — عضویت از {date}", {
+                        appointments: doctor._count.appointments,
+                        prescriptions: doctor._count.prescriptions,
+                        date: formatDate(doctor.createdAt, locale),
+                      })}
                     </p>
                   </div>
                   <Badge variant={doctor.verified ? "default" : "outline"}>
-                    {doctor.verified ? "تایید شده" : "در انتظار تایید"}
+                    {doctor.verified ? t("تایید شده") : t("در انتظار تایید")}
                   </Badge>
                 </li>
               ))}
             </ul>
           ) : (
             <EmptyList
-              title="هنوز پزشکی ثبت نشده است"
-              description="از فرم بالا اولین پزشک را اضافه کنید، یا یک بیمار را از صفحه بیماران ارتقا دهید."
+              title={t("هنوز پزشکی ثبت نشده است")}
+              description={t(
+                "از فرم بالا اولین پزشک را اضافه کنید، یا یک بیمار را از صفحه بیماران ارتقا دهید."
+              )}
             />
           )}
         </CardContent>

@@ -8,6 +8,8 @@ import {
   VALIDATION_ERROR_MESSAGE,
   type AuthField,
 } from "./auth-errors";
+import { getTranslator } from "./i18n/server";
+import type { Translate } from "./i18n/translate";
 import { loginSchema, signupSchema } from "./validations";
 
 export type AuthFieldErrors = Partial<Record<AuthField, string>>;
@@ -18,45 +20,51 @@ export type AuthActionResult =
 
 /** Turns a Zod failure into per-field messages keyed by the input name. */
 const toFieldErrors = (
-  issues: readonly { path: PropertyKey[]; message: string }[]
+  issues: readonly { path: PropertyKey[]; message: string }[],
+  t: Translate
 ): AuthFieldErrors => {
   const fieldErrors: AuthFieldErrors = {};
   for (const issue of issues) {
     const key = issue.path[0];
     // Keep the first message per field; nested paths are not used by the auth forms.
     if (isAuthField(key) && !fieldErrors[key]) {
-      fieldErrors[key] = issue.message;
+      fieldErrors[key] = t(issue.message);
     }
   }
   return fieldErrors;
 };
 
-const failedValidation = (issues: { path: PropertyKey[]; message: string }[]) => {
-  const fieldErrors = toFieldErrors(issues);
+const failedValidation = (
+  issues: { path: PropertyKey[]; message: string }[],
+  t: Translate
+) => {
+  const fieldErrors = toFieldErrors(issues, t);
   return {
     status: "error" as const,
     message:
       Object.keys(fieldErrors).length > 0
-        ? VALIDATION_ERROR_MESSAGE
-        : (issues[0]?.message ?? VALIDATION_ERROR_MESSAGE),
+        ? t(VALIDATION_ERROR_MESSAGE)
+        : t(issues[0]?.message ?? VALIDATION_ERROR_MESSAGE),
     fieldErrors,
   };
 };
 
-const failedAuth = (error: unknown): AuthActionResult => {
+const failedAuth = (error: unknown, t: Translate): AuthActionResult => {
   const { message, field } = resolveAuthError(error);
+  const translated = t(message);
   return {
     status: "error",
-    message,
-    fieldErrors: field ? { [field]: message } : {},
+    message: translated,
+    fieldErrors: field ? { [field]: translated } : {},
   };
 };
 
 // Signup
 export const signup = async (formData: FormData): Promise<AuthActionResult> => {
+  const t = await getTranslator();
   const validateData = signupSchema.safeParse(Object.fromEntries(formData));
   if (!validateData.success) {
-    return failedValidation(validateData.error.issues);
+    return failedValidation(validateData.error.issues, t);
   }
 
   try {
@@ -74,15 +82,16 @@ export const signup = async (formData: FormData): Promise<AuthActionResult> => {
     return { status: "success", role: res.user.role ?? null };
   } catch (error) {
     console.error("Signup failed:", error);
-    return failedAuth(error);
+    return failedAuth(error, t);
   }
 };
 
 // Login
 export const signIn = async (formData: FormData): Promise<AuthActionResult> => {
+  const t = await getTranslator();
   const validateData = loginSchema.safeParse(Object.fromEntries(formData));
   if (!validateData.success) {
-    return failedValidation(validateData.error.issues);
+    return failedValidation(validateData.error.issues, t);
   }
 
   try {
@@ -96,7 +105,7 @@ export const signIn = async (formData: FormData): Promise<AuthActionResult> => {
     return { status: "success", role: res.user.role ?? null };
   } catch (error) {
     console.error("Sign in failed:", error);
-    return failedAuth(error);
+    return failedAuth(error, t);
   }
 };
 

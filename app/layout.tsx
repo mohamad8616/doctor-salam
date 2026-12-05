@@ -1,4 +1,7 @@
 import Footer from "@/components/footer/Footer";
+import { I18nProvider } from "@/components/i18n/I18nProvider";
+import { HTML_LANG } from "@/lib/i18n/config";
+import { getI18n } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import { Vazirmatn } from "next/font/google";
 import Navbar from "../components/navbar/Navbar";
@@ -12,76 +15,73 @@ const vazirmatn = Vazirmatn({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "سیستم نوبت دهی آنلاین",
-    template: "%s | سیستم نوبت دهی آنلاین",
-  },
-  description:
-    "سیستم نوبت دهی آنلاین برای مطب پزشکان، بیمارستان‌ها، کلینیک‌ها و مراکز درمانی",
-  keywords: [
-    "نوبت دهی آنلاین",
-    "رزرو نوبت پزشک",
-    "سیستم نوبت دهی",
-    "نوبت دهی اینترنتی",
-    "پزشک آنلاین",
-    "رزرو نوبت",
-    "بیمارستان",
-    "کلینیک",
-    "داروخانه",
-    "آزمایشگاه",
-  ],
-  authors: [{ name: "Doctor Appointment System" }],
-  creator: "Doctor Appointment System",
-  publisher: "Doctor Appointment System",
-  formatDetection: {
-    email: false,
-    address: false,
-    telephone: false,
-  },
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
-  ),
-  openGraph: {
-    type: "website",
-    locale: "fa_IR",
-    url: "/",
-    title: "سیستم نوبت دهی آنلاین",
-    description:
-      "سیستم نوبت دهی آنلاین برای مطب پزشکان، بیمارستان‌ها، کلینیک‌ها و مراکز درمانی",
-    siteName: "سیستم نوبت دهی آنلاین",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "سیستم نوبت دهی آنلاین",
-    description:
-      "سیستم نوبت دهی آنلاین برای مطب پزشکان، بیمارستان‌ها، کلینیک‌ها و مراکز درمانی",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+const OG_LOCALE = { fa: "fa_IR", ckb: "ckb_IQ", en: "en_GB" } as const;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t, locale } = await getI18n();
+  const title = t("سیستم نوبت دهی آنلاین");
+  const description = t(
+    "سیستم نوبت دهی آنلاین برای مطب پزشکان، بیمارستان‌ها، کلینیک‌ها و مراکز درمانی"
+  );
+
+  return {
+    title: {
+      default: title,
+      template: `%s | ${title}`,
+    },
+    description,
+    authors: [{ name: title }],
+    creator: title,
+    publisher: title,
+    formatDetection: {
+      email: false,
+      address: false,
+      telephone: false,
+    },
+    metadataBase: new URL(
+      process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
+    ),
+    openGraph: {
+      type: "website",
+      locale: OG_LOCALE[locale],
+      url: "/",
+      title,
+      description,
+      siteName: title,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
+    robots: {
       index: true,
       follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
     },
-  },
-  verification: {
-    google: process.env.GOOGLE_SITE_VERIFICATION,
-  },
-};
+    verification: {
+      google: process.env.GOOGLE_SITE_VERIFICATION,
+    },
+  };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { locale, dir } = await getI18n();
+
   return (
     <html
-      lang="fa"
-      dir="rtl"
+      lang={HTML_LANG[locale]}
+      dir={dir}
       className={vazirmatn.variable}
       suppressHydrationWarning
     >
@@ -100,11 +100,13 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <main>
-            <Navbar />
-            {children}
-            <Footer />
-          </main>
+          <I18nProvider initialLocale={locale}>
+            <main>
+              <Navbar />
+              {children}
+              <Footer />
+            </main>
+          </I18nProvider>
         </ThemeProvider>
       </body>
     </html>

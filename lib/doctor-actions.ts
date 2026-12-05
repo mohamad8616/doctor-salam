@@ -10,9 +10,9 @@ import {
   type FormState,
 } from "./form-state";
 import { VALIDATION_ERROR_MESSAGE } from "./auth-errors";
+import { getTranslator } from "./i18n/server";
+import type { Translate } from "./i18n/translate";
 import { prescriptionFormSchema } from "./validations";
-
-const VALIDATION_MESSAGE = VALIDATION_ERROR_MESSAGE;
 
 type DoctorContext =
   | { ok: false; message: string }
@@ -55,10 +55,13 @@ const refreshDoctorPages = () => {
   revalidatePath("/doctor/prescriptions");
 };
 
+const refuse = (message: string, t: Translate) => failure(t(message));
+
 // DOCTOR - ACCEPT A WAITING PATIENT
 export const acceptPatient = async (appointmentId: string): Promise<FormState> => {
+  const t = await getTranslator();
   const doctor = await requireDoctor();
-  if (!doctor.ok) return failure(doctor.message);
+  if (!doctor.ok) return refuse(doctor.message, t);
 
   const appointment = await prisma.appointment.findUnique({
     where: { id: appointmentId },
@@ -66,13 +69,13 @@ export const acceptPatient = async (appointmentId: string): Promise<FormState> =
   });
 
   if (!appointment || appointment.doctorId !== doctor.profile.id) {
-    return failure("این نوبت پیدا نشد یا به شما تعلق ندارد.");
+    return refuse("این نوبت پیدا نشد یا به شما تعلق ندارد.", t);
   }
   if (appointment.status === "CONFIRMED") {
-    return failure("این بیمار قبلا پذیرش شده است.");
+    return refuse("این بیمار قبلا پذیرش شده است.", t);
   }
   if (appointment.status !== "PENDING") {
-    return failure("این نوبت در وضعیتی نیست که بتوانید بپذیرید.");
+    return refuse("این نوبت در وضعیتی نیست که بتوانید بپذیرید.", t);
   }
 
   try {
@@ -82,32 +85,33 @@ export const acceptPatient = async (appointmentId: string): Promise<FormState> =
     });
   } catch (error) {
     console.error("Accept patient failed:", error);
-    return failure("پذیرش بیمار انجام نشد. دوباره تلاش کنید.");
+    return refuse("پذیرش بیمار انجام نشد. دوباره تلاش کنید.", t);
   }
 
   refreshDoctorPages();
   revalidatePath("/patient/appointments");
-  return success(`بیمار ${appointment.patient.name} پذیرش شد.`);
+  return success(t("بیمار {name} پذیرش شد.", { name: appointment.patient.name }));
 };
 
 // DOCTOR - CLOSE A VISIT
 export const completeAppointment = async (
   appointmentId: string
 ): Promise<FormState> => {
+  const t = await getTranslator();
   const doctor = await requireDoctor();
-  if (!doctor.ok) return failure(doctor.message);
+  if (!doctor.ok) return refuse(doctor.message, t);
 
   const appointment = await prisma.appointment.findUnique({
     where: { id: appointmentId },
   });
   if (!appointment || appointment.doctorId !== doctor.profile.id) {
-    return failure("این نوبت پیدا نشد یا به شما تعلق ندارد.");
+    return refuse("این نوبت پیدا نشد یا به شما تعلق ندارد.", t);
   }
   if (appointment.status === "COMPLETED") {
-    return failure("این ویزیت قبلا بسته شده است.");
+    return refuse("این ویزیت قبلا بسته شده است.", t);
   }
   if (appointment.status !== "CONFIRMED") {
-    return failure("فقط نوبت پذیرش‌شده را می‌توان بست.");
+    return refuse("فقط نوبت پذیرش‌شده را می‌توان بست.", t);
   }
 
   try {
@@ -117,12 +121,12 @@ export const completeAppointment = async (
     });
   } catch (error) {
     console.error("Complete appointment failed:", error);
-    return failure("بستن ویزیت انجام نشد. دوباره تلاش کنید.");
+    return refuse("بستن ویزیت انجام نشد. دوباره تلاش کنید.", t);
   }
 
   refreshDoctorPages();
   revalidatePath("/patient/appointments");
-  return success("ویزیت به‌عنوان انجام‌شده ثبت شد.");
+  return success(t("ویزیت به‌عنوان انجام‌شده ثبت شد."));
 };
 
 // DOCTOR - WRITE A PRESCRIPTION FOR A PATIENT
@@ -130,12 +134,16 @@ export const issuePrescription = async (
   _prevState: FormState,
   formData: FormData
 ): Promise<FormState> => {
+  const t = await getTranslator();
   const doctor = await requireDoctor();
-  if (!doctor.ok) return failure(doctor.message);
+  if (!doctor.ok) return refuse(doctor.message, t);
 
   const parsed = prescriptionFormSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
-    return failure(VALIDATION_MESSAGE, fieldErrorsOf(parsed.error.issues));
+    return failure(
+      t(VALIDATION_ERROR_MESSAGE),
+      fieldErrorsOf(parsed.error.issues, t)
+    );
   }
 
   const appointment = await prisma.appointment.findUnique({
@@ -144,13 +152,13 @@ export const issuePrescription = async (
   });
 
   if (!appointment || appointment.doctorId !== doctor.profile.id) {
-    return failure("نوبت انتخاب‌شده پیدا نشد یا به شما تعلق ندارد.", {
-      appointmentId: "نوبت معتبر نیست",
+    return failure(t("نوبت انتخاب‌شده پیدا نشد یا به شما تعلق ندارد."), {
+      appointmentId: t("نوبت معتبر نیست"),
     });
   }
   if (appointment.status === "CANCELLED") {
-    return failure("برای نوبت لغوشده نمی‌توان نسخه نوشت.", {
-      appointmentId: "این نوبت لغو شده است",
+    return failure(t("برای نوبت لغوشده نمی‌توان نسخه نوشت."), {
+      appointmentId: t("این نوبت لغو شده است"),
     });
   }
 
@@ -172,11 +180,11 @@ export const issuePrescription = async (
     ]);
   } catch (error) {
     console.error("Issue prescription failed:", error);
-    return failure("ثبت نسخه انجام نشد. دوباره تلاش کنید.");
+    return refuse("ثبت نسخه انجام نشد. دوباره تلاش کنید.", t);
   }
 
   refreshDoctorPages();
   revalidatePath("/patient/prescriptions");
   revalidatePath("/patient/dashboard");
-  return success(`نسخه برای ${appointment.patient.name} ثبت شد.`);
+  return success(t("نسخه برای {name} ثبت شد.", { name: appointment.patient.name }));
 };

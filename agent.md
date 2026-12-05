@@ -492,12 +492,86 @@ Test accounts (`e2e.*@example.com`), the test category, appointment and prescrip
 deleted afterwards; the database is back to the two real accounts with no appointments,
 prescriptions, categories or doctor profiles.
 
+## Step 9 — Full multilingual UI (Persian / English / Kurdish Sorani)
+
+**Request**
+
+Make the app completely multilingual, with English as the second language and Kurdish
+(Sorani) as the third, and place a language button in the navbar alongside the dark/light
+toggle.
+
+Every string in the app was a Persian literal inside JSX, in a client form, in a Zod schema
+or in a server-action return value — so nothing was translatable at all.
+
+**Design**
+
+36. `lib/i18n/config.ts` — `LOCALES = ["fa", "ckb", "en"]`, `Locale`, `DEFAULT_LOCALE`,
+    the `locale` cookie name, labels, `<html lang>` values, `isRtl()`/`dirOf()`, `INTL_LOCALE`.
+37. Persian stays the **source language**, so dictionary keys are the Persian sentences:
+    `t("جستجو")` → `Search` / `گەڕان`. A missing key falls back to the Persian text, which
+    makes partial coverage safe and keeps the diff readable.
+38. `lib/i18n/translate.ts` — `translate(locale, key, params)` with `{name}` interpolation and
+    a normalised lookup (ZWNJ removed, `ي`/`ك` → `ی`/`ک`, whitespace collapsed) so a ZWNJ
+    mismatch can never silently drop a translation.
+39. `lib/i18n/messages/en.ts` + `ckb.ts` — ~330 entries covering navigation, theme, footer,
+    auth, dashboards, forms, empty/error/403 states, validation messages, action results,
+    status badges and page metadata.
+40. `lib/i18n/server.ts` — `getLocale()`, `getI18n()` (`{ locale, dir, t }`, wrapped in React
+    `cache`) and `getTranslator()` for actions; all read the cookie via `cookies()`.
+41. `components/i18n/I18nProvider.tsx` — client context (`locale`, `dir`, `t`, `setLocale`);
+    `setLocale` writes the cookie, flips `document.documentElement.lang/dir` immediately and
+    calls `router.refresh()` so server-rendered pages follow.
+42. `components/i18n/LanguageSwitcher.tsx` — dropdown with Persian/English/Kurdish labels and
+    a check mark; added next to `ModeToggle` in `LargeNavbar`, `SmallScreenToolbar` and
+    `DashboardHeader`.
+43. `app/layout.tsx` — now async: reads the locale, sets `<html lang dir>`, wraps the tree in
+    `I18nProvider`, and `generateMetadata()` produces localized title/description/OpenGraph.
+
+**Converting the strings**
+
+44. Every server page uses `const { t, locale } = await getI18n()`; `formatDate` /
+    `formatDateTime` in `lib/format.ts` take the locale (cached `Intl` formatters).
+    `generateMetadata` added to the pages that had static titles (home, about, find,
+    find/[category], login, register, the 404s).
+45. Client components (navbar, theme toggle, footer, auth forms, dashboard forms, status
+    badge, actions, back button) use `useI18n()`; `Logo` became a client component for its
+    localized `alt`, `NoDoctorProfile` an async server component.
+46. Server actions translate their own results: `const t = await getTranslator()` at the top,
+    `fieldErrorsOf(issues, t)` (new optional translator argument in `lib/form-state.ts`) and
+    `t(message)` on every `failure()`/`success()`. `lib/actions.ts` does the same for the
+    better-auth and Zod messages, so sign-in/sign-up errors follow the cookie too.
+47. Direction-specific CSS replaced with logical utilities (`mr-` → `me-`, `border-l` →
+    `border-s`, `right-0` → `inset-x-0`, footer `dir` no longer hardcoded to `rtl`).
+
+**`next build` blocked by a duplicate copy of the project**
+
+`tsconfig.json` includes `**/*.ts(x)` and the repository also contains a committed copy of
+the whole app at `doctor-salam-main/`, whose `lib/utils.ts` does not type-check against this
+app's `getSession()` return type. Added `"doctor-salam-main"` to the `exclude` array — the
+real app's sources were already clean.
+
+**Verification**
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` | no errors from this app (only the pre-existing `components/ui/__tests__/*` ones) |
+| `npx eslint .` | exit 0 (remaining warnings are in the duplicate folder) |
+| `npx next build` | exit 0 — all 21 routes listed |
+| Dev server | started on `127.0.0.1:3000`, registered in the preview panel |
+
+The build prints the pre-existing `You are using the default secret` warning because
+`BETTER_AUTH_SECRET` is not set in `.env`; that is unrelated to translation.
+
 ## Still open (not fixed, for whoever picks this up)
 
 - `pnpm test` cannot run: there is no `jest.config.*` and no setup file registering
   `@testing-library/jest-dom`, so the two test files are untyped and unrunnable.
 - `/doctor/profile` is still a placeholder card (no editing of specialty/bio/license yet).
 - Categories can be created and deleted but not renamed.
+- `ckb` dates go through `Intl` with `ckb-IQ`; most runtimes fall back to Western digits and
+  fallback month names.
+- Content typed by users (names, specialties, category names, prescriptions) is stored once
+  and not translated — deliberate, since it is user data.
 - `app/proxy.ts` is dead scaffolding.
 - Google/GitHub sign-in is unconfigured by decision (no OAuth credentials); the buttons
   render on both auth pages and will fail until client IDs are set.

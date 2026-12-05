@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -10,6 +11,8 @@ import RegisterSubmitFn from "./RegisterSubmitFn";
 const RegisterCredentials = () => {
   const { register, handleSubmit, onSubmit, errors, isSubmitting } =
     RegisterSubmitFn();
+  const { t } = useI18n();
+
   return (
     <CardContent>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -18,30 +21,30 @@ const RegisterCredentials = () => {
             role="alert"
             className="p-3 text-sm text-destructive bg-destructive/10 rounded-md"
           >
-            {errors.root.message}
+            {t(errors.root.message)}
           </div>
         )}
 
         <div className="space-y-2">
-          <Label htmlFor="name">نام</Label>
+          <Label htmlFor="name">{t("نام")}</Label>
           <Input
             id="name"
             type="text"
             autoComplete="name"
-            placeholder="نام و نام خانوادگی"
+            placeholder={t("نام و نام خانوادگی")}
             aria-invalid={!!errors.name}
             className={errors.name ? "border-destructive" : ""}
             {...register("name")}
           />
-          {errors.name && (
+          {errors.name?.message && (
             <p role="alert" className="text-sm text-destructive">
-              {errors.name.message}
+              {t(errors.name.message)}
             </p>
           )}
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="email">ایمیل</Label>
+          <Label htmlFor="email">{t("ایمیل")}</Label>
           <Input
             id="email"
             type="email"
@@ -52,15 +55,15 @@ const RegisterCredentials = () => {
             className={errors.email ? "border-destructive" : ""}
             {...register("email")}
           />
-          {errors.email && (
+          {errors.email?.message && (
             <p role="alert" className="text-sm text-destructive">
-              {errors.email.message}
+              {t(errors.email.message)}
             </p>
           )}
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="password">رمز عبور</Label>
+          <Label htmlFor="password">{t("رمز عبور")}</Label>
           <Password
             id="password"
             autoComplete="new-password"
@@ -68,15 +71,15 @@ const RegisterCredentials = () => {
             {...register("password")}
             className={errors.password ? "border-destructive" : ""}
           />
-          {errors.password && (
+          {errors.password?.message && (
             <p role="alert" className="text-sm text-destructive">
-              {errors.password.message}
+              {t(errors.password.message)}
             </p>
           )}
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="confirmPassword">تکرار رمز عبور</Label>
+          <Label htmlFor="confirmPassword">{t("تکرار رمز عبور")}</Label>
           <Password
             id="confirmPassword"
             autoComplete="new-password"
@@ -84,18 +87,18 @@ const RegisterCredentials = () => {
             {...register("confirmPassword")}
             className={errors.confirmPassword ? "border-destructive" : ""}
           />
-          {errors.confirmPassword && (
+          {errors.confirmPassword?.message && (
             <p role="alert" className="text-sm text-destructive">
-              {errors.confirmPassword.message}
+              {t(errors.confirmPassword.message)}
             </p>
           )}
         </div>
 
         {isSubmitting ? (
-          <SpinnerIsSubmitting text="در حال ثبت نام" />
+          <SpinnerIsSubmitting text={t("در حال ثبت نام")} />
         ) : (
           <Button type="submit" className="w-full" disabled={isSubmitting}>
-            ثبت نام
+            {t("ثبت نام")}
           </Button>
         )}
       </form>

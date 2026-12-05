@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Check, CheckCheck, Loader2 } from "lucide-react";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { Button } from "@/components/ui/button";
 import { acceptPatient, completeAppointment } from "@/lib/doctor-actions";
 
@@ -13,6 +14,7 @@ type AppointmentActionsProps = {
 export function AppointmentActions({ appointmentId, status }: AppointmentActionsProps) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string>();
+  const { t } = useI18n();
 
   if (status !== "PENDING" && status !== "CONFIRMED") return null;
 
@@ -40,7 +42,7 @@ export function AppointmentActions({ appointmentId, status }: AppointmentActions
           ) : (
             <Check className="h-4 w-4" aria-hidden="true" />
           )}
-          پذیرش بیمار
+          {t("پذیرش بیمار")}
         </Button>
       ) : (
         <Button
@@ -55,12 +57,12 @@ export function AppointmentActions({ appointmentId, status }: AppointmentActions
           ) : (
             <CheckCheck className="h-4 w-4" aria-hidden="true" />
           )}
-          بستن ویزیت
+          {t("بستن ویزیت")}
         </Button>
       )}
       {error && (
         <p role="alert" className="max-w-52 text-xs font-medium text-destructive">
-          {error}
+          {t(error)}
         </p>
       )}
     </div>

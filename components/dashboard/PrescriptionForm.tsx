@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { FilePlus2, Loader2 } from "lucide-react";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -28,6 +29,7 @@ export function PrescriptionForm({
     IDLE_FORM_STATE
   );
   const formRef = useRef<HTMLFormElement>(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     if (state.status === "success") formRef.current?.reset();
@@ -36,8 +38,9 @@ export function PrescriptionForm({
   if (appointments.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        هنوز بیمار پذیرش‌شده‌ای ندارید. بعد از پذیرش بیمار در بخش «بیماران من»،
-        می‌توانید برای او نسخه بنویسید.
+        {t(
+          "هنوز بیمار پذیرش‌شده‌ای ندارید. بعد از پذیرش بیمار در بخش «بیماران من»، می‌توانید برای او نسخه بنویسید."
+        )}
       </p>
     );
   }
@@ -45,10 +48,10 @@ export function PrescriptionForm({
   return (
     <form ref={formRef} action={formAction} className="space-y-4" noValidate>
       <Field
-        label="بیمار و نوبت"
+        label={t("بیمار و نوبت")}
         htmlFor="prescription-appointment"
         error={state.fieldErrors?.appointmentId}
-        hint="فقط نوبت‌های پذیرش‌شده شما در این لیست هستند."
+        hint={t("فقط نوبت‌های پذیرش‌شده شما در این لیست هستند.")}
       >
         <NativeSelect
           id="prescription-appointment"
@@ -57,7 +60,7 @@ export function PrescriptionForm({
           required
         >
           <option value="" disabled>
-            انتخاب بیمار…
+            {t("انتخاب بیمار…")}
           </option>
           {appointments.map((appointment) => (
             <option key={appointment.id} value={appointment.id}>
@@ -68,29 +71,31 @@ export function PrescriptionForm({
       </Field>
 
       <Field
-        label="تشخیص بیماری"
+        label={t("تشخیص بیماری")}
         htmlFor="prescription-diagnosis"
         error={state.fieldErrors?.diagnosis}
       >
         <Input
           id="prescription-diagnosis"
           name="diagnosis"
-          placeholder="مثلا عفونت گلو"
+          placeholder={t("مثلا عفونت گلو")}
           required
         />
       </Field>
 
       <Field
-        label="داروها و توصیه‌های درمانی"
+        label={t("داروها و توصیه‌های درمانی")}
         htmlFor="prescription-notes"
         error={state.fieldErrors?.notes}
-        hint="هر دارو را با دوز و مدت مصرف بنویسید."
+        hint={t("هر دارو را با دوز و مدت مصرف بنویسید.")}
       >
         <Textarea
           id="prescription-notes"
           name="notes"
           rows={5}
-          placeholder={"۱. آموکسی‌سیلین ۵۰۰ میلی‌گرم، هر ۸ ساعت، ۷ روز\n۲. استراحت و مصرف مایعات"}
+          placeholder={t(
+            "۱. آموکسی‌سیلین ۵۰۰ میلی‌گرم، هر ۸ ساعت، ۷ روز\n۲. استراحت و مصرف مایعات"
+          )}
           required
         />
       </Field>
@@ -114,7 +119,7 @@ export function PrescriptionForm({
         ) : (
           <FilePlus2 className="h-4 w-4" aria-hidden="true" />
         )}
-        ثبت نسخه
+        {t("ثبت نسخه")}
       </Button>
     </form>
   );

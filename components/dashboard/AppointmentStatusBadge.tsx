@@ -1,3 +1,6 @@
+"use client";
+
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { Badge } from "@/components/ui/badge";
 
 export type AppointmentStatus = "PENDING" | "CONFIRMED" | "CANCELLED" | "COMPLETED";
@@ -13,6 +16,7 @@ const STATUS_LABELS: Record<
 };
 
 export function AppointmentStatusBadge({ status }: { status: AppointmentStatus }) {
+  const { t } = useI18n();
   const { label, variant } = STATUS_LABELS[status];
-  return <Badge variant={variant}>{label}</Badge>;
+  return <Badge variant={variant}>{t(label)}</Badge>;
 }

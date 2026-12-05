@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
 import { StatusPage } from "@/components/ui/status-page";
@@ -34,18 +35,19 @@ export default function AppError({
     console.error(error);
   }, [error]);
 
+  const { t } = useI18n();
   const info = describeError(error);
 
   return (
     <StatusPage
       icon={ICONS[info.kind]}
-      title={info.title}
-      description={info.description}
+      title={t(info.title)}
+      description={t(info.description)}
       hint={
         <>
-          اگر مشکل ادامه داشت، این کد را به پشتیبانی بگویید:
+          {t("اگر مشکل ادامه داشت، این کد را به پشتیبانی بگویید:")}
           <span dir="ltr" className="mx-1 font-mono">
-            {error.digest ?? "بدون کد"}
+            {error.digest ?? t("بدون کد")}
           </span>
         </>
       }
@@ -53,13 +55,13 @@ export default function AppError({
         <>
           <Button type="button" onClick={reset}>
             <RotateCcw className="ms-2 h-4 w-4" aria-hidden="true" />
-            تلاش دوباره
+            {t("تلاش دوباره")}
           </Button>
           <BackButton />
           <Button variant="ghost" asChild>
             <Link href="/">
               <Home className="ms-2 h-4 w-4" aria-hidden="true" />
-              صفحه اصلی
+              {t("صفحه اصلی")}
             </Link>
           </Button>
         </>

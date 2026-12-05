@@ -1,0 +1,628 @@
+// English translations. Keys are the Persian source strings used in the app;
+// see lib/i18n/translate.ts. A missing key falls back to the Persian text.
+export const en: Record<string, string> = {
+  // ---------- Navigation, theme, shared ----------
+  "خانه": "Home",
+  "جستجو": "Search",
+  "درباره": "About",
+  "پنل کاربری": "Dashboard",
+  "ورود": "Sign in",
+  "ثبت نام": "Sign up",
+  "پنل": "Panel",
+  "سیستم نوبت دهی آنلاین": "Online Appointment System",
+  "بازگشت به صفحه اصلی": "Back to home",
+  "صفحه اصلی": "Home",
+  "تغییر زبان": "Change language",
+  "منو": "Menu",
+  "خروج": "Sign out",
+  "پروفایل": "Profile",
+  "تنظیمات": "Settings",
+  "کاربر": "User",
+  "روشن": "Light",
+  "تاریک": "Dark",
+  "سیستم": "System",
+
+  // ---------- Dashboard menu titles ----------
+  "داشبورد": "Dashboard",
+  "پزشکان": "Doctors",
+  "بیماران": "Patients",
+  "دسته‌بندی‌ها": "Categories",
+  "نوبت‌ها": "Appointments",
+  "بیماران من": "My patients",
+  "نسخه‌ها": "Prescriptions",
+  "نوبت‌های من": "My appointments",
+  "نسخه‌های من": "My prescriptions",
+  "رزرو نوبت": "Book an appointment",
+  "داشبورد بیمار": "Patient dashboard",
+  "داشبورد پزشک": "Doctor dashboard",
+  "داشبورد مدیریت": "Admin dashboard",
+
+  // ---------- Home ----------
+  "رزرو نوبت به راحتی و در سریع‌ترین زمان ممکن":
+    "Book your appointment easily, as fast as possible",
+  "جستجو و رزرو نوبت": "Search and book an appointment",
+  "درباره ما": "About us",
+  "ویژگی‌های ما": "Our features",
+  "رزرو آسان": "Easy booking",
+  "رزرو نوبت در چند کلیک": "Book an appointment in a few clicks",
+  "۲۴/۷": "24/7",
+  "دسترسی همیشگی به سیستم": "The system is always available",
+  "پزشکان معتبر": "Trusted doctors",
+  "دسترسی به بهترین پزشکان": "Access to the best doctors",
+  "امن و مطمئن": "Safe and secure",
+  "حفظ حریم خصوصی شما": "Your privacy is protected",
+
+  // ---------- About ----------
+  "درباره سیستم": "About the system",
+  "سیستم نوبت دهی آنلاین برای دسترسی آسان به خدمات درمانی":
+    "An online appointment system for easy access to healthcare",
+  "سیستم نوبت دهی آنلاین یک پلتفرم جامع برای رزرو نوبت در مراکز درمانی مختلف است. با استفاده از این سیستم می‌توانید به راحتی نوبت خود را در بیمارستان‌ها، کلینیک‌ها، مطب پزشکان، داروخانه‌ها، آزمایشگاه‌ها و مراکز پاراکلینیک رزرو کنید.":
+    "The online appointment system is a complete platform for booking visits at medical centers. With it you can easily book appointments at hospitals, clinics, doctors' offices, pharmacies, laboratories and paraclinical centers.",
+  "این سیستم با هدف تسهیل دسترسی به خدمات درمانی و کاهش زمان انتظار برای دریافت نوبت طراحی شده است.":
+    "The system is designed to make healthcare easier to reach and to cut the waiting time for an appointment.",
+  "خدمات ما": "Our services",
+  "بیمارستان‌ها": "Hospitals",
+  "رزرو نوبت در بهترین بیمارستان‌های کشور":
+    "Book at the best hospitals in the country",
+  "کلینیک‌ها": "Clinics",
+  "دسترسی به کلینیک‌های معتبر": "Access to trusted clinics",
+  "متخصصین": "Specialists",
+  "رزرو نوبت با بهترین متخصصین": "Book with the best specialists",
+  "داروخانه‌ها": "Pharmacies",
+  "دسترسی به داروخانه‌های معتبر": "Access to trusted pharmacies",
+  "آزمایشگاه‌ها": "Laboratories",
+  "رزرو نوبت در آزمایشگاه‌های معتبر": "Book at trusted laboratories",
+  "مراکز پاراکلینیک": "Paraclinical centers",
+  "دسترسی به مراکز پاراکلینیک": "Access to paraclinical centers",
+
+  // ---------- Find ----------
+  "جستجو و پیدا کردن": "Search and find",
+  "جستجوی پزشکان، بیمارستان‌ها، کلینیک‌ها و مراکز درمانی":
+    "Search for doctors, hospitals, clinics and medical centers",
+  "جستجوی پزشک، مرکز درمانی یا تخصص":
+    "Search for a doctor, a medical center or a specialty",
+  "جستجو...": "Search…",
+  "مشاهده": "View",
+  "بیمارستان‌های معتبر": "Trusted hospitals",
+  "کلینیک‌های تخصصی": "Specialty clinics",
+  "پزشکان متخصص": "Specialist doctors",
+  "داروخانه‌های معتبر": "Trusted pharmacies",
+  "آزمایشگاه‌های تشخیصی": "Diagnostic laboratories",
+  "{category}: هنوز موردی ثبت نشده است": "{category}: nothing registered yet",
+  "در حال حاضر هیچ {category} در سیستم ثبت نشده. به‌محض اضافه شدن، در همین صفحه قابل مشاهده و جستجو خواهد بود.":
+    "There are no {category} in the system yet. As soon as they are added you can see and search them on this page.",
+  "برای دیدن بقیه دسته‌بندی‌ها به صفحه جستجو برگردید.":
+    "Go back to the search page to see the other categories.",
+  "بازگشت به جستجو": "Back to search",
+  "دسته‌بندی پیدا نشد": "Category not found",
+  "این دسته‌بندی وجود ندارد": "This category does not exist",
+  "دسته‌ای که انتخاب کردید در بخش جستجو نیست. یکی از دسته‌های زیر را انتخاب کنید.":
+    "The category you picked is not part of search. Choose one of the categories below.",
+
+  // ---------- Not found / errors ----------
+  "۴۰۴": "404",
+  "۴۰۳": "403",
+  "صفحه پیدا نشد": "Page not found",
+  "این صفحه وجود ندارد": "This page does not exist",
+  "آدرسی که باز کردید در سایت پیدا نشد. ممکن است نشانی اشتباه تایپ شده باشد یا این صفحه پاک شده باشد.":
+    "The address you opened was not found on the site. It may be mistyped or the page may have been removed.",
+  "می‌توانید به صفحه قبلی برگردید یا از منوی بالای سایت بخش مورد نظرتان را انتخاب کنید.":
+    "You can go back to the previous page or pick the section you need from the top menu.",
+  "جستجوی پزشک": "Find a doctor",
+  "بازگشت به صفحه قبل": "Go back",
+  "اگر مشکل ادامه داشت، این کد را به پشتیبانی بگویید:":
+    "If the problem continues, give this code to support:",
+  "بدون کد": "No code",
+  "تلاش دوباره": "Try again",
+  "خطا در بارگذاری داشبورد: {title}": "Could not load the dashboard: {title}",
+  "{description} اطلاعات داشبورد شما پاک نشده است؛ فقط این صفحه بارگذاری نشد.":
+    "{description} Your dashboard data is safe; only this page failed to load.",
+  "این صفحه در داشبورد وجود ندارد": "This dashboard page does not exist",
+  "نشانی که باز کردید بخشی از پنل کاربری نیست. ممکن است لینک قدیمی باشد یا این بخش حذف شده باشد.":
+    "The address you opened is not part of the user panel. The link may be old or the section may have been removed.",
+  "از منوی کنار صفحه می‌توانید بخش‌های موجود داشبورد را ببینید.":
+    "The sidebar lists the dashboard sections that exist.",
+  "بازگشت به داشبورد من": "Back to my dashboard",
+
+  // ---------- Error classification ----------
+  "ارتباط با پایگاه داده برقرار نشد": "Could not reach the database",
+  "در حال حاضر امکان خواندن اطلاعات وجود ندارد. چند لحظه صبر کنید و دوباره تلاش کنید.":
+    "Data cannot be read right now. Wait a moment and try again.",
+  "ارتباط با سرور برقرار نشد": "Could not reach the server",
+  "اتصال اینترنت شما قطع شده یا سرور پاسخ نمی‌دهد. اتصال خود را بررسی کنید و دوباره تلاش کنید.":
+    "Your internet connection is down or the server is not responding. Check your connection and try again.",
+  "اجازه دسترسی به این بخش را ندارید": "You are not allowed to access this section",
+  "حساب شما مجوز مشاهده این صفحه را ندارد. اگر فکر می‌کنید اشتباهی رخ داده با پشتیبانی تماس بگیرید.":
+    "Your account is not allowed to view this page. If you think this is a mistake, contact support.",
+  "خطای غیرمنتظره‌ای رخ داد": "An unexpected error occurred",
+  "مشکلی در نمایش این صفحه پیش آمد. یک‌بار دیگر تلاش کنید؛ اگر تکرار شد کمی بعد سر بزنید.":
+    "Something went wrong while showing this page. Try once more; if it keeps happening, come back later.",
+
+  // ---------- Role areas ----------
+  "این بخش مخصوص بیماران است": "This area is for patients",
+  "صفحه‌های این بخش فقط برای حساب‌های بیمار در دسترس است. برای ادامه، به داشبورد خودتان برگردید.":
+    "The pages in this area are only available to patient accounts. Go back to your own dashboard to continue.",
+  "اگر می‌خواهید با حساب بیمار وارد شوید، ابتدا از حساب فعلی خارج شوید.":
+    "If you want to sign in with a patient account, sign out of the current account first.",
+  "این بخش مخصوص مدیران سیستم است": "This area is for system administrators",
+  "حسابی که با آن وارد شده‌اید دسترسی مدیریت ندارد. برای ادامه، به داشبورد خودتان برگردید.":
+    "The account you signed in with has no admin access. Go back to your own dashboard to continue.",
+  "اگر فکر می‌کنید این محدودیت اشتباه است، با پشتیبانی تماس بگیرید.":
+    "If you think this restriction is wrong, contact support.",
+  "این بخش مخصوص پزشکان است": "This area is for doctors",
+  "صفحه‌های این بخش فقط برای حساب‌های پزشک در دسترس است. برای ادامه، به داشبورد خودتان برگردید.":
+    "The pages in this area are only available to doctor accounts. Go back to your own dashboard to continue.",
+  "برای دریافت دسترسی پزشک، با مدیر سیستم تماس بگیرید.":
+    "To get doctor access, contact the system administrator.",
+
+  // ---------- Auth ----------
+  "ایمیل": "Email",
+  "رمز عبور": "Password",
+  "فراموشی رمز؟": "Forgot password?",
+  "در حال ورود به حساب": "Signing in",
+  "ورود به حساب": "Sign in",
+  "برای دسترسی به داشبورد، اطلاعات خود را وارد کنید":
+    "Enter your details to open your dashboard",
+  "حساب کاربری ندارید؟": "No account yet?",
+  "ثبت نام کنید": "Sign up",
+  "یا ورود با ایمیل": "Or sign in with email",
+  "گیت‌هاب": "GitHub",
+  "گوگل": "Google",
+  "لطفا خطاهای مشخص‌شده را برطرف کنید": "Please fix the highlighted errors",
+  "خطای غیرمنتظره‌ای رخ داد. لطفا دوباره تلاش کنید":
+    "An unexpected error occurred. Please try again.",
+  "این ایمیل قبلا ثبت شده است. وارد شوید یا ایمیل دیگری انتخاب کنید":
+    "This email is already registered. Sign in or use another email.",
+  "رمز عبور باید حداقل ۶ کاراکتر باشد": "The password must be at least 6 characters",
+  "رمز عبور باید حداکثر ۵۰ کاراکتر باشد": "The password must be at most 50 characters",
+  "ایمیل معتبر نیست": "The email is not valid",
+  "رمز عبور معتبر نیست": "The password is not valid",
+  "ایمیل شما تایید نشده است. ابتدا ایمیل خود را تایید کنید":
+    "Your email is not verified. Verify it first.",
+  "حساب شما مسدود شده است": "Your account is blocked",
+  "تعداد تلاش‌ها زیاد بود. کمی صبر کنید و دوباره تلاش کنید":
+    "Too many attempts. Wait a moment and try again.",
+  "نشست شما منقضی شده است. دوباره وارد شوید": "Your session expired. Sign in again.",
+  "ایمیل یا رمز عبور اشتباه است": "The email or password is wrong",
+  "حسابی با این ایمیل پیدا نشد": "No account was found with this email",
+  "ارتباط با سرور برقرار نشد. اتصال اینترنت خود را بررسی کنید":
+    "Could not reach the server. Check your internet connection.",
+  "نقش کاربری شما مشخص نیست. با پشتیبانی تماس بگیرید":
+    "Your account role is not set. Contact support.",
+  "برای دیدن داشبورد ابتدا وارد حساب خود شوید":
+    "Sign in first to open your dashboard",
+  "نشست شما منقضی شده است. لطفا دوباره وارد شوید":
+    "Your session expired. Please sign in again.",
+  "ایجاد حساب کاربری": "Create an account",
+  "اطلاعات خود را برای عضویت وارد کنید": "Enter your details to join",
+  "قبلا ثبت نام کرده‌اید؟": "Already registered?",
+  "وارد شوید": "Sign in",
+  "یا ثبت نام با ایمیل": "Or sign up with email",
+  "نام": "Name",
+  "نام و نام خانوادگی": "Full name",
+  "تکرار رمز عبور": "Confirm password",
+  "در حال ثبت نام": "Signing up",
+  "عضویت در این سیستم اولین قدم برای نظم‌دهی به برنامه‌های کاری شماست.":
+    "Joining this system is the first step to organising your work schedule.",
+
+  // ---------- Validation ----------
+  "ایمیل بیش از حد طولانی است": "The email is too long",
+  "رمز عبور الزامی است": "The password is required",
+  "نام الزامی است": "The name is required",
+  "نام باید حداقل ۲ کاراکتر باشد": "The name must be at least 2 characters",
+  "نام باید حداکثر ۵۰ کاراکتر باشد": "The name must be at most 50 characters",
+  "تکرار رمز عبور الزامی است": "Confirming the password is required",
+  "رمزهای عبور مطابقت ندارند": "The passwords do not match",
+  "لطفا پزشک را انتخاب کنید": "Please choose a doctor",
+  "لطفا تاریخ و زمان را انتخاب کنید": "Please choose a date and time",
+  "لطفا نوبت را انتخاب کنید": "Please choose an appointment",
+  "نام دارو الزامی است": "The medication name is required",
+  "نام پزشک الزامی است": "The doctor's name is required",
+  "تخصص پزشک الزامی است": "The doctor's specialty is required",
+  "تخصص باید حداقل ۲ کاراکتر باشد": "The specialty must be at least 2 characters",
+  "تخصص باید حداکثر ۶۰ کاراکتر باشد": "The specialty must be at most 60 characters",
+  "شماره نظام پزشکی حداکثر ۴۰ کاراکتر است":
+    "The medical license number must be at most 40 characters",
+  "نام دسته‌بندی الزامی است": "The category name is required",
+  "نام دسته‌بندی باید حداقل ۲ کاراکتر باشد":
+    "The category name must be at least 2 characters",
+  "نام دسته‌بندی باید حداکثر ۶۰ کاراکتر باشد":
+    "The category name must be at most 60 characters",
+  "توضیح دسته‌بندی حداکثر ۲۰۰ کاراکتر است":
+    "The category description must be at most 200 characters",
+  "لطفا تاریخ و زمان نوبت را انتخاب کنید": "Please choose the appointment date and time",
+  "توضیحات حداکثر ۳۰۰ کاراکتر است": "The description must be at most 300 characters",
+  "لطفا نوبت بیمار را انتخاب کنید": "Please choose the patient's appointment",
+  "تشخیص بیماری الزامی است": "The diagnosis is required",
+  "تشخیص بیماری را بنویسید": "Write the diagnosis",
+  "تشخیص بیماری حداکثر ۲۰۰ کاراکتر است":
+    "The diagnosis must be at most 200 characters",
+  "متن نسخه الزامی است": "The prescription text is required",
+  "داروها و توصیه‌های درمانی را بنویسید":
+    "Write the medications and treatment advice",
+  "متن نسخه حداکثر ۱۰۰۰ کاراکتر است":
+    "The prescription must be at most 1000 characters",
+
+  // ---------- Admin actions ----------
+  "برای انجام این کار ابتدا وارد حساب خود شوید.":
+    "Sign in first to do this.",
+  "این کار فقط برای مدیران سیستم مجاز است.":
+    "Only system administrators can do this.",
+  "کاربر انتخاب‌شده معتبر نیست.": "The selected user is not valid.",
+  "برای ارتقا، دسته‌بندی تخصص را انتخاب کنید.":
+    "Choose a specialty category to promote.",
+  "دسته‌بندی تخصص را انتخاب کنید": "Choose a specialty category",
+  "کاربری با این شناسه پیدا نشد.": "No user was found with this id.",
+  "دسته‌بندی انتخاب‌شده پیدا نشد.": "The selected category was not found.",
+  "دسته‌بندی انتخاب‌شده پیدا نشد": "The selected category was not found",
+  "حساب مدیر سیستم را نمی‌توان به پزشک تبدیل کرد.":
+    "An administrator account cannot be turned into a doctor.",
+  "این کاربر از قبل پزشک است.": "This user is already a doctor.",
+  "ارتقای کاربر به پزشک انجام نشد. دوباره تلاش کنید.":
+    "Could not promote the user to doctor. Try again.",
+  "{name} به پزشک ارتقا یافت.": "{name} was promoted to doctor.",
+  "این ایمیل قبلا ثبت شده است. ایمیل دیگری انتخاب کنید.":
+    "This email is already registered. Choose another email.",
+  "این ایمیل قبلا ثبت شده است": "This email is already registered",
+  "پزشک {name} با موفقیت اضافه شد.": "Dr. {name} was added successfully.",
+  "دسته‌بندی با این نام از قبل وجود دارد.":
+    "A category with this name already exists.",
+  "این نام قبلا ثبت شده است": "This name is already registered",
+  "ساخت دسته‌بندی انجام نشد. دوباره تلاش کنید.":
+    "Could not create the category. Try again.",
+  "دسته‌بندی «{name}» ساخته شد.": "The category “{name}” was created.",
+  "این دسته‌بندی پیدا نشد.": "This category was not found.",
+  "حذف دسته‌بندی انجام نشد. دوباره تلاش کنید.":
+    "Could not delete the category. Try again.",
+  "دسته‌بندی «{name}» حذف شد؛ {count} پزشک بدون دسته‌بندی ماند.":
+    "The category “{name}” was deleted; {count} doctors are left without a category.",
+  "دسته‌بندی «{name}» حذف شد.": "The category “{name}” was deleted.",
+  "دسته‌بندی «{name}» حذف شود؟": "Delete the category “{name}”?",
+  "حذف انجام نشد.": "The deletion did not go through.",
+
+  // ---------- Doctor actions ----------
+  "این کار فقط برای پزشکان مجاز است.": "Only doctors can do this.",
+  "پروفایل پزشکی برای حساب شما ساخته نشده است. با مدیر سیستم تماس بگیرید.":
+    "No doctor profile exists for your account. Contact the system administrator.",
+  "این نوبت پیدا نشد یا به شما تعلق ندارد.":
+    "This appointment was not found or does not belong to you.",
+  "این بیمار قبلا پذیرش شده است.": "This patient was already accepted.",
+  "این نوبت در وضعیتی نیست که بتوانید بپذیرید.":
+    "This appointment is not in a state you can accept.",
+  "پذیرش بیمار انجام نشد. دوباره تلاش کنید.":
+    "Could not accept the patient. Try again.",
+  "بیمار {name} پذیرش شد.": "Patient {name} was accepted.",
+  "این ویزیت قبلا بسته شده است.": "This visit was already closed.",
+  "فقط نوبت پذیرش‌شده را می‌توان بست.": "Only an accepted appointment can be closed.",
+  "بستن ویزیت انجام نشد. دوباره تلاش کنید.": "Could not close the visit. Try again.",
+  "ویزیت به‌عنوان انجام‌شده ثبت شد.": "The visit was marked as completed.",
+  "نوبت انتخاب‌شده پیدا نشد یا به شما تعلق ندارد.":
+    "The selected appointment was not found or does not belong to you.",
+  "نوبت معتبر نیست": "The appointment is not valid",
+  "برای نوبت لغوشده نمی‌توان نسخه نوشت.":
+    "A prescription cannot be written for a cancelled appointment.",
+  "این نوبت لغو شده است": "This appointment is cancelled",
+  "ثبت نسخه انجام نشد. دوباره تلاش کنید.":
+    "Could not save the prescription. Try again.",
+  "نسخه برای {name} ثبت شد.": "The prescription for {name} was saved.",
+  "این عملیات انجام نشد.": "That action did not go through.",
+
+  // ---------- Patient actions ----------
+  "برای رزرو نوبت ابتدا وارد حساب خود شوید.":
+    "Sign in first to book an appointment.",
+  "رزرو نوبت فقط برای حساب‌های بیمار در دسترس است.":
+    "Booking is only available to patient accounts.",
+  "تاریخ و زمان انتخابی معتبر نیست.": "The selected date and time are not valid.",
+  "تاریخ و زمان معتبر انتخاب کنید": "Choose a valid date and time",
+  "زمان انتخابی گذشته است. زمان دیگری انتخاب کنید.":
+    "The selected time has passed. Choose another time.",
+  "زمان نوبت باید بعد از الان باشد": "The appointment must be in the future",
+  "پزشک انتخاب‌شده پیدا نشد.": "The selected doctor was not found.",
+  "پزشک انتخاب‌شده پیدا نشد": "The selected doctor was not found",
+  "این زمان برای این پزشک قبلا رزرو شده است.":
+    "This time is already booked with this doctor.",
+  "این زمان قبلا رزرو شده است؛ زمان دیگری انتخاب کنید":
+    "This time is already booked; choose another time",
+  "ثبت نوبت انجام نشد. دوباره تلاش کنید.":
+    "Could not save the appointment. Try again.",
+  "درخواست نوبت با {name} ثبت شد و در انتظار تایید پزشک است.":
+    "Your appointment request with {name} was saved and is waiting for the doctor's approval.",
+
+  // ---------- Status badges ----------
+  "در انتظار تایید": "Pending approval",
+  "تایید شده": "Confirmed",
+  "لغو شده": "Cancelled",
+  "انجام شده": "Completed",
+
+  // ---------- Forms ----------
+  "پزشک": "Doctor",
+  "انتخاب پزشک…": "Choose a doctor…",
+  "تاریخ و ساعت نوبت": "Appointment date and time",
+  "علت مراجعه (اختیاری)": "Reason for the visit (optional)",
+  "شرح کوتاهی از مشکل خود بنویسید": "Briefly describe your problem",
+  "ثبت درخواست نوبت": "Request the appointment",
+  "در حال حاضر پزشکی در سیستم ثبت نشده است. کمی بعد دوباره سر بزنید.":
+    "No doctors are registered right now. Check back a little later.",
+  "نام دسته‌بندی": "Category name",
+  "مثلا قلب و عروق": "e.g. Cardiology",
+  "توضیح کوتاه (اختیاری)": "Short description (optional)",
+  "این دسته‌بندی چه پزشکانی را شامل می‌شود؟":
+    "Which doctors does this category cover?",
+  "افزودن دسته‌بندی": "Add category",
+  "رمز عبور اولیه": "Initial password",
+  "پزشک می‌تواند بعدا رمز خود را تغییر دهد.":
+    "The doctor can change it later.",
+  "تخصص": "Specialty",
+  "مثلا متخصص داخلی": "e.g. Internal medicine specialist",
+  "دسته‌بندی": "Category",
+  "دسته‌بندی نمایش پزشک در بخش «جستجوی پزشک» است.":
+    "The category is how the doctor appears in doctor search.",
+  "بدون دسته‌بندی": "No category",
+  "شماره نظام پزشکی (اختیاری)": "Medical license number (optional)",
+  "افزودن پزشک": "Add doctor",
+  "دسته‌بندی تخصص": "Specialty category",
+  "انتخاب تخصص…": "Choose a specialty…",
+  "ارتقا به پزشک": "Promote to doctor",
+  "هنوز بیمار پذیرش‌شده‌ای ندارید. بعد از پذیرش بیمار در بخش «بیماران من»، می‌توانید برای او نسخه بنویسید.":
+    "You have no accepted patient yet. After accepting a patient under “My patients”, you can write a prescription for them.",
+  "بیمار و نوبت": "Patient and appointment",
+  "فقط نوبت‌های پذیرش‌شده شما در این لیست هستند.":
+    "Only your accepted appointments are listed here.",
+  "انتخاب بیمار…": "Choose a patient…",
+  "تشخیص بیماری": "Diagnosis",
+  "مثلا عفونت گلو": "e.g. Throat infection",
+  "داروها و توصیه‌های درمانی": "Medications and treatment advice",
+  "هر دارو را با دوز و مدت مصرف بنویسید.":
+    "Write each medication with its dose and duration.",
+  "۱. آموکسی‌سیلین ۵۰۰ میلی‌گرم، هر ۸ ساعت، ۷ روز\n۲. استراحت و مصرف مایعات":
+    "1. Amoxicillin 500 mg, every 8 hours, for 7 days\n2. Rest and drink fluids",
+  "ثبت نسخه": "Save prescription",
+  "پذیرش بیمار": "Accept patient",
+  "بستن ویزیت": "Close visit",
+  "حذف": "Delete",
+
+  // ---------- Patient dashboard ----------
+  "{name} عزیز، به پنل کاربری خوش آمدید": "Welcome to your dashboard, {name}",
+  "رزرو نوبت جدید": "New appointment",
+  "نوبت‌های پیش رو": "Upcoming appointments",
+  "نوبت‌های آینده شما": "Your future appointments",
+  "نوبت‌های گذشته": "Past appointments",
+  "تاریخچه نوبت‌ها": "Appointment history",
+  "نسخه‌های ثبت‌شده": "Saved prescriptions",
+  "نوبت بعدی شما": "Your next appointment",
+  "نزدیک‌ترین نوبت فعال شما": "Your nearest active appointment",
+  "علت مراجعه:": "Reason:",
+  "نوبت فعالی ندارید": "You have no active appointment",
+  "برای مراجعه به پزشک، یک نوبت جدید رزرو کنید.":
+    "Book a new appointment to see a doctor.",
+  "آخرین نسخه‌ها": "Latest prescriptions",
+  "نسخه‌هایی که پزشکان برای شما نوشته‌اند":
+    "Prescriptions doctors have written for you",
+  "نسخه پزشکی": "Medical prescription",
+  "هنوز نسخه‌ای ندارید": "You have no prescriptions yet",
+  "بعد از ویزیت، نسخه‌های پزشک در این بخش نمایش داده می‌شود.":
+    "After your visit, the doctor's prescriptions appear here.",
+
+  // ---------- Patient appointments ----------
+  "تمام نوبت‌های شما و وضعیت تایید آن‌ها":
+    "All your appointments and their approval status",
+  "لیست نوبت‌ها": "Appointment list",
+  "نوبت‌ها از جدید به قدیم مرتب شده‌اند": "Appointments are sorted newest first",
+  "مشاهده نسخه": "View prescription",
+  "هنوز نوبتی ثبت نکرده‌اید": "You have not booked any appointment yet",
+  "با رزرو نوبت، درخواست شما برای پزشک ارسال می‌شود و پس از تایید او نمایش داده می‌شود.":
+    "When you book, your request goes to the doctor and appears once they approve it.",
+
+  // ---------- Book ----------
+  "پزشک، تاریخ و ساعت مراجعه را انتخاب کنید":
+    "Choose the doctor, date and time of the visit",
+  "فرم درخواست نوبت": "Appointment request form",
+  "درخواست شما با وضعیت «در انتظار تایید» ثبت می‌شود و پزشک آن را می‌پذیرد.":
+    "Your request is saved as “pending approval” and the doctor accepts it.",
+
+  // ---------- Patient prescriptions ----------
+  "نسخه‌هایی که پزشکان برای شما ثبت کرده‌اند":
+    "Prescriptions doctors have saved for you",
+  "لیست نسخه‌ها": "Prescription list",
+  "برای دیدن جزئیات هر نسخه، متن آن را بخوانید.":
+    "Read the text of each prescription to see its details.",
+  "پزشک:": "Doctor:",
+  "هنوز نسخه‌ای ثبت نشده است": "No prescription has been saved yet",
+  "بعد از ویزیت و تایید پزشک، نسخه شما در این بخش نمایش داده می‌شود.":
+    "After your visit and the doctor's approval, your prescription appears here.",
+
+  // ---------- Doctor dashboard ----------
+  "خوش آمدید دکتر {name} — {specialty}": "Welcome Dr. {name} — {specialty}",
+  "در انتظار پذیرش": "Awaiting acceptance",
+  "درخواست‌های تاییدنشده": "Unconfirmed requests",
+  "نوبت‌های امروز": "Today's appointments",
+  "برنامه امروز شما": "Your schedule today",
+  "بیماران ثبت‌شده برای شما": "Patients registered with you",
+  "نسخه‌های نوشته‌شده": "Prescriptions written",
+  "درخواست‌های پذیرش": "Acceptance requests",
+  "بیماران منتظر تایید شما": "Patients waiting for your approval",
+  "درخواست جدیدی ندارید": "You have no new requests",
+  "وقتی بیماری نوبت بگیرد، در این بخش نمایش داده می‌شود.":
+    "When a patient books, they appear in this section.",
+  "برنامه امروز": "Today's schedule",
+  "نوبت‌های امروز شما": "Your appointments today",
+  "امروز نوبتی ندارید": "You have no appointments today",
+  "نوبت‌های آینده در بخش «نوبت‌ها» قابل مشاهده است.":
+    "Future appointments are listed under “Appointments”.",
+  "مشاهده همه نوبت‌ها": "See all appointments",
+
+  // ---------- Doctor appointments ----------
+  "مدیریت نوبت‌هایی که بیماران برای شما ثبت کرده‌اند":
+    "Manage the appointments patients have booked with you",
+  "پذیرش بیمار یا بستن ویزیت از همین بخش انجام می‌شود.":
+    "Accepting a patient or closing a visit happens right here.",
+  "هنوز نوبتی ثبت نشده است": "No appointment has been saved yet",
+  "بیماران می‌توانند از پنل خود برای شما نوبت بگیرند.":
+    "Patients can book with you from their own panel.",
+
+  // ---------- Doctor patients ----------
+  "درخواست‌های پذیرش و بیمارانی که با شما نوبت گرفته‌اند":
+    "Acceptance requests and the patients who booked with you",
+  "درخواست‌های در انتظار پذیرش": "Requests awaiting acceptance",
+  "با پذیرش بیمار، نوبت او تایید می‌شود و می‌توانید برایش نسخه بنویسید.":
+    "Accepting a patient confirms their appointment and lets you write a prescription for them.",
+  "درخواست پذیرشی وجود ندارد": "There are no pending requests",
+  "درخواست‌های جدید بیماران در این بخش نمایش داده می‌شوند.":
+    "New patient requests appear in this section.",
+  "لیست بیماران": "Patient list",
+  "همه بیمارانی که با شما نوبت داشته‌اند":
+    "Every patient who has had an appointment with you",
+  "{count} نوبت — آخرین نوبت: {date}":
+    "{count} appointments — last visit: {date}",
+  "نوشتن نسخه": "Write prescription",
+  "هنوز بیماری ندارید": "You have no patients yet",
+  "بعد از رزرو نوبت توسط بیماران، نام آن‌ها در این بخش نمایش داده می‌شود.":
+    "Once patients book, their names appear in this section.",
+
+  // ---------- Doctor prescriptions ----------
+  "نسخه‌های پزشکی": "Prescriptions",
+  "برای بیماران پذیرش‌شده نسخه بنویسید و نسخه‌های قبلی را ببینید":
+    "Write prescriptions for accepted patients and review earlier ones",
+  "نوشتن نسخه جدید": "Write a new prescription",
+  "تشخیص بیماری و داروهای تجویزی را وارد کنید؛ نسخه در پنل بیمار نمایش داده می‌شود.":
+    "Enter the diagnosis and prescribed medications; the prescription appears in the patient's panel.",
+  "تمام نسخه‌هایی که برای بیماران خود نوشته‌اید":
+    "Every prescription you have written for your patients",
+  "بدون تشخیص": "No diagnosis",
+  "هنوز نسخه‌ای ننوشته‌اید": "You have not written a prescription yet",
+  "پس از پذیرش بیمار، از فرم بالا برای او نسخه ثبت کنید.":
+    "After accepting a patient, save a prescription for them with the form above.",
+
+  // ---------- Doctor profile ----------
+  "پروفایل پزشک": "Doctor profile",
+  "مدیریت اطلاعات پروفایل": "Manage your profile information",
+  "اطلاعات پروفایل": "Profile information",
+  "ویرایش اطلاعات پروفایل پزشک": "Edit your doctor profile information",
+  "فرم ویرایش پروفایل": "Profile edit form",
+
+  // ---------- Admin dashboard ----------
+  "خوش آمدید به پنل مدیریت سیستم": "Welcome to the system admin panel",
+  "تعداد پزشکان": "Doctors",
+  "پزشکان فعال در سیستم": "Active doctors in the system",
+  "تعداد بیماران": "Patients",
+  "بیماران ثبت‌نام‌شده": "Registered patients",
+  "کل نوبت‌ها": "All appointments",
+  "تمام نوبت‌های ثبت‌شده": "Every appointment saved in the system",
+  "دسته‌بندی‌های تخصصی": "Specialty categories",
+  "نوبت‌های اخیر": "Recent appointments",
+  "آخرین نوبت‌های ثبت‌شده در سیستم":
+    "The latest appointments saved in the system",
+  "وقتی بیماران نوبت بگیرند، آخرین نوبت‌ها در این بخش نمایش داده می‌شود.":
+    "When patients book, the latest appointments appear here.",
+  "دسترسی سریع": "Quick access",
+  "کارهای رایج مدیریت": "Common admin tasks",
+  "مدیریت پزشکان": "Manage doctors",
+  "ارتقای بیمار به پزشک": "Promote a patient to doctor",
+  "مدیریت دسته‌بندی‌ها": "Manage categories",
+  "مشاهده نوبت‌ها": "View appointments",
+
+  // ---------- Admin doctors ----------
+  "افزودن پزشک جدید و مشاهده پزشکان ثبت‌شده":
+    "Add a new doctor and see the registered doctors",
+  "لیست پزشکان": "Doctor list",
+  "تمام پزشکان ثبت‌شده در سیستم": "Every doctor registered in the system",
+  "با این فرم یک حساب پزشک همراه با پروفایل تخصصی ساخته می‌شود.":
+    "This form creates a doctor account together with a specialty profile.",
+  "در انتظار تایید ": "Pending approval",
+  "نظام پزشکی: {id}": "License: {id}",
+  "{appointments} نوبت — {prescriptions} نسخه — عضویت از {date}":
+    "{appointments} appointments — {prescriptions} prescriptions — member since {date}",
+  "هنوز پزشکی ثبت نشده است": "No doctor has been registered yet",
+  "از فرم بالا اولین پزشک را اضافه کنید، یا یک بیمار را از صفحه بیماران ارتقا دهید.":
+    "Add the first doctor with the form above, or promote a patient from the patients page.",
+
+  // ---------- Admin patients ----------
+  "مدیریت بیماران": "Manage patients",
+  "مشاهده بیماران و ارتقای آن‌ها به پزشک":
+    "View patients and promote them to doctors",
+  "برای ارتقا، دسته‌بندی تخصص را انتخاب کنید؛ حساب کاربری بیمار به پزشک تغییر می‌کند.":
+    "To promote, choose a specialty category; the patient's account becomes a doctor account.",
+  "{count} نوبت — عضویت از {date}": "{count} appointments — member since {date}",
+  "بیماری در سیستم نیست": "There are no patients in the system",
+  "با ثبت‌نام کاربران جدید، بیماران در این بخش نمایش داده می‌شوند.":
+    "As new users register, patients appear in this section.",
+
+  // ---------- Admin categories ----------
+  "دسته‌بندی‌های تخصصی که پزشکان و بخش جستجو از آن‌ها استفاده می‌کنند":
+    "The specialty categories used by doctors and the search area",
+  "دسته‌بندی جدید": "New category",
+  "مثلا «قلب و عروق» یا «پوست و مو». نام دسته‌بندی باید یکتا باشد.":
+    "For example “Cardiology” or “Skin and hair”. The category name must be unique.",
+  "دسته‌بندی‌های موجود": "Existing categories",
+  "حذف دسته‌بندی، پزشکان آن را بدون دسته نمی‌کند.":
+    "Deleting a category does not leave its doctors without a profile.",
+  "{count} پزشک — ساخته‌شده در {date}": "{count} doctors — created on {date}",
+  "{count} پزشک": "{count} doctors",
+  "هنوز دسته‌بندی‌ای ثبت نشده است": "No category has been saved yet",
+  "از فرم کنار، اولین دسته‌بندی تخصصی را بسازید.":
+    "Create the first specialty category with the form next to this list.",
+
+  // ---------- Admin appointments ----------
+  "مدیریت نوبت‌ها": "Manage appointments",
+  "مشاهده تمام نوبت‌های ثبت‌شده در سیستم":
+    "See every appointment saved in the system",
+  "۱۰۰ نوبت آخر، از جدید به قدیم": "The last 100 appointments, newest first",
+  "نوبتی ثبت نشده است": "No appointment has been saved",
+  "وقتی بیماران نوبت بگیرند، در این بخش نمایش داده می‌شود.":
+    "When patients book, their appointments appear in this section.",
+
+  // ---------- Footer ----------
+  "دسته‌بندی سلامت": "Health categories",
+  "تخصص‌های پزشکی": "Medical specialties",
+  "لینک‌های مفید": "Useful links",
+  "عضویت در خبرنامه": "Join the newsletter",
+  "جدیدترین مقالات و اخبار سلامت را دریافت کنید":
+    "Get the latest health articles and news",
+  "عضویت": "Subscribe",
+  "سلامت آنلاین": "Online Health",
+  "© {year} سلامت آنلاین. تمامی حقوق محفوظ است.":
+    "© {year} Online Health. All rights reserved.",
+  "تغذیه و رژیم درمانی": "Nutrition and diet therapy",
+  "ورزش و تناسب اندام": "Sports and fitness",
+  "سلامت روان": "Mental health",
+  "سلامت خانواده": "Family health",
+  "پیشگیری و مراقبت": "Prevention and care",
+  "سلامت بانوان": "Women's health",
+  "سلامت مردان": "Men's health",
+  "سلامت کودکان": "Children's health",
+  "داخلی": "Internal medicine",
+  "قلب و عروق": "Cardiology",
+  "ارتوپدی": "Orthopedics",
+  "گوارش": "Gastroenterology",
+  "چشم پزشکی": "Ophthalmology",
+  "زنان و زایمان": "Obstetrics and gynecology",
+  "اطفال": "Pediatrics",
+  "جراحی": "Surgery",
+  "مقالات سلامت": "Health articles",
+  "پرسش و پاسخ پزشکی": "Medical questions and answers",
+  "نوبت دهی اینترنتی": "Online appointment booking",
+  "داروخانه آنلاین": "Online pharmacy",
+  "تست آنلاین سلامت": "Online health test",
+  "اینستاگرام": "Instagram",
+  "تلگرام": "Telegram",
+  "توییتر": "Twitter",
+  "لینکدین": "LinkedIn",
+  "یوتیوب": "YouTube",
+
+  // ---------- Misc ----------
+  "تغییر پوسته": "Toggle theme",
+  "پروفایل پزشکی پیدا نشد": "No doctor profile found",
+  "حساب شما نقش پزشک دارد اما اطلاعات تخصصی آن کامل نشده است. مدیر سیستم باید پروفایل پزشکی شما را تکمیل کند.":
+    "Your account has the doctor role, but its specialty details are not complete. The system administrator must finish your doctor profile.",
+  "بعد از تکمیل پروفایل، این بخش‌ها فعال می‌شوند.":
+    "These sections become available once the profile is complete.",
+  "مشاهده پروفایل": "View profile",
+
+  // ---------- Metadata ----------
+  "سیستم نوبت دهی آنلاین برای مطب پزشکان، بیمارستان‌ها، کلینیک‌ها و مراکز درمانی":
+    "An online appointment system for doctors' offices, hospitals, clinics and medical centers",
+  "ورود به سیستم نوبت دهی آنلاین": "Sign in to the online appointment system",
+  "ثبت نام در سیستم نوبت دهی آنلاین":
+    "Sign up for the online appointment system",
+  "درباره سیستم نوبت دهی آنلاین": "About the online appointment system",
+};

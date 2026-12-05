@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { Loader2, ShieldPlus } from "lucide-react";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { promoteToDoctor } from "@/lib/admin-actions";
@@ -18,12 +19,13 @@ export function PromotePatientForm({
     promoteToDoctor,
     IDLE_FORM_STATE
   );
+  const { t } = useI18n();
 
   return (
     <form action={formAction} className="flex flex-col items-stretch gap-2 sm:flex-row">
       <input type="hidden" name="userId" value={userId} />
       <label className="sr-only" htmlFor={`category-${userId}`}>
-        دسته‌بندی تخصص
+        {t("دسته‌بندی تخصص")}
       </label>
       <NativeSelect
         id={`category-${userId}`}
@@ -33,7 +35,7 @@ export function PromotePatientForm({
         className="h-9 sm:w-48"
       >
         <option value="" disabled>
-          انتخاب تخصص…
+          {t("انتخاب تخصص…")}
         </option>
         {categories.map((category) => (
           <option key={category.id} value={category.id}>
@@ -47,7 +49,7 @@ export function PromotePatientForm({
         ) : (
           <ShieldPlus className="h-4 w-4" aria-hidden="true" />
         )}
-        ارتقا به پزشک
+        {t("ارتقا به پزشک")}
       </Button>
       {state.status === "error" && state.message && (
         <p role="alert" className="text-xs font-medium text-destructive sm:max-w-48">

@@ -14,9 +14,8 @@ import {
   type FormState,
 } from "./form-state";
 import { VALIDATION_ERROR_MESSAGE } from "./auth-errors";
+import { getTranslator } from "./i18n/server";
 import { categorySchema, createDoctorSchema } from "./validations";
-
-const VALIDATION_MESSAGE = VALIDATION_ERROR_MESSAGE;
 
 /** Every admin action starts here: no session or wrong role is refused. */
 const requireAdmin = async () => {
@@ -43,16 +42,17 @@ export const promoteToDoctor = async (
   _prevState: FormState,
   formData: FormData
 ): Promise<FormState> => {
+  const t = await getTranslator();
   const admin = await requireAdmin();
-  if (admin.error) return failure(admin.error);
+  if (admin.error) return failure(t(admin.error));
 
   const userId = optionalText(formData.get("userId"));
   const categoryId = optionalText(formData.get("categoryId"));
 
-  if (!userId) return failure("کاربر انتخاب‌شده معتبر نیست.");
+  if (!userId) return failure(t("کاربر انتخاب‌شده معتبر نیست."));
   if (!categoryId) {
-    return failure("برای ارتقا، دسته‌بندی تخصص را انتخاب کنید.", {
-      categoryId: "دسته‌بندی تخصص را انتخاب کنید",
+    return failure(t("برای ارتقا، دسته‌بندی تخصص را انتخاب کنید."), {
+      categoryId: t("دسته‌بندی تخصص را انتخاب کنید"),
     });
   }
 
@@ -61,17 +61,17 @@ export const promoteToDoctor = async (
     prisma.category.findUnique({ where: { id: categoryId } }),
   ]);
 
-  if (!user) return failure("کاربری با این شناسه پیدا نشد.");
+  if (!user) return failure(t("کاربری با این شناسه پیدا نشد."));
   if (!category) {
-    return failure("دسته‌بندی انتخاب‌شده پیدا نشد.", {
-      categoryId: "دسته‌بندی انتخاب‌شده پیدا نشد",
+    return failure(t("دسته‌بندی انتخاب‌شده پیدا نشد."), {
+      categoryId: t("دسته‌بندی انتخاب‌شده پیدا نشد"),
     });
   }
   if (user.role === "ADMIN") {
-    return failure("حساب مدیر سیستم را نمی‌توان به پزشک تبدیل کرد.");
+    return failure(t("حساب مدیر سیستم را نمی‌توان به پزشک تبدیل کرد."));
   }
   if (user.role === "DOCTOR") {
-    return failure("این کاربر از قبل پزشک است.");
+    return failure(t("این کاربر از قبل پزشک است."));
   }
 
   try {
@@ -90,12 +90,12 @@ export const promoteToDoctor = async (
     ]);
   } catch (error) {
     console.error("Promote to doctor failed:", error);
-    return failure("ارتقای کاربر به پزشک انجام نشد. دوباره تلاش کنید.");
+    return failure(t("ارتقای کاربر به پزشک انجام نشد. دوباره تلاش کنید."));
   }
 
   refreshAdminPages();
   revalidatePath("/doctor/dashboard");
-  return success(`${user.name} به پزشک ارتقا یافت.`);
+  return success(t("{name} به پزشک ارتقا یافت.", { name: user.name }));
 };
 
 // ADMIN - CREATE A DOCTOR MANUALLY (account + profile)
@@ -103,8 +103,9 @@ export const addDoctor = async (
   _prevState: FormState,
   formData: FormData
 ): Promise<FormState> => {
+  const t = await getTranslator();
   const admin = await requireAdmin();
-  if (admin.error) return failure(admin.error);
+  if (admin.error) return failure(t(admin.error));
 
   const raw = Object.fromEntries(formData);
   const parsed = createDoctorSchema.safeParse({
@@ -114,7 +115,7 @@ export const addDoctor = async (
   });
 
   if (!parsed.success) {
-    return failure(VALIDATION_MESSAGE, fieldErrorsOf(parsed.error.issues));
+    return failure(t(VALIDATION_ERROR_MESSAGE), fieldErrorsOf(parsed.error.issues, t));
   }
 
   const { name, email, password, specialty, licenseId, categoryId } = parsed.data;
@@ -123,8 +124,8 @@ export const addDoctor = async (
     ? await prisma.category.findUnique({ where: { id: categoryId } })
     : null;
   if (categoryId && !category) {
-    return failure("دسته‌بندی انتخاب‌شده پیدا نشد.", {
-      categoryId: "دسته‌بندی انتخاب‌شده پیدا نشد",
+    return failure(t("دسته‌بندی انتخاب‌شده پیدا نشد."), {
+      categoryId: t("دسته‌بندی انتخاب‌شده پیدا نشد"),
     });
   }
 
@@ -132,8 +133,8 @@ export const addDoctor = async (
     where: { email: email.trim().toLowerCase() },
   });
   if (existing) {
-    return failure("این ایمیل قبلا ثبت شده است. ایمیل دیگری انتخاب کنید.", {
-      email: "این ایمیل قبلا ثبت شده است",
+    return failure(t("این ایمیل قبلا ثبت شده است. ایمیل دیگری انتخاب کنید."), {
+      email: t("این ایمیل قبلا ثبت شده است"),
     });
   }
 
@@ -168,11 +169,11 @@ export const addDoctor = async (
       await prisma.user.delete({ where: { id: createdUserId } }).catch(() => {});
     }
     const { message, field } = resolveAuthError(error);
-    return failure(message, field ? { [field]: message } : undefined);
+    return failure(t(message), field ? { [field]: t(message) } : undefined);
   }
 
   refreshAdminPages();
-  return success(`پزشک ${name.trim()} با موفقیت اضافه شد.`);
+  return success(t("پزشک {name} با موفقیت اضافه شد.", { name: name.trim() }));
 };
 
 // ADMIN - CATEGORIES
@@ -180,22 +181,23 @@ export const createCategory = async (
   _prevState: FormState,
   formData: FormData
 ): Promise<FormState> => {
+  const t = await getTranslator();
   const admin = await requireAdmin();
-  if (admin.error) return failure(admin.error);
+  if (admin.error) return failure(t(admin.error));
 
   const parsed = categorySchema.safeParse({
     name: formData.get("name"),
     description: optionalText(formData.get("description")),
   });
   if (!parsed.success) {
-    return failure(VALIDATION_MESSAGE, fieldErrorsOf(parsed.error.issues));
+    return failure(t(VALIDATION_ERROR_MESSAGE), fieldErrorsOf(parsed.error.issues, t));
   }
 
   const name = parsed.data.name.trim();
   const existing = await prisma.category.findUnique({ where: { name } });
   if (existing) {
-    return failure("دسته‌بندی با این نام از قبل وجود دارد.", {
-      name: "این نام قبلا ثبت شده است",
+    return failure(t("دسته‌بندی با این نام از قبل وجود دارد."), {
+      name: t("این نام قبلا ثبت شده است"),
     });
   }
 
@@ -205,37 +207,41 @@ export const createCategory = async (
     });
   } catch (error) {
     console.error("Create category failed:", error);
-    return failure("ساخت دسته‌بندی انجام نشد. دوباره تلاش کنید.");
+    return failure(t("ساخت دسته‌بندی انجام نشد. دوباره تلاش کنید."));
   }
 
   refreshAdminPages();
   revalidatePath("/find");
-  return success(`دسته‌بندی «${name}» ساخته شد.`);
+  return success(t("دسته‌بندی «{name}» ساخته شد.", { name }));
 };
 
 export const deleteCategory = async (categoryId: string): Promise<FormState> => {
+  const t = await getTranslator();
   const admin = await requireAdmin();
-  if (admin.error) return failure(admin.error);
+  if (admin.error) return failure(t(admin.error));
 
   const category = await prisma.category.findUnique({
     where: { id: categoryId },
     include: { _count: { select: { doctors: true } } },
   });
-  if (!category) return failure("این دسته‌بندی پیدا نشد.");
+  if (!category) return failure(t("این دسته‌بندی پیدا نشد."));
 
   try {
     // Doctors keep their account and specialty text; only the link is removed.
     await prisma.category.delete({ where: { id: category.id } });
   } catch (error) {
     console.error("Delete category failed:", error);
-    return failure("حذف دسته‌بندی انجام نشد. دوباره تلاش کنید.");
+    return failure(t("حذف دسته‌بندی انجام نشد. دوباره تلاش کنید."));
   }
 
   refreshAdminPages();
   revalidatePath("/find");
   return success(
     category._count.doctors > 0
-      ? `دسته‌بندی «${category.name}» حذف شد؛ ${category._count.doctors} پزشک بدون دسته‌بندی ماند.`
-      : `دسته‌بندی «${category.name}» حذف شد.`
+      ? t("دسته‌بندی «{name}» حذف شد؛ {count} پزشک بدون دسته‌بندی ماند.", {
+          name: category.name,
+          count: category._count.doctors,
+        })
+      : t("دسته‌بندی «{name}» حذف شد.", { name: category.name })
   );
 };

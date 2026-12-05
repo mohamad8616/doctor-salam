@@ -1,15 +1,15 @@
+import { Session } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useI18n } from "../i18n/I18nProvider";
 import { navItems } from "./Navbar";
 import SmallScreenToolbar from "./SmallScreenToolbar";
-import { Session } from "@/lib/types";
 
-
- 
 const SmallNavbar = ({ session }: { session: Session }) => {
   const pathname = usePathname();
+  const { t } = useI18n();
 
   return (
     <>
@@ -31,7 +31,7 @@ const SmallNavbar = ({ session }: { session: Session }) => {
                 )}
               >
                 <Icon className="h-5 w-5" />
-                <span>{item.title}</span>
+                <span>{t(item.title)}</span>
               </Link>
             );
           })}
@@ -49,7 +49,7 @@ const SmallNavbar = ({ session }: { session: Session }) => {
               )}
             >
               <User className="h-5 w-5" />
-              <span>پنل</span>
+              <span>{t("پنل")}</span>
             </Link>
           ) : (
             <Link
@@ -57,7 +57,7 @@ const SmallNavbar = ({ session }: { session: Session }) => {
               className="flex flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground"
             >
               <User className="h-5 w-5" />
-              <span>ورود</span>
+              <span>{t("ورود")}</span>
             </Link>
           )}
         </div>

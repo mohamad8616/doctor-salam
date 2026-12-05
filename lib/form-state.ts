@@ -1,3 +1,5 @@
+import type { Translate } from "./i18n/translate";
+
 // Shared shape for every dashboard form that talks to a server action.
 export type FormState = {
   status: "idle" | "success" | "error";
@@ -19,17 +21,29 @@ export const success = (message: string): FormState => ({
 
 /** First Zod message per field, keyed by the input name. */
 export const fieldErrorsOf = (
-  issues: readonly { path: PropertyKey[]; message: string }[]
+  issues: readonly { path: PropertyKey[]; message: string }[],
+  t?: Translate
 ): Record<string, string> => {
   const fieldErrors: Record<string, string> = {};
   for (const issue of issues) {
     const key = issue.path[0];
     if (typeof key === "string" && !fieldErrors[key]) {
-      fieldErrors[key] = issue.message;
+      fieldErrors[key] = t ? t(issue.message) : issue.message;
     }
   }
   return fieldErrors;
 };
+
+/** Translates every field message of a parsed form (Zod messages are keys). */
+export const translateFieldErrors = (
+  fieldErrors: Record<string, string> | undefined,
+  t: Translate
+): Record<string, string> | undefined =>
+  fieldErrors
+    ? Object.fromEntries(
+        Object.entries(fieldErrors).map(([field, message]) => [field, t(message)])
+      )
+    : undefined;
 
 /** Turns an empty FormData value into `undefined` so `.optional()` accepts it. */
 export const optionalText = (value: FormDataEntryValue | null) => {

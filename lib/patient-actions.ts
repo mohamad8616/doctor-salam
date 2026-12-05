@@ -11,9 +11,8 @@ import {
   type FormState,
 } from "./form-state";
 import { VALIDATION_ERROR_MESSAGE } from "./auth-errors";
+import { getTranslator } from "./i18n/server";
 import { bookingSchema } from "./validations";
-
-const VALIDATION_MESSAGE = VALIDATION_ERROR_MESSAGE;
 
 type PatientContext =
   | { ok: false; message: string }
@@ -38,26 +37,27 @@ export const bookAppointment = async (
   _prevState: FormState,
   formData: FormData
 ): Promise<FormState> => {
+  const t = await getTranslator();
   const patient = await requirePatient();
-  if (!patient.ok) return failure(patient.message);
+  if (!patient.ok) return failure(t(patient.message));
 
   const parsed = bookingSchema.safeParse({
     ...Object.fromEntries(formData),
     reason: optionalText(formData.get("reason")),
   });
   if (!parsed.success) {
-    return failure(VALIDATION_MESSAGE, fieldErrorsOf(parsed.error.issues));
+    return failure(t(VALIDATION_ERROR_MESSAGE), fieldErrorsOf(parsed.error.issues, t));
   }
 
   const scheduledAt = new Date(parsed.data.scheduledAt);
   if (Number.isNaN(scheduledAt.getTime())) {
-    return failure("تاریخ و زمان انتخابی معتبر نیست.", {
-      scheduledAt: "تاریخ و زمان معتبر انتخاب کنید",
+    return failure(t("تاریخ و زمان انتخابی معتبر نیست."), {
+      scheduledAt: t("تاریخ و زمان معتبر انتخاب کنید"),
     });
   }
   if (scheduledAt.getTime() < Date.now()) {
-    return failure("زمان انتخابی گذشته است. زمان دیگری انتخاب کنید.", {
-      scheduledAt: "زمان نوبت باید بعد از الان باشد",
+    return failure(t("زمان انتخابی گذشته است. زمان دیگری انتخاب کنید."), {
+      scheduledAt: t("زمان نوبت باید بعد از الان باشد"),
     });
   }
 
@@ -66,8 +66,8 @@ export const bookAppointment = async (
     select: { id: true, specialty: true, user: { select: { name: true } } },
   });
   if (!doctor) {
-    return failure("پزشک انتخاب‌شده پیدا نشد.", {
-      doctorId: "پزشک انتخاب‌شده پیدا نشد",
+    return failure(t("پزشک انتخاب‌شده پیدا نشد."), {
+      doctorId: t("پزشک انتخاب‌شده پیدا نشد"),
     });
   }
 
@@ -80,8 +80,8 @@ export const bookAppointment = async (
     select: { id: true },
   });
   if (clash) {
-    return failure("این زمان برای این پزشک قبلا رزرو شده است.", {
-      scheduledAt: "این زمان قبلا رزرو شده است؛ زمان دیگری انتخاب کنید",
+    return failure(t("این زمان برای این پزشک قبلا رزرو شده است."), {
+      scheduledAt: t("این زمان قبلا رزرو شده است؛ زمان دیگری انتخاب کنید"),
     });
   }
 
@@ -96,7 +96,7 @@ export const bookAppointment = async (
     });
   } catch (error) {
     console.error("Book appointment failed:", error);
-    return failure("ثبت نوبت انجام نشد. دوباره تلاش کنید.");
+    return failure(t("ثبت نوبت انجام نشد. دوباره تلاش کنید."));
   }
 
   revalidatePath("/patient/dashboard");
@@ -106,6 +106,8 @@ export const bookAppointment = async (
   revalidatePath("/doctor/patients");
   revalidatePath("/admin/appointments");
   return success(
-    `درخواست نوبت با ${doctor.user.name} ثبت شد و در انتظار تایید پزشک است.`
+    t("درخواست نوبت با {name} ثبت شد و در انتظار تایید پزشک است.", {
+      name: doctor.user.name,
+    })
   );
 };

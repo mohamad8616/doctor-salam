@@ -1,10 +1,14 @@
 import { LoginForm } from "@/components/auth/login/LoginForm";
+import { getI18n } from "@/lib/i18n/server";
 import { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: "ورود",
-  description: "ورود به سیستم نوبت دهی آنلاین",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return {
+    title: t("ورود"),
+    description: t("ورود به سیستم نوبت دهی آنلاین"),
+  };
+}
 
 const NOTICES: Record<string, string> = {
   "login-required": "برای دیدن داشبورد ابتدا وارد حساب خود شوید",
@@ -17,7 +21,9 @@ export default async function LoginPage({
   searchParams: Promise<{ reason?: string }>;
 }) {
   const { reason } = await searchParams;
-  const notice = reason ? NOTICES[reason] : undefined;
+  const { t } = await getI18n();
+  const noticeKey = reason ? NOTICES[reason] : undefined;
+  const notice = noticeKey ? t(noticeKey) : undefined;
 
   return (
     <div className="container flex h-screen w-screen flex-col items-center justify-center">

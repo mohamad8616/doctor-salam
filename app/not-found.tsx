@@ -4,33 +4,41 @@ import Link from "next/link";
 import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
 import { StatusPage } from "@/components/ui/status-page";
+import { getI18n } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "صفحه پیدا نشد",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t("صفحه پیدا نشد") };
+}
 
 // Scenario 1: the address does not exist on the site at all.
-export default function RootNotFound() {
+export default async function RootNotFound() {
+  const { t } = await getI18n();
+
   return (
     <StatusPage
-      code="۴۰۴"
+      code={t("۴۰۴")}
       icon={FileQuestion}
-      title="این صفحه وجود ندارد"
-      description="آدرسی که باز کردید در سایت پیدا نشد. ممکن است نشانی اشتباه تایپ شده باشد یا این صفحه پاک شده باشد."
-      hint="می‌توانید به صفحه قبلی برگردید یا از منوی بالای سایت بخش مورد نظرتان را انتخاب کنید."
+      title={t("این صفحه وجود ندارد")}
+      description={t(
+        "آدرسی که باز کردید در سایت پیدا نشد. ممکن است نشانی اشتباه تایپ شده باشد یا این صفحه پاک شده باشد."
+      )}
+      hint={t(
+        "می‌توانید به صفحه قبلی برگردید یا از منوی بالای سایت بخش مورد نظرتان را انتخاب کنید."
+      )}
       actions={
         <>
           <BackButton />
           <Button asChild>
             <Link href="/">
               <Home className="ms-2 h-4 w-4" aria-hidden="true" />
-              صفحه اصلی
+              {t("صفحه اصلی")}
             </Link>
           </Button>
           <Button variant="ghost" asChild>
             <Link href="/find">
               <Search className="ms-2 h-4 w-4" aria-hidden="true" />
-              جستجوی پزشک
+              {t("جستجوی پزشک")}
             </Link>
           </Button>
         </>

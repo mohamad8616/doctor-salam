@@ -12,6 +12,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { formatDate } from "@/lib/format";
+import { getI18n } from "@/lib/i18n/server";
 import { prisma } from "@/prisma/prisma";
 import { Home } from "lucide-react";
 import Link from "next/link";
@@ -21,17 +22,20 @@ export default async function AdminCategoriesPage() {
     orderBy: { name: "asc" },
     include: { _count: { select: { doctors: true } } },
   });
+  const { t, locale } = await getI18n();
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="مدیریت دسته‌بندی‌ها"
-        description="دسته‌بندی‌های تخصصی که پزشکان و بخش جستجو از آن‌ها استفاده می‌کنند"
+        title={t("مدیریت دسته‌بندی‌ها")}
+        description={t(
+          "دسته‌بندی‌های تخصصی که پزشکان و بخش جستجو از آن‌ها استفاده می‌کنند"
+        )}
         actions={
           <Button asChild variant="outline">
             <Link href="/">
               <Home className="h-4 w-4" aria-hidden="true" />
-              صفحه اصلی
+              {t("صفحه اصلی")}
             </Link>
           </Button>
         }
@@ -40,9 +44,9 @@ export default async function AdminCategoriesPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">دسته‌بندی جدید</CardTitle>
+            <CardTitle className="text-lg">{t("دسته‌بندی جدید")}</CardTitle>
             <CardDescription>
-              مثلا «قلب و عروق» یا «پوست و مو». نام دسته‌بندی باید یکتا باشد.
+              {t("مثلا «قلب و عروق» یا «پوست و مو». نام دسته‌بندی باید یکتا باشد.")}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -52,8 +56,10 @@ export default async function AdminCategoriesPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">دسته‌بندی‌های موجود</CardTitle>
-            <CardDescription>حذف دسته‌بندی، پزشکان آن را بدون دسته نمی‌کند.</CardDescription>
+            <CardTitle className="text-lg">{t("دسته‌بندی‌های موجود")}</CardTitle>
+            <CardDescription>
+              {t("حذف دسته‌بندی، پزشکان آن را بدون دسته نمی‌کند.")}
+            </CardDescription>
           </CardHeader>
           <CardContent>
             {categories.length > 0 ? (
@@ -69,12 +75,16 @@ export default async function AdminCategoriesPage() {
                         <p className="text-muted-foreground">{category.description}</p>
                       )}
                       <p className="text-xs text-muted-foreground">
-                        {category._count.doctors} پزشک — ساخته‌شده در{" "}
-                        {formatDate(category.createdAt)}
+                        {t("{count} پزشک — ساخته‌شده در {date}", {
+                          count: category._count.doctors,
+                          date: formatDate(category.createdAt, locale),
+                        })}
                       </p>
                     </div>
                     <div className="flex flex-col items-end gap-1">
-                      <Badge variant="outline">{category._count.doctors} پزشک</Badge>
+                      <Badge variant="outline">
+                        {t("{count} پزشک", { count: category._count.doctors })}
+                      </Badge>
                       <DeleteCategoryButton
                         categoryId={category.id}
                         name={category.name}
@@ -85,8 +95,8 @@ export default async function AdminCategoriesPage() {
               </ul>
             ) : (
               <EmptyList
-                title="هنوز دسته‌بندی‌ای ثبت نشده است"
-                description="از فرم کنار، اولین دسته‌بندی تخصصی را بسازید."
+                title={t("هنوز دسته‌بندی‌ای ثبت نشده است")}
+                description={t("از فرم کنار، اولین دسته‌بندی تخصصی را بسازید.")}
               />
             )}
           </CardContent>
