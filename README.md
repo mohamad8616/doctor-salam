@@ -16,6 +16,9 @@ Tailwind CSS 4 and shadcn/ui components.
 - Admins: add a doctor manually, promote a patient to doctor, manage the medical
   categories, see every appointment, publish health articles from a blog dashboard, and
   manage the media library (folders, uploads, alt text, sorting).
+- First-visit language modal: a guest with no language cookie gets a «انتخاب زبان» dialog on
+  load (Persian / Kurdish / English); the answer is stored in the `locale` cookie (the same one
+  the switcher uses) and a `locale-welcome` cookie keeps the dialog from appearing twice.
 - Three languages — Persian, English, Kurdish Sorani — with a switcher next to the
 dark/light toggle in the navbar and in the dashboard header (see
 [Languages](#languages-i18n)). The whole UI, server-action messages, validation errors,

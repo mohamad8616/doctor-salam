@@ -1,5 +1,6 @@
 import Footer from "@/components/footer/Footer";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
+import { LanguageWelcome } from "@/components/i18n/LanguageWelcome";
 import { HTML_LANG } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 import { prisma } from "@/prisma/prisma";
@@ -129,6 +130,7 @@ export default async function RootLayout({
                 specialties={specialtyTiles}
                 healthCategories={healthCategories}
               />
+              <LanguageWelcome />
             </main>
           </I18nProvider>
         </ThemeProvider>

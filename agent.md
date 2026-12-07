@@ -1324,6 +1324,41 @@ the title and the account cluster sit 24px from the edges and line up with the c
 
 Not verified on a real touch device; only desktop Chromium with a signed-in admin session.
 
+## Step 30 — First-visit language modal
+
+A guest with no language cookie now gets a modal on load asking for the language. No new
+table: the choice reuses the `locale` cookie.
+
+**`components/i18n/LanguageWelcome.tsx`** (client, mounted once in `app/layout.tsx` inside
+`I18nProvider`):
+
+- Runs after `authClient.useSession()` resolves and only opens when there is **no session**
+  and neither the `locale` nor the `locale-welcome` cookie is present, so a signed-in user —
+  or anyone who answered before — never sees it. A 400ms timeout lets the page paint first.
+- `Dialog` from `components/ui/dialog.tsx` with `dir` from `useI18n()` (so the panel follows
+the current direction), a globe badge, «انتخاب زبان» + «زبان مورد نظر خود را برای ادامه انتخاب
+  کنید.» and one full-width button per locale, each with `lang`/`dir` of its own language and
+  the native name (فارسی / کوردی / English). The active one is filled and carries a check.
+- Choosing a language calls the existing `setLocale` (writes the `locale` cookie and refreshes
+  the server components), then closes. Closing without choosing (`X`, overlay, Escape, or a
+  click on the language already active) writes `locale-welcome=1` for a year, so the modal is
+  shown at most once.
+
+Two keys (`انتخاب زبان`, `زبان مورد نظر خود را برای ادامه انتخاب کنید.`) were added to `en`
+and `ckb`.
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` | exit 0 |
+| `npx eslint` (component, layout, dictionaries) | exit 0 |
+| `npx vitest run` | 7 files, 36 tests passed |
+| Browser, fresh incognito (guest, no cookies) | modal opens over `/` with فارسی / کوردی / English |
+| Browser, click English | `locale=en` + `locale-welcome=1` cookies, `<html dir="ltr" lang="en">`, heading “Online Appointment System”, modal gone; reload → no modal |
+| Browser, dismiss with `بستن` | only `locale-welcome=1` set, page stays Persian, reload → no modal |
+| Browser, signed-in admin with the `locale` cookie deleted | no modal |
+
+Not verified: the modal on a phone screen, and the Kurdish option (same code path as English).
+
 ## Still open (not fixed, for whoever picks this up)
 
 - `pnpm test` cannot run: there is no `jest.config.*` and no setup file registering

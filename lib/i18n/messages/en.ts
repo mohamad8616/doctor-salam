@@ -887,4 +887,7 @@ export const en: Record<string, string> = {
   "درباره پزشک": "About the doctor",
   "مراکز فعالیت": "Places of work",
   "حساب کاربری": "Account menu",
+  "انتخاب زبان": "Choose your language",
+  "زبان مورد نظر خود را برای ادامه انتخاب کنید.":
+    "Pick the language you want to continue in.",
 };
