@@ -20,14 +20,20 @@ export type TestimonialItem = {
 const AUTOPLAY_MS = 3000;
 /** Ignore scroll deltas smaller than this when deciding "at the start/end". */
 const EDGE_SLOP = 4;
+/** Horizontal travel before a pointer press turns into a drag. */
+const DRAG_SLOP = 5;
+/** Minimum gap between two touchpad steps, so one flick moves one card. */
+const WHEEL_STEP_MS = 250;
 
 /**
  * Homepage reviews: a scroll-snap track with dot controls underneath.
  *
- * - Touch screens scroll natively (swipe), touchpads scroll horizontally and
- *   mice can also drag the track.
- * - The dots show the current position and jump to a position.
- * - Autoplay moves one card every three seconds and loops back to the first.
+ * Direction rule: the row always follows the gesture, mirrored for RTL. In
+ * English a swipe left shows the next review; in Persian a swipe right shows
+ * the next review (a swipe left goes back), which is also how the browser pans
+ * an RTL track natively. Touch therefore keeps native scrolling — with its
+ * momentum and snapping — while mouse/pen drags (which the browser does not
+ * do) reproduce the same rule by hand.
  */
 export const TestimonialsSlider = ({
   items,
@@ -39,6 +45,7 @@ export const TestimonialsSlider = ({
 }) => {
   const { t, locale } = useI18n();
   const trackRef = useRef<HTMLUListElement>(null);
+  const wheelAt = useRef(0);
   const [active, setActive] = useState(0);
   const [positions, setPositions] = useState(1);
 
@@ -46,7 +53,9 @@ export const TestimonialsSlider = ({
     active: false,
     moved: false,
     startX: 0,
+    startY: 0,
     startScroll: 0,
+    dx: 0,
     rtl: false,
   });
 
@@ -88,16 +97,39 @@ export const TestimonialsSlider = ({
     [measure]
   );
 
-  // Scroll forward one card, wrapping around at the end.
-  const advance = useCallback(() => {
+  const currentIndex = useCallback(() => {
     const track = trackRef.current;
-    if (!track || drag.current.active) return;
+    if (!track) return 0;
+    const { step } = measure();
+    return Math.round(offset(track) / step);
+  }, [measure]);
+
+  /** Move `delta` cards: +1 is forward (to the left in RTL, to the right in LTR). */
+  const stepBy = useCallback(
+    (delta: number, wrap = false) => {
+      const track = trackRef.current;
+      if (!track) return;
+      const { step, max } = measure();
+      const position = offset(track);
+      if (wrap && delta > 0 && position >= max - EDGE_SLOP) {
+        goTo(0);
+        return;
+      }
+      if (wrap && delta < 0 && position <= EDGE_SLOP) {
+        goTo(Math.round(max / step));
+        return;
+      }
+      goTo(currentIndex() + delta);
+    },
+    [currentIndex, goTo, measure]
+  );
+
+  // Autoplay: one card every three seconds, looping, for as long as the slider exists.
+  const advance = useCallback(() => {
+    if (drag.current.active) return;
     if (typeof document !== "undefined" && document.hidden) return;
-    const { step, max } = measure();
-    const position = offset(track);
-    const next = Math.round(position / step) + 1;
-    goTo(position >= max - EDGE_SLOP ? 0 : next);
-  }, [goTo, measure]);
+    stepBy(1, true);
+  }, [stepBy]);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -117,30 +149,44 @@ export const TestimonialsSlider = ({
     };
   }, [sync]);
 
-  // Autoplay: one card every three seconds, for as long as the slider exists.
+  // Touchpad swipes: one gesture burst moves one card, in the same direction as
+  // dragging. Native wheel listeners are the only way to preventDefault here.
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const onWheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      const now = Date.now();
+      if (now - wheelAt.current < WHEEL_STEP_MS) return;
+      wheelAt.current = now;
+      // A leftward flick (deltaX > 0) is forward in English and back in Persian.
+      const rtl = getComputedStyle(track).direction === "rtl";
+      const left = event.deltaX > 0;
+      stepBy(rtl ? (left ? -1 : 1) : left ? 1 : -1);
+    };
+    track.addEventListener("wheel", onWheel, { passive: false });
+    return () => track.removeEventListener("wheel", onWheel);
+  }, [stepBy]);
+
   useEffect(() => {
     if (items.length <= 1) return;
     const timer = window.setInterval(advance, AUTOPLAY_MS);
-    const onVisibility = () => {
-      if (!document.hidden) sync();
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => {
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
-  }, [advance, items.length, sync]);
+    return () => window.clearInterval(timer);
+  }, [advance, items.length]);
 
-  // Mouse / touchpad drag. Touch scrolling is left to the browser.
+  // Mouse and pen drags. Touch is left to the browser's native panning, which
+  // already follows the finger (mirrored for RTL) and keeps its momentum.
   const onPointerDown = (event: React.PointerEvent<HTMLUListElement>) => {
-    if (event.pointerType !== "mouse") return;
     const track = trackRef.current;
-    if (!track) return;
+    if (!track || event.pointerType === "touch") return;
     drag.current = {
       active: true,
       moved: false,
       startX: event.clientX,
+      startY: event.clientY,
       startScroll: track.scrollLeft,
+      dx: 0,
       rtl: getComputedStyle(track).direction === "rtl",
     };
   };
@@ -148,9 +194,10 @@ export const TestimonialsSlider = ({
   const onPointerMove = (event: React.PointerEvent<HTMLUListElement>) => {
     const track = trackRef.current;
     if (!track || !drag.current.active) return;
-    const delta = event.clientX - drag.current.startX;
+    const dx = event.clientX - drag.current.startX;
+    const dy = event.clientY - drag.current.startY;
     if (!drag.current.moved) {
-      if (Math.abs(delta) < 5) return;
+      if (Math.abs(dx) < DRAG_SLOP && Math.abs(dy) < DRAG_SLOP) return;
       drag.current.moved = true;
       try {
         track.setPointerCapture(event.pointerId);
@@ -161,10 +208,10 @@ export const TestimonialsSlider = ({
       track.style.cursor = "grabbing";
     }
     event.preventDefault();
-    // RTL offsets grow in the negative direction, so the drag sign flips.
-    track.scrollLeft = drag.current.rtl
-      ? drag.current.startScroll + delta
-      : drag.current.startScroll - delta;
+    drag.current.dx = dx;
+    // The row follows the finger in both languages: in RTL the scroll offset is
+    // negative, so the same subtraction moves the row the mirrored way.
+    track.scrollLeft = drag.current.startScroll - dx;
   };
 
   const endDrag = () => {
@@ -173,9 +220,23 @@ export const TestimonialsSlider = ({
     drag.current.active = false;
     track.style.scrollSnapType = "";
     track.style.cursor = "";
-    if (drag.current.moved) {
-      const { step } = measure();
-      goTo(Math.round(offset(track) / step));
+    if (!drag.current.moved) return;
+
+    const { step } = measure();
+    const startIndex = Math.round(Math.abs(drag.current.startScroll) / step);
+    const landed = Math.round(offset(track) / step);
+    if (landed !== startIndex) {
+      // Dragged most of the way (or across several cards): keep the nearest one.
+      goTo(landed);
+    } else if (Math.abs(drag.current.dx) > Math.min(step * 0.12, 70)) {
+      // A short flick still counts as one card, so a light swipe advances.
+      // Forward is "drag left" in English and "drag right" in RTL.
+      const forward = drag.current.rtl
+        ? drag.current.dx > 0
+        : drag.current.dx < 0;
+      goTo(startIndex + (forward ? 1 : -1));
+    } else {
+      goTo(startIndex);
     }
   };
 
@@ -204,7 +265,7 @@ export const TestimonialsSlider = ({
         onPointerCancel={endDrag}
         onPointerLeave={endDrag}
         onClickCapture={onClickCapture}
-        className="flex snap-x snap-mandatory touch-pan-x gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {items.map((item) => (
           <li

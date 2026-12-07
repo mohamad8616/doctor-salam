@@ -1207,6 +1207,42 @@ Not verified: a real touch-screen swipe, a real touchpad gesture and a real mous
 not performed — the drag path was exercised with synthetic pointer events and native touch
 scrolling is left entirely to the browser (`touch-pan-x`).
 
+## Step 27 — Gesture direction in RTL
+
+The rule is "the row follows the gesture, mirrored for RTL": in English a swipe **left**
+shows the next review, in Persian a swipe **right** shows the next review and a swipe left
+go back. That is exactly what native panning of an RTL track does, so the browser keeps the
+touch gesture (with its momentum and snapping) and only the mouse/pen path, which the
+browser does not provide, is reproduced in JS:
+
+- `onPointerDown` returns early for `pointerType === "touch"`; there is no `touch-action`
+  override (computed `auto`), so touch scrolls, flicks and snaps natively.
+- Mouse/pen drags set `track.scrollLeft = startScroll - dx` **in both languages** — in RTL the
+  offset is negative, so the same subtraction moves the row the mirrored way and the row
+  still follows the cursor. `scroll-snap` is switched off while dragging and restored on
+  release.
+- `endDrag` keeps the nearest card when the drag changed it; otherwise a travel over
+  `min(12% of a card, 70px)` counts as one card step, in the direction of the drag
+  (`rtl ? dx > 0 : dx < 0` = forward), so a light flick still advances.
+- **Touchpad**: a native `wheel` listener (`passive: false`, which React's `onWheel` cannot
+  do) intercepts gestures where `|deltaX| > |deltaY|` and steps one card per burst (250ms
+  throttle); a leftward flick (`deltaX > 0`) is forward in LTR and back in RTL.
+
+An earlier attempt made every gesture "swipe left = next" by intercepting touch with
+`touch-action: pan-y`; that fought the RTL direction the product wants and was reverted.
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` | exit 0 |
+| `npx eslint components/home/TestimonialsSlider.tsx` | exit 0 |
+| `npx vitest run` | 7 files, 36 tests passed |
+| Browser, fa/RTL, mouse drag | from card 2: drag **right** → card 3, drag **left** → card 1 |
+| Browser, en/LTR, mouse drag | from card 2: drag **left** → card 3, drag **right** → card 1 |
+| Browser | computed `touch-action: auto`, so touch is native again; autoplay, dots and snapping unchanged |
+
+Not verified: a physical touch screen or trackpad. Touch is back on the browser's native
+panning, so this path can only be confirmed on real hardware.
+
 ## Still open (not fixed, for whoever picks this up)
 
 - `pnpm test` cannot run: there is no `jest.config.*` and no setup file registering
