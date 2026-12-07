@@ -105,6 +105,7 @@ model DoctorProfile {
   prescriptions Prescription[]
   blogs        Blog[]
   facilities   DoctorFacility[]
+  testimonials Testimonial[]
 
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -309,4 +310,25 @@ model Blog {
 
   @@index([categoryId])
   @@index([published, createdAt])
+}
+
+// A patient review shown in the homepage slider. `doctor` is optional: when it
+// is set, the card links to that doctor's booking form.
+model Testimonial {
+  id     String @id @default(cuid())
+  slug   String @unique
+  name   String
+  body   String
+  rating Int    @default(5)
+
+  doctorId String?
+  doctor   DoctorProfile? @relation(fields: [doctorId], references: [id], onDelete: SetNull)
+
+  published Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([published, createdAt])
+  @@map("testimonial")
 }

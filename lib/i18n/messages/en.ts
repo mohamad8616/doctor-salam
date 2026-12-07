@@ -53,6 +53,37 @@ export const en: Record<string, string> = {
   "امن و مطمئن": "Safe and secure",
   "حفظ حریم خصوصی شما": "Your privacy is protected",
 
+  // ---------- Home showcase ----------
+  "سلامت، ساده‌تر از همیشه": "Health, simpler than ever",
+  "از جستجوی پزشک تا نوبت، در چند ثانیه":
+    "From finding a doctor to a booked visit, in seconds",
+  "پزشکان، بیمارستان‌ها، کلینیک‌ها و مراکز درمانی را یک‌جا جستجو کنید، پروفایل هر مرکز و متخصصانش را ببینید و همان‌جا نوبت بگیرید. مقاله‌های سلامت هم راهنمای انتخاب شما هستند.":
+    "Search doctors, hospitals, clinics and care centres in one place, read each centre's profile and its specialists, and book right there. The health articles help you choose with confidence.",
+  "{count} پزشک متخصص": "{count} specialists",
+  "{count} مرکز درمانی": "{count} care centres",
+  "{count} تخصص پزشکی": "{count} medical specialties",
+  "جستجوی نام پزشک یا تخصص": "Search a doctor or specialty",
+  "مراکز درمانی": "Care centres",
+  "راهنمای سلامت از پزشکان": "Health guidance from doctors",
+  "مشاهده مقالات": "Read articles",
+  "راهنمای نوبت‌گیری": "How to book",
+  "پزشک یا مرکز درمانی را جستجو کنید": "Search for a doctor or a care centre",
+  "نوبت خالی پزشک را انتخاب کنید": "Pick one of the doctor's open slots",
+  "درخواست نوبت را ثبت کنید": "Submit the appointment request",
+  "شروع جستجو": "Start searching",
+  "ارتباط با پشتیبانی": "Talk to support",
+  "برای پیگیری نوبت، لغو آن یا هر پرسشی درباره حساب کاربری با ما تماس بگیرید.":
+    "Call us to follow up on an appointment, cancel it, or ask anything about your account.",
+  "هر روز هفته، از ۹ صبح تا ۲۱": "Every day of the week, 9am to 9pm",
+
+  // ---------- Home reviews slider ----------
+  "نظرات کاربران": "User reviews",
+  "{count} نظر ثبت‌شده از بیماران": "{count} reviews from patients",
+  "مراجعه به {name}": "Book with {name}",
+  "امتیاز {rating} از ۵": "Rated {rating} out of 5",
+  "بعدی": "Next",
+  "قبلی": "Previous",
+
   // ---------- About ----------
   "درباره سیستم": "About the system",
   "سیستم نوبت دهی آنلاین برای دسترسی آسان به خدمات درمانی":

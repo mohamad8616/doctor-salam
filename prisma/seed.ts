@@ -1,6 +1,7 @@
 import { FacilityType } from "@prisma/client";
 import { DEFAULT_MEDIA_FOLDERS } from "../lib/media";
 import { blogCategories, blogPosts } from "./blog-data";
+import { testimonials } from "./testimonial-data";
 import { prisma } from "./prisma";
 
 /**
@@ -546,8 +547,34 @@ const main = async () => {
     }
   }
 
+  // Homepage reviews. The linked doctor rotates over the seeded profiles so the
+  // card's «مراجعه به …» link has a real booking target.
+  for (const [index, review] of testimonials.entries()) {
+    const doctor =
+      blogDoctors.length > 0
+        ? blogDoctors[index % blogDoctors.length]
+        : undefined;
+    const data = {
+      name: review.name,
+      body: review.body,
+      rating: review.rating,
+      doctorId: doctor?.id ?? null,
+      published: true,
+    };
+    await prisma.testimonial.upsert({
+      where: { slug: review.slug },
+      update: data,
+      create: {
+        ...data,
+        slug: review.slug,
+        // Stagger the dates so the slider has a real newest-first order.
+        createdAt: new Date(Date.now() - index * 4 * 24 * 60 * 60 * 1000),
+      },
+    });
+  }
+
   console.log(
-    `Seeded ${categories.length} categories, ${facilities.length} facilities, ${affiliations} doctor–facility links, ${blogCategories.length} blog categories, ${posts} blog posts and ${DEFAULT_MEDIA_FOLDERS.length} media folders.`
+    `Seeded ${categories.length} categories, ${facilities.length} facilities, ${affiliations} doctor–facility links, ${blogCategories.length} blog categories, ${posts} blog posts, ${testimonials.length} testimonials and ${DEFAULT_MEDIA_FOLDERS.length} media folders.`
   );
 };
 

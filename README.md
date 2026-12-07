@@ -20,6 +20,12 @@ Tailwind CSS 4 and shadcn/ui components.
 dark/light toggle in the navbar and in the dashboard header (see
 [Languages](#languages-i18n)). The whole UI, server-action messages, validation errors,
 status badges, dates and page metadata switch together.
+- Landing showcase below the hero: platform summary with live doctor / facility / specialty
+  counts from the database, a CSS phone mock-up of the booking screen, a 3-step «راهنمای
+  نوبت‌گیری» card and a support card with a call link.
+- Homepage patient-reviews slider: published rows of the `testimonial` table, newest
+  first, with name, date, star rating, the review text and a «مراجعه به {پزشک}» booking
+  link; arrows page through it, native swipe/wheel scrolling works too.
 - Public health blog at `/blog` with category pages and doctor-authored articles.
 - Doctor, patient and facility photos with icon fallbacks when no image is set.
 - Every admin record has a «مشاهده در سایت» link straight to its public page: a published
@@ -487,6 +493,8 @@ in that file.
   yet; those rows still come from the seed.
 - The media library has no folder rename/delete UI, and uploads need real Blob credentials
   to be exercised end to end.
+- Homepage reviews (`testimonial` rows) are seeded or written in SQL; there is no admin UI
+  for adding, hiding or deleting them yet.
 - `/doctor/profile` is still a placeholder card: a doctor cannot edit their specialty,
   bio or license from the UI yet (admins set the specialty when adding/promoting).
 - Admin category management supports create and delete, not rename/edit.

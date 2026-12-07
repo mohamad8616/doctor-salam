@@ -1,3 +1,5 @@
+import { HealthShowcase } from "@/components/home/HealthShowcase";
+import { TestimonialsSlider } from "@/components/home/TestimonialsSlider";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -7,6 +9,8 @@ import {
 } from "@/components/ui/card";
 import { getSession } from "@/lib/actions";
 import { getI18n } from "@/lib/i18n/server";
+import { getTestimonials } from "@/lib/testimonials";
+import { prisma } from "@/prisma/prisma";
 
 import { Calendar, Clock, Shield, Stethoscope } from "lucide-react";
 import { Metadata } from "next";
@@ -25,6 +29,14 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Home() {
   const session = await getSession();
   const { t } = await getI18n();
+  const [doctors, facilities, specialties, testimonials, testimonialCount] =
+    await Promise.all([
+      prisma.doctorProfile.count(),
+      prisma.facility.count(),
+      prisma.category.count(),
+      getTestimonials(12),
+      prisma.testimonial.count({ where: { published: true } }),
+    ]);
 
   console.log(session);
 
@@ -47,6 +59,16 @@ export default async function Home() {
           </Button>
         </div>
       </section>
+
+      <HealthShowcase
+        t={t}
+        counts={{ doctors, facilities, specialties }}
+      />
+
+      {/* Patient reviews */}
+      {testimonials.length > 0 && (
+        <TestimonialsSlider items={testimonials} count={testimonialCount} />
+      )}
 
       {/* Features Section */}
       <section className="container mx-auto px-4 py-12">

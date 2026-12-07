@@ -1090,6 +1090,79 @@ of the `#<slug>` anchor (the anchor is still on the cards). Five keys were added
 
 Not verified: the pages were fetched, not clicked through in a browser.
 
+## Step 24 — Landing showcase section
+
+`app/page.tsx` had only a hero and four feature cards. A new
+`components/home/HealthShowcase.tsx` (server component, receives `t`) adds one framed
+section between them: a rounded `rounded-3xl` panel on a primary-tinted gradient with two
+blurred colour blobs, a «سلامت، ساده‌تر از همیشه» badge, heading, paragraph, a three-cell
+`dl` of live counts, and «رزرو نوبت» / «جستجو و رزرو نوبت» buttons.
+
+The counts come from `prisma.doctorProfile.count()`, `prisma.facility.count()` and
+`prisma.category.count()` awaited in the page, so the numbers cannot drift from the seed
+(65 / 28 / 16 today, formatted with `toLocaleString("fa-IR")`).
+
+Beside the copy a pure-CSS phone mock-up (`aria-hidden`, no image asset): notch, header with
+the logo mark, a search field, a 2×2 tile grid (booking, doctors, centres, articles) and a
+gradient promo card. Below the grid, two `backdrop-blur` cards replace the reference
+screenshot's FAQ/phone pair: «راهنمای نوبت‌گیری» with numbered steps and a «شروع جستجو» link,
+and «ارتباط با پشتیبانی» with hours and a `tel:` link built from `SUPPORT_PHONE`
+(`021-91002233`, a placeholder to replace with the real line).
+
+19 new keys — all added to both `en` and `ckb` — cover the copy; the paragraph, stat labels and
+steps all go through `t()`, so the section switches language with the rest of the page.
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` | exit 0 |
+| `npx eslint app components lib` | exit 0 |
+| `npx vitest run` | 7 files, 36 tests passed (en/ckb parity included) |
+| `/` (fa) | 200, section and both cards rendered, counts ۶۵ / ۲۸ / ۱۶, `tel:02191002233` present |
+| `/` (en cookie) | 200, “Health, simpler than ever”, “From finding a doctor…”, “Talk to support” |
+
+Not verified: the section was not looked at in a browser; spacing, the phone mock-up and the
+light/dark contrast are unreviewed.
+
+## Step 25 — Homepage review slider
+
+**Data.** New `Testimonial` model (`slug` unique, `name`, `body`, `rating` 1–5, optional
+`doctorId` → `DoctorProfile` with `onDelete: SetNull`, `published`, timestamps, index on
+`(published, createdAt)`), migration `20261207100000_add_testimonials` applied. Eight Persian
+reviews live in `prisma/testimonial-data.ts` and are upserted by slug; the linked doctor
+rotates over the seeded profiles so each card's link has a real booking target (dates are
+staggered four days apart for a deterministic newest-first order). `lib/testimonials.ts`
+returns published rows (default 12) with the doctor's id and name.
+
+**UI.** `components/home/TestimonialsSlider.tsx` is a client component (it needs `useI18n`
+for `locale`, used with `formatDate`). The track is a native scroll-snap `ul` — swipe and
+wheel work without JS — and two `aria-label`led arrow buttons page it by 85% of its width;
+`scrollBy` flips sign when `getComputedStyle(track).direction === "rtl"`, and the arrows
+disable at the ends by comparing `|scrollLeft|` with `scrollWidth - clientWidth`. Each card
+shows the reviewer, the date, five stars (filled up to `rating`, exposed as
+`role="img"` «امتیاز {rating} از ۵»), the text and a «مراجعه به {name}» link to
+`/patient/book?doctor=<id>`. Three cards per row on desktop, two on tablet, one on mobile.
+
+`app/page.tsx` loads the reviews and the published count in its existing `Promise.all` and
+renders the section between the showcase and the features; with no rows the section is
+omitted entirely. Six new keys were added to `en` and `ckb`.
+
+| Check | Result |
+| --- | --- |
+| `prisma migrate deploy` + seed | migration applied; 8 testimonials seeded with doctor links |
+| `npx tsc --noEmit` | exit 0 |
+| `npx eslint app components lib prisma` | exit 0 |
+| `npx vitest run` | 7 files, 36 tests passed |
+| `/` (fa) | 200, «نظرات کاربران», 8 «مراجعه به …» links, both arrow buttons, snap track, no render digest |
+| `/` (en cookie) | “User reviews”, “Book with <doctor>”, “Rated 5 out of 5”, “Previous”/“Next” |
+
+The dev server had to be restarted for the regenerated Prisma client (`prisma.testimonial`
+was undefined in the running process and the page fell back to client rendering); it is
+running again on port 3000 with `PORT=3000`, because the wrapper otherwise passes `PORT=0`
+and Next picks a random port.
+
+Not verified: the slider was not dragged or clicked in a browser (only its markup was
+fetched), so the RTL arrow direction and the disabled states are untested in practice.
+
 ## Still open (not fixed, for whoever picks this up)
 
 - `pnpm test` cannot run: there is no `jest.config.*` and no setup file registering
