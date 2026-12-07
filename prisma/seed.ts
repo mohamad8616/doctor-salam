@@ -573,8 +573,82 @@ const main = async () => {
     });
   }
 
+  // Public comments on articles, facilities and doctors. Only written when the
+  // table is empty, so a re-run never touches comments real visitors left.
+  let comments = 0;
+  if ((await prisma.comment.count()) === 0) {
+    const [posts, places] = await Promise.all([
+      prisma.blog.findMany({
+        where: { published: true },
+        orderBy: { createdAt: "desc" },
+        take: 3,
+        select: { id: true },
+      }),
+      prisma.facility.findMany({
+        orderBy: { name: "asc" },
+        take: 3,
+        select: { id: true },
+      }),
+    ]);
+
+    const seeds: {
+      authorName: string;
+      rating: number;
+      body: string;
+      target: { blogId?: string; facilityId?: string; doctorId?: string };
+    }[] = [];
+
+    posts.forEach((post, index) => {
+      seeds.push({
+        authorName: ["سارا احمدی", "رضا کریمی", "نسیم محمدی"][index],
+        rating: [5, 4, 5][index],
+        body: [
+          "مقاله خیلی روان نوشته شده بود؛ سؤال‌هایی که داشتم بعد از خواندنش جواب داده شد و دیگر لازم نبود همه را از پزشک بپرسم.",
+          "اطلاعات مفید بود، فقط دوست داشتم منابع بیشتری برای مطالعه معرفی شود.",
+          "توضیح‌ها ساده و کاربردی بود. ممنون از تیم پزشکی که این مطلب را نوشت.",
+        ][index],
+        target: { blogId: post.id },
+      });
+    });
+
+    places.forEach((place, index) => {
+      seeds.push({
+        authorName: ["مهدی رحیمی", "الهام کاظمی", "حسین جعفری"][index],
+        rating: [5, 4, 5][index],
+        body: [
+          "پذیرش مرتب بود و نوبتی که از سایت گرفته بودم بدون معطلی انجام شد.",
+          "پزشکان خوبی دارند؛ تنها مشکل پارکینگ بود که آن هم حل شد.",
+          "برخورد پرسنل محترمانه بود و ساعت انتظار کوتاه. حتما دوباره از همین‌جا نوبت می‌گیرم.",
+        ][index],
+        target: { facilityId: place.id },
+      });
+    });
+
+    if (blogDoctors.length > 0) {
+      seeds.push({
+        authorName: "امیر تهرانی",
+        rating: 5,
+        body: "با حوصله توضیح دادند و داروها را کامل شرح دادند. راضی بودم و به آشنایان هم معرفی کردم.",
+        target: { doctorId: blogDoctors[0].id },
+      });
+    }
+
+    for (const [index, seed] of seeds.entries()) {
+      await prisma.comment.create({
+        data: {
+          authorName: seed.authorName,
+          rating: seed.rating,
+          body: seed.body,
+          ...seed.target,
+          createdAt: new Date(Date.now() - (index + 1) * 26 * 60 * 60 * 1000),
+        },
+      });
+      comments += 1;
+    }
+  }
+
   console.log(
-    `Seeded ${categories.length} categories, ${facilities.length} facilities, ${affiliations} doctor–facility links, ${blogCategories.length} blog categories, ${posts} blog posts, ${testimonials.length} testimonials and ${DEFAULT_MEDIA_FOLDERS.length} media folders.`
+    `Seeded ${categories.length} categories, ${facilities.length} facilities, ${affiliations} doctor–facility links, ${blogCategories.length} blog categories, ${posts} blog posts, ${testimonials.length} testimonials, ${comments} comments and ${DEFAULT_MEDIA_FOLDERS.length} media folders.`
   );
 };
 

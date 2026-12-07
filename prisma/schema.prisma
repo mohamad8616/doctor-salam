@@ -25,6 +25,7 @@ model User {
   doctorProfile DoctorProfile?
   appointments  Appointment[]
   prescriptions Prescription[]
+  comments      Comment[]
 
   @@unique([email])
   @@map("user")
@@ -106,6 +107,7 @@ model DoctorProfile {
   blogs        Blog[]
   facilities   DoctorFacility[]
   testimonials Testimonial[]
+  comments     Comment[]
 
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -200,7 +202,8 @@ model Facility {
   image       String?
   verified    Boolean      @default(false)
 
-  doctors DoctorFacility[]
+  doctors  DoctorFacility[]
+  comments Comment[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -305,6 +308,8 @@ model Blog {
 
   published Boolean @default(false)
 
+  comments Comment[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -331,4 +336,36 @@ model Testimonial {
 
   @@index([published, createdAt])
   @@map("testimonial")
+}
+
+// Public feedback on an article, a doctor or a facility: a short text plus a
+// 1–5 star rating. Signed-in visitors are linked to their account, guests just
+// leave a display name. Exactly one of the three target columns is set.
+model Comment {
+  id         String @id @default(cuid())
+  body       String
+  rating     Int
+  authorName String
+
+  authorId String?
+  author   User?   @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  blogId String?
+  blog   Blog?   @relation(fields: [blogId], references: [id], onDelete: Cascade)
+
+  doctorId String?
+  doctor   DoctorProfile? @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  facilityId String?
+  facility   Facility? @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+
+  published Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([blogId, createdAt])
+  @@index([doctorId, createdAt])
+  @@index([facilityId, createdAt])
+  @@map("comment")
 }

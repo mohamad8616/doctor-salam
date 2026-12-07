@@ -2,6 +2,7 @@ import { MapPin, Phone, Search, Stethoscope } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CommentSection } from "@/components/comments/CommentSection";
 import { EntityPhoto } from "@/components/media/EntityPhoto";
 import { DoctorCard } from "@/components/specialties/DoctorCard";
 import { BackButton } from "@/components/ui/back-button";
@@ -193,6 +194,11 @@ export default async function FacilityPage({ params }: PageProps) {
             />
           )}
         </section>
+
+        <CommentSection
+          target={{ facilityId: facility.id }}
+          path={`/find/${section.slug}/${facility.slug}`}
+        />
       </div>
     </div>
   );

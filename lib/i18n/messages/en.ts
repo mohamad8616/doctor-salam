@@ -856,4 +856,35 @@ export const en: Record<string, string> = {
   "مرکز درمانی انتخاب‌شده معتبر نیست.": "The selected facility is invalid.",
   "مرکز درمانی پیدا نشد.": "Facility not found.",
   "تصویر {name} ذخیره شد.": "Photo for {name} saved.",
+
+  // ---------- Comments on articles, doctors and facilities ----------
+  "نظرات و امتیازها": "Comments and ratings",
+  "{count} نظر ثبت شده است.": "{count} comments so far.",
+  "میانگین امتیاز {rating} از ۵": "Average rating {rating} out of 5",
+  "نظر خود را بنویسید": "Write a comment",
+  "تجربه‌تان را با یک امتیاز از ۱ تا ۵ ثبت کنید.":
+    "Share your experience with a rating from 1 to 5.",
+  "هنوز نظری ثبت نشده است. اولین نظر را شما بنویسید.":
+    "No comments yet. Be the first to write one.",
+  "نام شما": "Your name",
+  "امتیاز شما": "Your rating",
+  "متن نظر": "Comment",
+  "تجربه خود را با دیگران به اشتراک بگذارید…":
+    "Share your experience with others…",
+  "ثبت نظر": "Post comment",
+  "متن نظر الزامی است": "Please write your comment",
+  "متن نظر باید حداقل ۳ کاراکتر باشد": "The comment needs at least 3 characters",
+  "متن نظر حداکثر ۱۰۰۰ کاراکتر است": "The comment can be at most 1000 characters",
+  "امتیاز را انتخاب کنید": "Please choose a rating",
+  "امتیاز باید بین ۱ تا ۵ باشد": "The rating must be between 1 and 5",
+  "نظر برای این صفحه ثبت نمی‌شود.": "Comments cannot be posted on this page.",
+  "ثبت نظر انجام نشد. دوباره تلاش کنید.": "Posting the comment failed. Try again.",
+  "نظر شما ثبت شد. ممنون از بازخوردتان!":
+    "Your comment was posted. Thanks for the feedback!",
+  "پزشک پیدا نشد": "Doctor not found",
+  "پروفایل {name} و رزرو نوبت آنلاین":
+    "Profile of {name} with online booking",
+  "درباره پزشک": "About the doctor",
+  "مراکز فعالیت": "Places of work",
+  "حساب کاربری": "Account menu",
 };

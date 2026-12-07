@@ -1243,6 +1243,87 @@ An earlier attempt made every gesture "swipe left = next" by intercepting touch 
 Not verified: a physical touch screen or trackpad. Touch is back on the browser's native
 panning, so this path can only be confirmed on real hardware.
 
+## Step 28 — Comments with a star rating on every public page
+
+**Data.** New `comment` table (migration `20261207120000_add_comments`): `body`, `rating`
+(1–5), `authorName`, optional `authorId` → `user` (`SetNull`), and three nullable target
+columns `blogId` / `doctorId` / `facilityId`, each `onDelete: Cascade`, with an index on
+`(target, createdAt)` for all three. Exactly one target column is set. `lib/comments.ts`
+exposes `getComments(target, limit = 50)` and `getCommentSummary(target)` (average + count,
+both reading only `published: true`).
+
+**Action.** `lib/comment-actions.ts` → `addComment(prev, formData)`: Zod `commentSchema`
+(name 2–50, body 3–1000, rating coerced 1–5), exactly one target id, a `count` check that the
+target exists, then `create`. A signed-in visitor's account name wins over the typed one and
+`authorId` is stored, so an admin can trace the row; guests stay anonymous apart from the
+name they type. `revalidatePath(path)` re-renders the page the comment was left on.
+
+**UI.** `components/comments/CommentSection.tsx` (server) renders the heading, the average
+rating (`Intl.NumberFormat` with the locale's digits), the form card and the newest comments
+with name, localized date and stars; with no rows it shows a «اولین نظر را شما بنویسید»
+empty state. `components/comments/CommentForm.tsx` (client) uses `useActionState` and the
+existing `Field`/`Input`/`Textarea` primitives; the rating is a real `role="radiogroup"` of
+five star buttons with roving tabindex and arrow/space key handling, mirrored into a hidden
+`rating` input. `components/comments/StarRating.tsx` is the read-only display.
+
+**Pages.** Wired into `/blog/[slug]`, `/find/[category]/[slug]` and the new public doctor
+profile `/doctors/[id]` (specialty, category link, licence, bio, the centres the doctor works
+at with links, a booking button and the comment block). `DoctorCard` now links the doctor's
+name to that profile. 25 keys were added to `en` and `ckb`.
+
+The seed writes 7 demo comments (3 articles, 3 facilities, 1 doctor) but only when the table
+is empty, so a re-run never touches comments real visitors left.
+
+| Check | Result |
+| --- | --- |
+| `prisma migrate deploy` + `generate` | `comment` table created; client regenerated (dev server restarted) |
+| `node --env-file=.env --import tsx prisma/seed.ts` | "… 7 comments …" |
+| `npx tsc --noEmit` | exit 0 |
+| `npx eslint app components lib prisma` | exit 0 |
+| `npx vitest run` | 7 files, 36 tests passed |
+| `/blog/balanced-plate`, `/find/hospitals/imam-khomeini-hospital`, `/doctors/<id>` | 200 with «نظرات و امتیازها» and the seeded comment |
+| Browser, doctor page | typed a name, picked 4 stars, wrote the text, submitted → «نظر شما ثبت شد…», the new comment appeared at the top and the counter went 1 → 2 |
+
+The test comment was deleted from the database afterwards, so the seeded rows are unchanged.
+Not verified: submitting while signed in (the account-name override) and the mobile layout
+of the form.
+
+## Step 29 — Account menu in RTL
+
+The dashboard account menu rendered left-to-right with the star/profile/settings icons stacked
+above their labels in Persian and Kurdish. Two causes:
+
+- Radix `DropdownMenu.Root` defaults to `dir="ltr"` for its portalled content, so the menu
+  kept LTR alignment under `<html dir="rtl">`. `DashboardHeader` now passes `dir={dir}` from
+  `useI18n()` (and `LanguageSwitcher` does the same, since it sits in the same header). Radix
+  then also mirrors `align="end"`, so the menu opens from the trigger's start side.
+- `DropdownMenuItem` had no `display: flex`, so an icon and its label stacked. The shared item
+  class now includes `flex`, and the account items use `gap-2` with plain icons instead of
+  `me-2` margins.
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` | exit 0 |
+| `npx eslint` (header, dropdown-menu, language switcher) | exit 0 |
+| Browser, fa (`/admin/dashboard`, signed in) | menu `dir="rtl"`, items 32px tall (one line), icon right of the label, menu's left edge follows the avatar |
+| Browser, en | menu `dir="ltr"`, icon left of the label, menu's right edge follows the avatar |
+
+The trigger also showed only the initials of the signed-in user («مش»). It now renders the account's
+full name (`session.user.name`, falling back to «کاربر») next to a chevron inside a ghost
+button capped at `16rem` with `truncate`; the unused avatar/initials code was removed and an
+`حساب کاربری` aria-label plus one key in `en`/`ckb` were added.
+
+| Browser, fa trigger | shows `Admin` (the account's name) instead of initials; menu still opens under it, `dir="rtl"` |
+
+The header row also used `container mx-auto px-4`, so on wide screens the whole bar was
+inset by the container's auto margins (about 90px at 1600px) while the page content below
+started at `p-6`. It is now `flex h-16 w-full items-center justify-between px-4 sm:px-6`, so
+the title and the account cluster sit 24px from the edges and line up with the content.
+
+| Browser, fa 1600px | header wrapper spans 0…viewport, account button at x=24, title ends 24px from the right edge |
+
+Not verified on a real touch device; only desktop Chromium with a signed-in admin session.
+
 ## Still open (not fixed, for whoever picks this up)
 
 - `pnpm test` cannot run: there is no `jest.config.*` and no setup file registering

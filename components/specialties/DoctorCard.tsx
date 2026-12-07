@@ -47,7 +47,14 @@ export const DoctorCard = ({
             className="transition-transform duration-300 ease-out group-hover:scale-105"
           />
           <div>
-            <CardTitle className="text-lg">{doctor.user.name}</CardTitle>
+            <CardTitle className="text-lg">
+              <Link
+                href={`/doctors/${doctor.id}`}
+                className="hover:text-primary hover:underline"
+              >
+                {doctor.user.name}
+              </Link>
+            </CardTitle>
             <CardDescription>{doctor.specialty}</CardDescription>
           </div>
         </div>

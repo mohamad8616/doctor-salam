@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CategoryIcon } from "@/components/category-icon";
+import { CommentSection } from "@/components/comments/CommentSection";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -139,6 +140,11 @@ export default async function BlogPostPage({ params }: PageProps) {
             </Button>
           </CardContent>
         </Card>
+
+        <CommentSection
+          target={{ blogId: post.id }}
+          path={`/blog/${post.slug}`}
+        />
 
         <Button asChild variant="ghost">
           <Link href="/blog">{t("همه مقالات")}</Link>

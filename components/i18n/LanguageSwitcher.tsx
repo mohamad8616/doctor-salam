@@ -16,10 +16,10 @@ import { useI18n } from "./I18nProvider";
  * a cookie, so server components render in the chosen language too.
  */
 export function LanguageSwitcher() {
-  const { locale, setLocale, t } = useI18n();
+  const { locale, setLocale, t, dir } = useI18n();
 
   return (
-    <DropdownMenu>
+    <DropdownMenu dir={dir}>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="icon" aria-label={t("تغییر زبان")}>
           <Languages className="h-[1.2rem] w-[1.2rem]" />

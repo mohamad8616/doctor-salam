@@ -27,6 +27,10 @@ status badges, dates and page metadata switch together.
   first, with name, date, star rating, the review text and a «مراجعه به {پزشک}» booking
   link; arrows page through it, native swipe/wheel scrolling works too.
 - Public health blog at `/blog` with category pages and doctor-authored articles.
+- Comments with a 1–5 star rating on every article (`/blog/<slug>`), doctor profile
+  (`/doctors/<id>`) and facility page (`/find/<section>/<slug>`): each page shows the
+  average rating, the newest comments and a form with a name, a star picker and the text
+  (signed-in visitors comment under their account name). Stored in the `comment` table.
 - Doctor, patient and facility photos with icon fallbacks when no image is set.
 - Every admin record has a «مشاهده در سایت» link straight to its public page: a published
   article to `/blog/<slug>`, a doctor to `/specialties/<slug>`, a specialty to the same page,
@@ -41,7 +45,7 @@ status badges, dates and page metadata switch together.
 | `PATIENT` | `/patient/dashboard`         | `/patient/appointments`, `/patient/book`, `/patient/prescriptions` |
 | `DOCTOR`  | `/doctor/dashboard`          | `/doctor/patients`, `/doctor/appointments`, `/doctor/prescriptions`, `/doctor/profile` |
 | `ADMIN`   | `/admin/dashboard`           | `/admin/doctors`, `/admin/patients`, `/admin/categories`, `/admin/appointments`, `/admin/blog`, `/admin/media`, `/admin/facilities` |
-| everyone  | —                            | `/`, `/about`, `/find`, `/specialties`, `/specialties/[slug]`, `/blog`, `/blog/category/[slug]`, `/blog/[slug]`, `/login`, `/register` |
+| everyone  | —                            | `/`, `/about`, `/find`, `/specialties`, `/specialties/[slug]`, `/doctors/[id]`, `/find/[category]`, `/find/[category]/[slug]`, `/blog`, `/blog/category/[slug]`, `/blog/[slug]`, `/login`, `/register` |
 
 The `(dashboard)` layout redirects unauthenticated visitors to `/login` and passes the
 session role to the sidebar; each role has its own layout

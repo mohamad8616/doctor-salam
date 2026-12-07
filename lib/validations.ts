@@ -127,6 +127,32 @@ export const prescriptionFormSchema = z.object({
     .max(1000, "متن نسخه حداکثر ۱۰۰۰ کاراکتر است"),
 });
 
+// Public comment on an article, a doctor or a facility: name, text and 1–5
+// stars, plus the id of exactly one target.
+export const commentSchema = z.object({
+  authorName: z
+    .string("نام الزامی است")
+    .trim()
+    .min(2, "نام باید حداقل ۲ کاراکتر باشد")
+    .max(50, "نام باید حداکثر ۵۰ کاراکتر باشد"),
+  body: z
+    .string("متن نظر الزامی است")
+    .trim()
+    .min(3, "متن نظر باید حداقل ۳ کاراکتر باشد")
+    .max(1000, "متن نظر حداکثر ۱۰۰۰ کاراکتر است"),
+  rating: z.coerce
+    .number("امتیاز را انتخاب کنید")
+    .int("امتیاز باید بین ۱ تا ۵ باشد")
+    .min(1, "امتیاز را انتخاب کنید")
+    .max(5, "امتیاز باید بین ۱ تا ۵ باشد"),
+  blogId: z.string().optional(),
+  doctorId: z.string().optional(),
+  facilityId: z.string().optional(),
+  path: z.string().optional(),
+});
+
+export type CommentInput = z.infer<typeof commentSchema>;
+
 export type CreateDoctorInput = z.infer<typeof createDoctorSchema>;
 export type CategoryInput = z.infer<typeof categorySchema>;
 export type BookingInput = z.infer<typeof bookingSchema>;
