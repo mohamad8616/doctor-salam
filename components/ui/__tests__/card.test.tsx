@@ -1,4 +1,6 @@
+// @vitest-environment jsdom
 import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '../card';
 
 describe('Card Components', () => {

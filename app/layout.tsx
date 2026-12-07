@@ -79,13 +79,20 @@ export default async function RootLayout({
 }>) {
   const { locale, dir } = await getI18n();
 
-  // The footer previews the first few admin-managed categories.
-  const categories = await prisma.category.findMany({
-    where: { slug: { not: null } },
-    orderBy: { createdAt: "asc" },
-    take: 4,
-    select: { slug: true, name: true, icon: true },
-  });
+  // The footer previews the first few admin-managed categories and lists the
+  // health blog categories; both come from the database.
+  const [categories, healthCategories] = await Promise.all([
+    prisma.category.findMany({
+      where: { slug: { not: null } },
+      orderBy: { createdAt: "asc" },
+      take: 4,
+      select: { slug: true, name: true, icon: true },
+    }),
+    prisma.blogCategory.findMany({
+      orderBy: { createdAt: "asc" },
+      select: { slug: true, name: true, icon: true },
+    }),
+  ]);
   const specialtyTiles = categories.flatMap((category) =>
     category.slug
       ? [{ slug: category.slug, name: category.name, icon: category.icon }]
@@ -118,7 +125,10 @@ export default async function RootLayout({
             <main>
               <Navbar />
               {children}
-              <Footer specialties={specialtyTiles} />
+              <Footer
+                specialties={specialtyTiles}
+                healthCategories={healthCategories}
+              />
             </main>
           </I18nProvider>
         </ThemeProvider>

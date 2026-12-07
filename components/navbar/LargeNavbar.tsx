@@ -51,7 +51,7 @@ const LargeNavbar = ({ session }: { session: Session }) => {
         <ModeToggle />
 
         {session ? (
-          <Link href={`${role?.toLowerCase()}/dashboard`}>
+          <Link href={`/${role?.toLowerCase()}/dashboard`}>
             <Button variant="outline" size="sm">
               <User className="me-2 h-4 w-4" />
               {t("پنل کاربری")}

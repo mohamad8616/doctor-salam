@@ -1,18 +1,10 @@
 import {
-  FaAppleAlt,
   FaBook,
-  FaBrain,
   FaCalendarAlt,
-  FaChild,
   FaFlask,
-  FaHeartbeat,
   FaHospitalAlt,
-  FaMars,
   FaPills,
   FaQuestionCircle,
-  FaRunning,
-  FaUsers,
-  FaVenus,
 } from "react-icons/fa";
 
 import {
@@ -27,56 +19,8 @@ import { FooterLink, SocialLink } from "./footer.types";
 
 /* ---------------- Health Categories ---------------- */
 
-export const HEALTH_CATEGORIES: FooterLink[] = [
-  {
-    id: 1,
-    name: "تغذیه و رژیم درمانی",
-    href: "/categories/nutrition",
-    icon: <FaAppleAlt />,
-  },
-  {
-    id: 2,
-    name: "ورزش و تناسب اندام",
-    href: "/categories/fitness",
-    icon: <FaRunning />,
-  },
-  {
-    id: 3,
-    name: "سلامت روان",
-    href: "/categories/mental-health",
-    icon: <FaBrain />,
-  },
-  {
-    id: 4,
-    name: "سلامت خانواده",
-    href: "/categories/family-health",
-    icon: <FaUsers />,
-  },
-  {
-    id: 5,
-    name: "پیشگیری و مراقبت",
-    href: "/categories/prevention",
-    icon: <FaHeartbeat />,
-  },
-  {
-    id: 6,
-    name: "سلامت بانوان",
-    href: "/categories/women-health",
-    icon: <FaVenus />,
-  },
-  {
-    id: 7,
-    name: "سلامت مردان",
-    href: "/categories/men-health",
-    icon: <FaMars />,
-  },
-  {
-    id: 8,
-    name: "سلامت کودکان",
-    href: "/categories/children-health",
-    icon: <FaChild />,
-  },
-];
+// Health blog categories are database rows, fetched in `app/layout.tsx` and
+// passed down to `<TopGrid healthCategories={…} />`; they link to /blog.
 
 /* ---------------- Medical Specialties ---------------- */
 
@@ -87,7 +31,7 @@ export const HEALTH_CATEGORIES: FooterLink[] = [
 /* ---------------- Useful Links ---------------- */
 
 export const USEFUL_LINKS: FooterLink[] = [
-  { id: 1, name: "مقالات سلامت", href: "/articles", icon: <FaBook /> },
+  { id: 1, name: "مقالات سلامت", href: "/blog", icon: <FaBook /> },
   { id: 2, name: "پرسش و پاسخ پزشکی", href: "/qa", icon: <FaQuestionCircle /> },
   {
     id: 3,

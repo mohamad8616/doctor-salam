@@ -14,11 +14,17 @@ Tailwind CSS 4 and shadcn/ui components.
 - Doctors: accept (or wait on) patients who requested an appointment, close a visit, and
   write a prescription (diagnosis + medications) for a patient.
 - Admins: add a doctor manually, promote a patient to doctor, manage the medical
-  categories, and see every appointment.
+  categories, see every appointment, publish health articles from a blog dashboard, and
+  manage the media library (folders, uploads, alt text, sorting).
 - Three languages — Persian, English, Kurdish Sorani — with a switcher next to the
 dark/light toggle in the navbar and in the dashboard header (see
 [Languages](#languages-i18n)). The whole UI, server-action messages, validation errors,
 status badges, dates and page metadata switch together.
+- Public health blog at `/blog` with category pages and doctor-authored articles.
+- Doctor, patient and facility photos with icon fallbacks when no image is set.
+- Every admin record has a «مشاهده در سایت» link straight to its public page: a published
+  article to `/blog/<slug>`, a doctor to `/specialties/<slug>`, a specialty to the same page,
+  and a facility to `/find/<section>#<slug>`.
 - Every dashboard has a «بازگشت به صفحه اصلی» button back to the public site.
 - Light/dark theme, Persian typography (`Vazirmatn`), responsive navbar and sidebar.
 
@@ -28,8 +34,8 @@ status badges, dates and page metadata switch together.
 | --------- | ---------------------------- | -------------------------------------------------- |
 | `PATIENT` | `/patient/dashboard`         | `/patient/appointments`, `/patient/book`, `/patient/prescriptions` |
 | `DOCTOR`  | `/doctor/dashboard`          | `/doctor/patients`, `/doctor/appointments`, `/doctor/prescriptions`, `/doctor/profile` |
-| `ADMIN`   | `/admin/dashboard`           | `/admin/doctors`, `/admin/patients`, `/admin/categories`, `/admin/appointments` |
-| everyone  | —                            | `/`, `/about`, `/find`, `/specialties`, `/specialties/[slug]`, `/login`, `/register` |
+| `ADMIN`   | `/admin/dashboard`           | `/admin/doctors`, `/admin/patients`, `/admin/categories`, `/admin/appointments`, `/admin/blog`, `/admin/media`, `/admin/facilities` |
+| everyone  | —                            | `/`, `/about`, `/find`, `/specialties`, `/specialties/[slug]`, `/blog`, `/blog/category/[slug]`, `/blog/[slug]`, `/login`, `/register` |
 
 The `(dashboard)` layout redirects unauthenticated visitors to `/login` and passes the
 session role to the sidebar; each role has its own layout
@@ -99,6 +105,10 @@ GOOGLE_CLIENT_ID=""
 GOOGLE_CLIENT_SECRET=""
 GITHUB_CLIENT_ID=""
 GITHUB_CLIENT_SECRET=""
+
+# Optional image hosting. Without it the admin media page still lists uploaded rows,
+# but uploading is disabled and entity photos fall back to icons.
+BLOB_READ_WRITE_TOKEN=""
 ```
 
 Then create the database, apply the schema and start the dev server:
@@ -134,6 +144,10 @@ Open http://localhost:3000.
 | `Category`       | admin-managed medical categories: unique `name`, `slug` (public URL), `icon` key, optional description |
 | `Facility`       | hospitals, clinics, pharmacies, labs and paraclinical centres: `type`, city, address, phone, description, verified |
 | `DoctorFacility` | many-to-many link between a doctor and a facility, with an optional `role` (unique per pair) |
+| `BlogCategory` | health blog categories shown in the footer: unique `name`/`slug`, `icon` key, optional description |
+| `Blog` | doctor-authored article: unique `slug`, `excerpt`, `content`, optional `coverImage`, `readingMinutes`, optional `BlogCategory`, `published` |
+| `MediaFolder` | media library folder (blog, avatars, facilities, general, …), unique `slug` |
+| `MediaFile` | uploaded image metadata: `url`, `pathname`, type, size, alt text, folder, uploader |
 | `Appointment`    | patient ↔ doctor booking with `scheduledAt`, status, reason |
 | `Prescription`   | attached to an appointment: `diagnosis` + `notes` (medications and advice) |
 
@@ -153,7 +167,8 @@ the doctor keeps the account and the specialty text.
 | `pnpm start`        | Serve the production build                    |
 | `pnpm lint`         | ESLint (`eslint-config-next`)                 |
 | `pnpm prepare` / `pnpm postinstall` | `prisma generate` after install |
-| `pnpm test`         | Jest (test setup is incomplete — see below)   |
+| `pnpm test`         | Vitest suite (`tests/` + component tests)     |
+| `pnpm test:watch`   | Vitest in watch mode                          |
 
 ## Project structure
 
@@ -164,6 +179,8 @@ app/
   page.tsx                  landing page
   about/                    about page
   find/                     doctor search
+  blog/                     health articles: index, /blog/category/[slug], /blog/[slug]
+  api/admin/media/          admin-only image upload route (Vercel Blob)
   specialties/              index of all 16 specialties
   specialties/[slug]/       public listing of one specialty's doctors
   (auth)/login|register     auth pages
@@ -173,6 +190,9 @@ app/
 components/
   auth/                     login & register forms + submit hooks
   i18n/                     I18nProvider (locale context) + LanguageSwitcher
+  blog/                     BlogCard (shared article preview)
+  media/EntityPhoto.tsx     photo with an icon fallback (doctor, facility, author)
+  category-icon.tsx         renders a category row's icon-name via the registry
   dashboard/                dashboard header, sidebar, nav items
   navbar/ footer/           site chrome
   ui/                       shadcn/ui primitives
@@ -192,6 +212,14 @@ lib/
   types.ts                  session and Prisma-derived types
   utils.ts                  `cn()`, `requireRole()`, `isDoctor()`
   specialties.ts            specialty queries against the `Category` table
+  blog.ts                   published articles + health blog categories
+  blog-sort.ts              blog/admin sort + status query parsing
+  media.ts                  upload rules, folder slugs, safe file names, sorting
+  storage.ts                Vercel Blob put/delete wrapper (optional token)
+  admin-guard.ts            admin session check shared by actions and routes
+  blog-actions.ts           admin create/update/publish/delete article
+  media-actions.ts          folders, alt text, delete media
+  photo-actions.ts          set/clear user and facility photos
   specialty-icons.tsx       icon-name → react-icons registry for category rows
   find-categories.ts        the six /find routes (titles + facility type mapping),
                             plus type → route lookup for facility links
@@ -201,7 +229,8 @@ prisma/
                             DoctorProfile, Category, Facility, DoctorFacility,
                             Appointment, Prescription
   prisma.ts                 PrismaClient with the pg driver adapter
-  seed.ts                   specialties + facilities seed (idempotent)
+  seed.ts                   specialties + facilities + blog seed (idempotent)
+  blog-data.ts              the eight health categories and 28 seed articles
   migrations/               SQL migrations
 ```
 
@@ -334,6 +363,61 @@ The UI animates with CSS only — no animation library, no layout shift:
 Every rule is disabled under `prefers-reduced-motion: reduce`, and the animation tokens
 (`--ease-soft`, `--animate-fade-in`, `--animate-fade-up`) live in the `@theme` block.
 
+## Health blog
+
+The footer's «دسته‌بندی سلامت» column is a real blog, not static links.
+
+- `BlogCategory` rows (`nutrition`, `fitness`, `mental-health`, `family-health`,
+  `prevention`, `women-health`, `men-health`, `children-health`) drive both the footer and
+  `/blog`, so an added category appears everywhere.
+- `/blog` lists every published article with a category grid and article counts;
+  `/blog/category/[slug]` filters by category; `/blog/[slug]` is the article page (category
+  badge, author with specialty, date, reading time and a «رزرو نوبت» button to the author).
+- Articles are doctor-authored (`Blog.doctorId`) and only `published: true` rows are readable,
+  so a draft never leaks. Unpublished or unknown slugs return 404.
+- `prisma/seed.ts` upserts the 8 categories and 28 Persian articles from
+  `prisma/blog-data.ts`, assigning authors round-robin across existing doctor profiles. A
+  fresh database with no doctors seeds categories only and logs a note.
+- Admins manage everything from `/admin/blog`: filter by published/draft, sort by newest,
+  oldest, title or status, create/edit an article (title, unique URL, category, author,
+  summary, cover image, reading time, body, published flag) directly from the list, or
+  unpublish/delete it.
+
+## Media library (Vercel Blob)
+
+`/admin/media` is the admin library. Images are uploaded through
+`app/api/admin/media/route.ts`, which requires an admin session, validates type (JPEG,
+PNG, WebP, GIF, SVG) and size (5 MB max) and only then calls Vercel Blob. Metadata is
+stored in `MediaFile` so the library survives independent of the Blob dashboard.
+
+- **Folders:** `blog`, `avatars`, `facilities` and `general` are seeded as `MediaFolder`
+  rows; uploads land under `media/<folder>/<key>-<name>` and admins can create more
+  folders. The folder chips filter the library.
+- **Sorting:** every list has a sort selector (`newest`, `oldest`, name A–Z/Z–A, largest
+  size) implemented as a query parameter, so a sorted view can be bookmarked.
+- **Per file:** preview, alt text, copy URL and delete (deletes the Blob object too).
+- **Photos:** blog covers are picked in the article form; doctor/patient photos are set in
+  `/admin/doctors` and `/admin/patients`; hospital/clinic/pharmacy/lab photos in
+  `/admin/facilities`. Every surface falls back to a related icon (`EntityPhoto`) when the
+  photo is missing or fails to load.
+
+Without `BLOB_READ_WRITE_TOKEN` the media page still renders and lists existing rows, but
+upload buttons are disabled, the API answers `503 BLOB_NOT_CONFIGURED`, and a notice names
+the missing variable. Photo URL fields still accept any absolute http(s) image URL.
+
+## Testing
+
+The suite runs on Vitest (`pnpm test`, `pnpm test:watch`):
+
+| File | Covers |
+| --- | --- |
+| `tests/media.test.ts` | folder/slug normalisation, safe file names, Blob paths, upload type/size validation, URL trust, sorting |
+| `tests/blog-sort.test.ts` | blog sort/status parsing, Prisma orderBy, slugify + unique-slug helper |
+| `tests/blog-data.test.ts` | seed integrity: unique slugs, valid category slugs, article lengths |
+| `tests/i18n.test.ts` | en/ckb key parity and placeholder preservation |
+| `tests/entity-photo.test.tsx` | photo fallback icon and facility icon mapping (jsdom) |
+| `components/ui/__tests__` | Button and Card rendering
+
 ## Notes
 
 - **pnpm must use `nodeLinker: hoisted`** (set in `pnpm-workspace.yaml`). Turbopack cannot
@@ -399,8 +483,10 @@ in that file.
 
 ## Known gaps
 
-- No Jest config / setup file, so `pnpm test` runs nothing and `tsc --noEmit` fails on
-  `components/ui/__tests__/*` (jest-dom matchers are untested by the type checker).
+- Admins can set facility photos but cannot create or edit facilities from the dashboard
+  yet; those rows still come from the seed.
+- The media library has no folder rename/delete UI, and uploads need real Blob credentials
+  to be exercised end to end.
 - `/doctor/profile` is still a placeholder card: a doctor cannot edit their specialty,
   bio or license from the UI yet (admins set the specialty when adding/promoting).
 - Admin category management supports create and delete, not rename/edit.

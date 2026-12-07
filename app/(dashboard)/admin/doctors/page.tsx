@@ -1,6 +1,9 @@
 import { AddDoctorForm } from "@/components/dashboard/AddDoctorForm";
+import { PhotoForm } from "@/components/dashboard/PhotoForm";
+import { EntityPhoto } from "@/components/media/EntityPhoto";
 import { EmptyList } from "@/components/dashboard/EmptyList";
 import { PageHeader } from "@/components/dashboard/PageHeader";
+import { ViewOnSiteLink } from "@/components/dashboard/ViewOnSiteLink";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,8 +15,10 @@ import {
 } from "@/components/ui/card";
 import { formatDate } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
+import { updateUserImage } from "@/lib/photo-actions";
+import { isBlobConfigured } from "@/lib/storage";
 import { prisma } from "@/prisma/prisma";
-import { Home } from "lucide-react";
+import { Home, Stethoscope } from "lucide-react";
 import Link from "next/link";
 
 export default async function AdminDoctorsPage() {
@@ -21,14 +26,15 @@ export default async function AdminDoctorsPage() {
     prisma.doctorProfile.findMany({
       orderBy: { createdAt: "desc" },
       include: {
-        user: { select: { name: true, email: true } },
-        category: { select: { name: true } },
+        user: { select: { name: true, email: true, image: true } },
+        category: { select: { name: true, slug: true } },
         _count: { select: { appointments: true, prescriptions: true } },
       },
     }),
     prisma.category.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
   ]);
   const { t, locale } = await getI18n();
+  const configured = isBlobConfigured();
 
   return (
     <div className="space-y-6">
@@ -68,10 +74,17 @@ export default async function AdminDoctorsPage() {
               {doctors.map((doctor) => (
                 <li
                   key={doctor.id}
-                  className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-4 py-4 lg:flex-row lg:items-start lg:justify-between"
                 >
-                  <div className="space-y-1 text-sm">
-                    <p className="font-medium">{doctor.user.name}</p>
+                  <div className="flex items-start gap-3">
+                    <EntityPhoto
+                      src={doctor.user.image}
+                      alt={doctor.user.name}
+                      icon={Stethoscope}
+                      className="mt-0.5 h-12 w-12"
+                    />
+                    <div className="space-y-1 text-sm">
+                      <p className="font-medium">{doctor.user.name}</p>
                     <p className="text-muted-foreground" dir="ltr">
                       {doctor.user.email}
                     </p>
@@ -82,17 +95,36 @@ export default async function AdminDoctorsPage() {
                         ? ` — ${t("نظام پزشکی: {id}", { id: doctor.licenseId })}`
                         : ""}
                     </p>
-                    <p className="text-xs text-muted-foreground">
-                      {t("{appointments} نوبت — {prescriptions} نسخه — عضویت از {date}", {
-                        appointments: doctor._count.appointments,
-                        prescriptions: doctor._count.prescriptions,
-                        date: formatDate(doctor.createdAt, locale),
-                      })}
-                    </p>
+                      <p className="text-xs text-muted-foreground">
+                        {t("{appointments} نوبت — {prescriptions} نسخه — عضویت از {date}", {
+                          appointments: doctor._count.appointments,
+                          prescriptions: doctor._count.prescriptions,
+                          date: formatDate(doctor.createdAt, locale),
+                        })}
+                      </p>
+                    </div>
                   </div>
-                  <Badge variant={doctor.verified ? "default" : "outline"}>
-                    {doctor.verified ? t("تایید شده") : t("در انتظار تایید")}
-                  </Badge>
+
+                  <div className="flex flex-col gap-2 lg:items-end">
+                    <Badge variant={doctor.verified ? "default" : "outline"}>
+                      {doctor.verified ? t("تایید شده") : t("در انتظار تایید")}
+                    </Badge>
+                    <ViewOnSiteLink
+                      href={
+                        doctor.category?.slug
+                          ? `/specialties/${doctor.category.slug}`
+                          : "/find/specialists"
+                      }
+                      label={t("مشاهده در سایت")}
+                    />
+                    <PhotoForm
+                      action={updateUserImage}
+                      hidden={{ userId: doctor.userId }}
+                      defaultImage={doctor.user.image}
+                      folderSlug="avatars"
+                      configured={configured}
+                    />
+                  </div>
                 </li>
               ))}
             </ul>

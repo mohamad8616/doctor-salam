@@ -1,5 +1,7 @@
 import { EmptyList } from "@/components/dashboard/EmptyList";
 import { PageHeader } from "@/components/dashboard/PageHeader";
+import { PhotoForm } from "@/components/dashboard/PhotoForm";
+import { EntityPhoto } from "@/components/media/EntityPhoto";
 import { PromotePatientForm } from "@/components/dashboard/PromotePatientForm";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,8 +13,10 @@ import {
 } from "@/components/ui/card";
 import { formatDate } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
+import { updateUserImage } from "@/lib/photo-actions";
+import { isBlobConfigured } from "@/lib/storage";
 import { prisma } from "@/prisma/prisma";
-import { Home } from "lucide-react";
+import { Home, User } from "lucide-react";
 import Link from "next/link";
 
 export default async function AdminPatientsPage() {
@@ -24,6 +28,7 @@ export default async function AdminPatientsPage() {
         id: true,
         name: true,
         email: true,
+        image: true,
         createdAt: true,
         _count: { select: { appointments: true } },
       },
@@ -31,6 +36,7 @@ export default async function AdminPatientsPage() {
     prisma.category.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
   ]);
   const { t, locale } = await getI18n();
+  const configured = isBlobConfigured();
 
   return (
     <div className="space-y-6">
@@ -64,19 +70,36 @@ export default async function AdminPatientsPage() {
                   key={patient.id}
                   className="flex flex-col gap-3 py-4 lg:flex-row lg:items-center lg:justify-between"
                 >
-                  <div className="space-y-1 text-sm">
-                    <p className="font-medium">{patient.name}</p>
-                    <p className="text-muted-foreground" dir="ltr">
-                      {patient.email}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {t("{count} نوبت — عضویت از {date}", {
-                        count: patient._count.appointments,
-                        date: formatDate(patient.createdAt, locale),
-                      })}
-                    </p>
+                  <div className="flex items-start gap-3">
+                    <EntityPhoto
+                      src={patient.image}
+                      alt={patient.name}
+                      icon={User}
+                      className="mt-0.5 h-12 w-12"
+                    />
+                    <div className="space-y-1 text-sm">
+                      <p className="font-medium">{patient.name}</p>
+                      <p className="text-muted-foreground" dir="ltr">
+                        {patient.email}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {t("{count} نوبت — عضویت از {date}", {
+                          count: patient._count.appointments,
+                          date: formatDate(patient.createdAt, locale),
+                        })}
+                      </p>
+                    </div>
                   </div>
-                  <PromotePatientForm userId={patient.id} categories={categories} />
+                  <div className="flex flex-col gap-3 lg:items-end">
+                    <PhotoForm
+                      action={updateUserImage}
+                      hidden={{ userId: patient.id }}
+                      defaultImage={patient.image}
+                      folderSlug="avatars"
+                      configured={configured}
+                    />
+                    <PromotePatientForm userId={patient.id} categories={categories} />
+                  </div>
                 </li>
               ))}
             </ul>

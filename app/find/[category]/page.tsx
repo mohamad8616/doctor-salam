@@ -2,6 +2,7 @@ import { MapPin, Phone, Search, Stethoscope, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { EntityPhoto } from "@/components/media/EntityPhoto";
 import { DoctorCard } from "@/components/specialties/DoctorCard";
 import { BackButton } from "@/components/ui/back-button";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +15,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { StatusPage } from "@/components/ui/status-page";
+import { facilityIcon } from "@/lib/facility-icons";
 import { getFindCategory } from "@/lib/find-categories";
 import { getI18n } from "@/lib/i18n/server";
 import { getSpecialties } from "@/lib/specialties";
@@ -57,7 +59,7 @@ export default async function FindCategoryPage({ params }: PageProps) {
           bio: true,
           licenseId: true,
           verified: true,
-          user: { select: { name: true } },
+          user: { select: { name: true, image: true } },
           category: { select: { name: true } },
           facilities: {
             orderBy: { facility: { name: "asc" } },
@@ -225,8 +227,18 @@ export default async function FindCategoryPage({ params }: PageProps) {
 
         <div className="reveal grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {facilities.map((facility) => (
-            <Card key={facility.id} className="card-lift flex flex-col">
+            <Card
+              key={facility.id}
+              id={facility.slug}
+              className="card-lift flex flex-col scroll-mt-24"
+            >
               <CardHeader className="flex-1 space-y-3">
+                <EntityPhoto
+                  src={facility.image}
+                  alt={facility.name}
+                  icon={facilityIcon(facility.type)}
+                  className="h-12 w-12 rounded-xl"
+                />
                 <div className="flex items-start justify-between gap-3">
                   <CardTitle className="text-lg">{facility.name}</CardTitle>
                   {facility.verified && (

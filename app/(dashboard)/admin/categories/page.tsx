@@ -2,6 +2,7 @@ import { CategoryForm } from "@/components/dashboard/CategoryForm";
 import { DeleteCategoryButton } from "@/components/dashboard/DeleteCategoryButton";
 import { EmptyList } from "@/components/dashboard/EmptyList";
 import { PageHeader } from "@/components/dashboard/PageHeader";
+import { ViewOnSiteLink } from "@/components/dashboard/ViewOnSiteLink";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -85,6 +86,12 @@ export default async function AdminCategoriesPage() {
                       <Badge variant="outline">
                         {t("{count} پزشک", { count: category._count.doctors })}
                       </Badge>
+                      {category.slug && (
+                        <ViewOnSiteLink
+                          href={`/specialties/${category.slug}`}
+                          label={t("مشاهده در سایت")}
+                        />
+                      )}
                       <DeleteCategoryButton
                         categoryId={category.id}
                         name={category.name}

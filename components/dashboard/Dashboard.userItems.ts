@@ -3,7 +3,10 @@ import {
   ClipboardList,
   FileText,
   FolderTree,
+  Hospital,
+  Images,
   LayoutDashboard,
+  Newspaper,
   Stethoscope,
   User,
   Users,
@@ -29,6 +32,21 @@ export const adminMenuItems = [
     title: "دسته‌بندی‌ها",
     href: "/admin/categories",
     icon: FolderTree,
+  },
+  {
+    title: "مراکز درمانی",
+    href: "/admin/facilities",
+    icon: Hospital,
+  },
+  {
+    title: "بلاگ",
+    href: "/admin/blog",
+    icon: Newspaper,
+  },
+  {
+    title: "رسانه",
+    href: "/admin/media",
+    icon: Images,
   },
   {
     title: "نوبت‌ها",

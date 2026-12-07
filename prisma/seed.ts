@@ -1,4 +1,6 @@
 import { FacilityType } from "@prisma/client";
+import { DEFAULT_MEDIA_FOLDERS } from "../lib/media";
+import { blogCategories, blogPosts } from "./blog-data";
 import { prisma } from "./prisma";
 
 /**
@@ -487,8 +489,65 @@ const main = async () => {
     }
   }
 
+  // Media library folders; the Blob path prefix matches the folder slug.
+  for (const folder of DEFAULT_MEDIA_FOLDERS) {
+    await prisma.mediaFolder.upsert({
+      where: { slug: folder.slug },
+      update: { name: folder.name, description: folder.description },
+      create: folder,
+    });
+  }
+
+  // Health blog: the eight categories the footer links to and doctors'
+  // articles per category.
+  for (const category of blogCategories) {
+    await prisma.blogCategory.upsert({
+      where: { slug: category.slug },
+      update: category,
+      create: category,
+    });
+  }
+
+  const [blogCategoryRows, blogDoctors] = await Promise.all([
+    prisma.blogCategory.findMany({ select: { id: true, slug: true } }),
+    prisma.doctorProfile.findMany({ orderBy: { id: "asc" }, select: { id: true } }),
+  ]);
+  const categoryIdBySlug = new Map(
+    blogCategoryRows.map((row) => [row.slug, row.id])
+  );
+
+  let posts = 0;
+  if (blogDoctors.length === 0) {
+    console.log(
+      "Skipped blog posts: no doctor profiles exist yet, seed the doctors first."
+    );
+  } else {
+    for (const [index, post] of blogPosts.entries()) {
+      const data = {
+        title: post.title,
+        excerpt: post.excerpt,
+        content: post.content,
+        readingMinutes: post.readingMinutes,
+        categoryId: categoryIdBySlug.get(post.categorySlug) ?? null,
+        doctorId: blogDoctors[index % blogDoctors.length].id,
+        published: true,
+      };
+      await prisma.blog.upsert({
+        where: { slug: post.slug },
+        update: data,
+        create: {
+          ...data,
+          slug: post.slug,
+          // Stagger the dates so the blog has a real newest-first order.
+          createdAt: new Date(Date.now() - index * 18 * 60 * 60 * 1000),
+        },
+      });
+      posts += 1;
+    }
+  }
+
   console.log(
-    `Seeded ${categories.length} categories, ${facilities.length} facilities and ${affiliations} doctor–facility links.`
+    `Seeded ${categories.length} categories, ${facilities.length} facilities, ${affiliations} doctor–facility links, ${blogCategories.length} blog categories, ${posts} blog posts and ${DEFAULT_MEDIA_FOLDERS.length} media folders.`
   );
 };
 

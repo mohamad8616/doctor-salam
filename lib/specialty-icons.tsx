@@ -1,6 +1,7 @@
 import type { IconType } from "react-icons";
 import {
   FaAllergies,
+  FaAppleAlt,
   FaBrain,
   FaChild,
   FaCut,
@@ -9,10 +10,14 @@ import {
   FaHeadSideMask,
   FaHeartbeat,
   FaLungs,
+  FaMars,
   FaNotesMedical,
+  FaRunning,
   FaStethoscope,
   FaTooth,
   FaUserMd,
+  FaUsers,
+  FaVenus,
   FaVial,
   FaWeight,
 } from "react-icons/fa";
@@ -38,6 +43,12 @@ const SPECIALTY_ICONS: Record<string, IconType> = {
   weight: FaWeight,
   lungs: FaLungs,
   tooth: FaTooth,
+  // Health blog categories (blog_category.icon) share this registry.
+  apple: FaAppleAlt,
+  running: FaRunning,
+  users: FaUsers,
+  venus: FaVenus,
+  mars: FaMars,
 };
 
 export const specialtyIcon = (icon: string | null | undefined): IconType =>

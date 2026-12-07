@@ -3,12 +3,13 @@
 import React, { memo } from "react";
 import { useI18n } from "../i18n/I18nProvider";
 import BottomBar from "./footer.bottomBar";
-import type { FooterSpecialty } from "./footer.types";
+import type { FooterBlogCategory, FooterSpecialty } from "./footer.types";
 import TopGrid from "./footer.TopGrid";
 
-const Footer: React.FC<{ specialties: FooterSpecialty[] }> = ({
-  specialties,
-}) => {
+const Footer: React.FC<{
+  specialties: FooterSpecialty[];
+  healthCategories: FooterBlogCategory[];
+}> = ({ specialties, healthCategories }) => {
   const { dir } = useI18n();
 
   return (
@@ -18,7 +19,10 @@ const Footer: React.FC<{ specialties: FooterSpecialty[] }> = ({
     >
       <div className="container mx-auto px-4 py-12">
         {/* TOP GRID */}
-        <TopGrid specialties={specialties} />
+        <TopGrid
+          specialties={specialties}
+          healthCategories={healthCategories}
+        />
 
         {/* BOTTOM BAR */}
         <BottomBar />

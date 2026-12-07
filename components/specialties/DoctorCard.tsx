@@ -10,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { EntityPhoto } from "@/components/media/EntityPhoto";
 import { getFindCategoryByFacilityType } from "@/lib/find-categories";
 import type { Translate } from "@/lib/i18n/translate";
 
@@ -19,7 +20,7 @@ export type DoctorCardData = {
   bio: string | null;
   licenseId: string | null;
   verified: boolean;
-  user: { name: string | null };
+  user: { name: string | null; image?: string | null };
   /** Places of work, read from the doctor_facility table. */
   facilities?: {
     role: string | null;
@@ -39,9 +40,12 @@ export const DoctorCard = ({
     <CardHeader className="flex-1 space-y-3">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground transition-transform duration-300 ease-out group-hover:scale-105">
-            <Stethoscope className="h-5 w-5" aria-hidden="true" />
-          </div>
+          <EntityPhoto
+            src={doctor.user.image}
+            alt={doctor.user.name ?? ""}
+            icon={Stethoscope}
+            className="transition-transform duration-300 ease-out group-hover:scale-105"
+          />
           <div>
             <CardTitle className="text-lg">{doctor.user.name}</CardTitle>
             <CardDescription>{doctor.specialty}</CardDescription>

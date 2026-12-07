@@ -194,6 +194,9 @@ model Facility {
   address     String
   phone       String?
   description String?
+  // Public photo URL (Vercel Blob or any https URL). Null falls back to the
+  // facility-type icon in the UI.
+  image       String?
   verified    Boolean      @default(false)
 
   doctors DoctorFacility[]
@@ -224,16 +227,86 @@ model DoctorFacility {
   @@map("doctor_facility")
 }
 
-model Blog {
-  id        String   @id @default(cuid())
-  title     String
-  content   String
+// Health blog categories, the ones the footer lists (nutrition, mental health,
+// …). Rows live here so the footer and /blog never carry a hardcoded list.
+model BlogCategory {
+  id          String  @id @default(cuid())
+  name        String  @unique
+  slug        String  @unique
+  icon        String?
+  description String?
 
-  doctorId  String
-  doctor    DoctorProfile @relation(fields: [doctorId], references: [id], onDelete: Cascade)
-
-  published Boolean  @default(false)
+  posts Blog[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@map("blog_category")
+}
+
+// Folders group the admin media library (blog covers, avatars, facility photos,
+// …). Each folder is also the Blob path prefix.
+model MediaFolder {
+  id          String  @id @default(cuid())
+  name        String
+  slug        String  @unique
+  description String?
+
+  files MediaFile[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("media_folder")
+}
+
+// Metadata for an uploaded image. The bytes live in Vercel Blob; this row is
+// what the admin library and the pickers read.
+model MediaFile {
+  id          String  @id @default(cuid())
+  name        String
+  url         String  @unique
+  pathname    String  @unique
+  contentType String
+  size        Int
+  alt         String?
+
+  folderId String?
+  folder   MediaFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+
+  uploadedById String?
+
+  createdAt DateTime @default(now())
+
+  @@index([folderId, createdAt])
+  @@index([createdAt])
+  @@map("media_file")
+}
+
+// An article written by a doctor and published under one health category.
+model Blog {
+  id      String  @id @default(cuid())
+  title   String
+  slug    String  @unique
+  excerpt String?
+  content String
+
+  categoryId String?
+  category   BlogCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  // Cover photo URL; articles without one render the category icon.
+  coverImage String?
+
+  readingMinutes Int @default(5)
+
+  doctorId String
+  doctor   DoctorProfile @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  published Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([categoryId])
+  @@index([published, createdAt])
 }

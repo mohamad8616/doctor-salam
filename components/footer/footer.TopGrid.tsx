@@ -3,12 +3,17 @@ import { FaChevronLeft, FaHeartbeat, FaUserMd } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
 import { specialtyIcon } from "@/lib/specialty-icons";
 import { useI18n } from "../i18n/I18nProvider";
-import { HEALTH_CATEGORIES } from "./footer.constants";
-import type { FooterSpecialty } from "./footer.types";
+import type { FooterBlogCategory, FooterSpecialty } from "./footer.types";
 import NewsLetter from "./footer.NewsLetter";
 import UsefulLinks from "./footer.UsefulLinks";
 
-const TopGrid = ({ specialties }: { specialties: FooterSpecialty[] }) => {
+const TopGrid = ({
+  specialties,
+  healthCategories,
+}: {
+  specialties: FooterSpecialty[];
+  healthCategories: FooterBlogCategory[];
+}) => {
   const { t } = useI18n();
 
   return (
@@ -27,19 +32,26 @@ const TopGrid = ({ specialties }: { specialties: FooterSpecialty[] }) => {
         </h4>
 
         <ul className="space-y-2">
-          {HEALTH_CATEGORIES.map((item) => (
-            <li key={item.id}>
-              <Link
-                href={item.href}
-                className="group flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
-              >
-                {item.icon}
-                <span>{t(item.name)}</span>
-                <FaChevronLeft className="ms-auto opacity-0 transition group-hover:opacity-100 rtl:rotate-0 ltr:rotate-180" />
-              </Link>
-            </li>
-          ))}
+          {healthCategories.map((item) => {
+            const Icon = specialtyIcon(item.icon);
+            return (
+              <li key={item.slug}>
+                <Link
+                  href={`/blog/category/${item.slug}`}
+                  className="group flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+                >
+                  <Icon aria-hidden="true" />
+                  <span>{t(item.name)}</span>
+                  <FaChevronLeft className="ms-auto opacity-0 transition group-hover:opacity-100 rtl:rotate-0 ltr:rotate-180" />
+                </Link>
+              </li>
+            );
+          })}
         </ul>
+
+        <Button asChild variant="outline" size="sm" className="mt-3 w-full">
+          <Link href="/blog">{t("مشاهده همه مقالات")}</Link>
+        </Button>
       </nav>
 
       {/* Medical Specialties */}

@@ -12,6 +12,7 @@ export const en: Record<string, string> = {
   "سیستم نوبت دهی آنلاین": "Online Appointment System",
   "بازگشت به صفحه اصلی": "Back to home",
   "صفحه اصلی": "Home",
+  "مشاهده در سایت": "View on site",
   "تغییر زبان": "Change language",
   "منو": "Menu",
   "خروج": "Sign out",
@@ -617,6 +618,21 @@ export const en: Record<string, string> = {
   "ریه": "Pulmonology",
   "دندانپزشکی": "Dentistry",
   "مقالات سلامت": "Health articles",
+  "مقالات و راهنمای سلامت": "Health articles and guides",
+  "تازه‌ترین مقالات": "Latest articles",
+  "{count} مقاله": "{count} articles",
+  "{count} دقیقه مطالعه": "{count} min read",
+  "همه مقالات": "All articles",
+  "مشاهده همه مقالات": "View all articles",
+  "بازگشت به مقالات": "Back to articles",
+  "مقاله پیدا نشد": "Article not found",
+  "هنوز مقاله‌ای منتشر نشده است.": "No article has been published yet.",
+  "به‌محض انتشار اولین مقاله توسط پزشکان، در همین صفحه نمایش داده می‌شود.":
+    "The first article published by our doctors will appear here.",
+  "هنوز مقاله‌ای در این دسته منتشر نشده است.":
+    "No article has been published in this category yet.",
+  "به‌زودی مقالات این دسته اضافه می‌شوند. تا آن زمان می‌توانید سایر مقالات سلامت را بخوانید.":
+    "Articles in this category are coming soon. Meanwhile, you can read the other health articles.",
   "پرسش و پاسخ پزشکی": "Medical questions and answers",
   "نوبت دهی اینترنتی": "Online appointment booking",
   "داروخانه آنلاین": "Online pharmacy",
@@ -653,4 +669,151 @@ export const en: Record<string, string> = {
   "ثبت نام در سیستم نوبت دهی آنلاین":
     "Sign up for the online appointment system",
   "درباره سیستم نوبت دهی آنلاین": "About the online appointment system",
+
+  // Admin: blog, media library, facility photos.
+  "مدیریت بلاگ": "Blog management",
+  "ساخت، ویرایش و انتشار مقالات سلامت": "Write, edit and publish health articles",
+  "مقاله جدید": "New article",
+  "مقاله سلامت جدید بنویسید و منتشر کنید": "Write and publish a new health article",
+  "اطلاعات مقاله": "Article details",
+  "ویرایش مقاله": "Edit article",
+  "تغییرها پس از ذخیره در سایت عمومی نمایش داده می‌شوند.":
+    "Changes appear on the public site after saving.",
+  "نشانی یکتا به‌طور خودکار از عنوان ساخته می‌شود؛ می‌توانید آن را تغییر دهید.":
+    "The unique URL is generated from the title; you can change it.",
+  "همه": "All",
+  "منتشر شده": "Published",
+  "پیش‌نویس": "Draft",
+  "مقالات": "Articles",
+  "{count} مقاله در این فهرست": "{count} articles in this list",
+  "بدون دسته": "Uncategorized",
+  "{count} دقیقه": "{count} min",
+  "ویرایش": "Edit",
+  "مقاله‌ای در این فهرست نیست": "No article in this list",
+  "اولین مقاله را بسازید یا فیلتر وضعیت را تغییر دهید.":
+    "Create the first article or change the status filter.",
+  "عنوان مقاله": "Article title",
+  "مثلا راهنمای خواب سالم": "e.g. A guide to healthy sleep",
+  "نشانی یکتا (اختیاری)": "Unique URL (optional)",
+  "خودکار از عنوان ساخته می‌شود": "Generated from the title",
+  "یک دسته‌بندی انتخاب کنید": "Choose a category",
+  "نویسنده": "Author",
+  "یک پزشک انتخاب کنید": "Choose a doctor",
+  "زمان مطالعه (دقیقه)": "Reading time (minutes)",
+  "خلاصه مقاله": "Article summary",
+  "یک یا دو جمله که در کارت مقاله دیده می‌شود":
+    "One or two sentences shown on the article card",
+  "تصویر کاور (اختیاری)": "Cover image (optional)",
+  "متن مقاله": "Article body",
+  "هر پاراگراف را با یک خط خالی جدا کنید. برای تیتر بخش‌ها از «## » در ابتدای خط استفاده کنید.":
+    'Separate paragraphs with a blank line. Start a section heading with "## ".',
+  "ذخیره تغییرات": "Save changes",
+  "ساخت مقاله": "Create article",
+  "مقاله «{title}» برای همیشه حذف شود؟":
+    "Delete “{title}” permanently?",
+  "لغو انتشار": "Unpublish",
+  "انتشار": "Publish",
+  "حذف مقاله": "Delete article",
+  "اطلاعات مقاله کامل نیست.": "The article details are incomplete.",
+  "نشانی تصویر معتبر نیست": "Invalid image URL",
+  "نویسنده انتخاب‌شده پیدا نشد.": "The selected author was not found.",
+  "ساخت مقاله انجام نشد. دوباره تلاش کنید.":
+    "Creating the article failed. Try again.",
+  "مقاله «{title}» ساخته شد.": "Article “{title}” created.",
+  "مقاله انتخاب‌شده معتبر نیست.": "The selected article is invalid.",
+  "مقاله پیدا نشد.": "Article not found.",
+  "ذخیره مقاله انجام نشد. دوباره تلاش کنید.":
+    "Saving the article failed. Try again.",
+  "مقاله «{title}» ذخیره شد.": "Article “{title}” saved.",
+  "تغییر وضعیت مقاله انجام نشد.": "Changing the article status failed.",
+  "مقاله «{title}» از انتشار خارج شد.":
+    "Article “{title}” unpublished.",
+  "مقاله «{title}» منتشر شد.": "Article “{title}” published.",
+  "حذف مقاله انجام نشد. دوباره تلاش کنید.":
+    "Deleting the article failed. Try again.",
+  "مقاله «{title}» حذف شد.": "Article “{title}” deleted.",
+  "زمان مطالعه باید عدد صحیح باشد.": "Reading time must be a whole number.",
+  "مدیریت رسانه": "Media management",
+  "آپلود و مدیریت تصاویر بلاگ، پروفایل و مراکز درمانی":
+    "Upload and manage blog, profile and facility images",
+  "آپلود تصویر": "Upload image",
+  "فایل را در پوشه دلخواه ذخیره کنید؛ نشانی آن در بلاگ و پروفایل‌ها قابل استفاده است.":
+    "Save the file in a folder; its URL can be used in blog posts and profiles.",
+  "پوشه‌ها": "Folders",
+  "هر رسانه در یک پوشه نگهداری می‌شود تا پیدا کردنش آسان باشد.":
+    "Every asset lives in a folder so it stays easy to find.",
+  "همه تصاویر": "All images",
+  "تصویری در این پوشه نیست": "No image in this folder",
+  "با فرم آپلود بالا اولین تصویر را اضافه کنید. پس از آپلود، نشانی آن برای کاور مقاله یا عکس پروفایل قابل استفاده است.":
+    "Use the upload form above to add the first image. Afterwards its URL can be used as a blog cover or profile photo.",
+  "آپلود فایل هنوز فعال نیست. متغیر {env} را در محیط پروژه تنظیم کنید.":
+    "Uploads are not enabled yet. Set {env} in the project environment.",
+  "فایلی انتخاب نشده است.": "No file was selected.",
+  "حجم فایل بیشتر از ۵ مگابایت است.": "The file is larger than 5 MB.",
+  "فقط تصویر JPEG، PNG، WebP، GIF یا SVG مجاز است.":
+    "Only JPEG, PNG, WebP, GIF or SVG images are allowed.",
+  "فایل خالی است.": "The file is empty.",
+  "آپلود فایل هنوز فعال نیست.": "Uploads are not enabled yet.",
+  "آپلود تصویر انجام نشد. دوباره تلاش کنید.":
+    "The image upload failed. Try again.",
+  "آپلود تصویر انجام نشد.": "The image upload failed.",
+  "پیش‌نمایش تصویر": "Image preview",
+  "حذف تصویر": "Remove image",
+  "آپلود هنوز فعال نیست؛ متغیر BLOB_READ_WRITE_TOKEN را تنظیم کنید یا نشانی تصویر را دستی وارد کنید.":
+    "Uploads are not enabled yet; set BLOB_READ_WRITE_TOKEN or paste an image URL.",
+  "توضیح تصویر (alt)": "Image description (alt)",
+  "ذخیره توضیح تصویر": "Save image description",
+  "نشانی کپی شد": "URL copied",
+  "کپی نشد؛ نشانی را دستی انتخاب کنید.":
+    "Copy failed; select the URL manually.",
+  "این فایل از کتابخانه و حافظه ابری حذف شود؟":
+    "Delete this file from the library and cloud storage?",
+  "کپی نشانی": "Copy URL",
+  "حذف فایل": "Delete file",
+  "نام پوشه جدید": "New folder name",
+  "افزودن پوشه": "Add folder",
+  "{count} فایل آپلود شد.": "{count} files uploaded.",
+  "اتصال به Vercel Blob هنوز تنظیم نشده است":
+    "Vercel Blob is not connected yet",
+  "برای فعال شدن آپلود، متغیر محیطی {env} را از داشبورد Vercel بگیرید و در فایل .env پروژه قرار دهید، سپس سرور را دوباره اجرا کنید.":
+    "To enable uploads, copy {env} from the Vercel dashboard into the project's .env file and restart the server.",
+  "پوشه": "Folder",
+  "انتخاب و آپلود تصویر": "Choose and upload images",
+  "حداکثر ۵ مگابایت؛ JPEG، PNG، WebP، GIF یا SVG":
+    "Up to 5 MB; JPEG, PNG, WebP, GIF or SVG",
+  "ذخیره تصویر": "Save image",
+  "ترتیب": "Sort",
+  "نام پوشه را وارد کنید.": "Enter a folder name.",
+  "پوشه‌ای با این نام از قبل وجود دارد.":
+    "A folder with this name already exists.",
+  "ساخت پوشه انجام نشد. دوباره تلاش کنید.":
+    "Creating the folder failed. Try again.",
+  "پوشه «{name}» ساخته شد.": "Folder “{name}” created.",
+  "فایل انتخاب‌شده پیدا نشد.": "The selected file was not found.",
+  "ذخیره توضیح تصویر انجام نشد.":
+    "Saving the image description failed.",
+  "توضیح تصویر ذخیره شد.": "Image description saved.",
+  "حذف فایل انجام نشد. دوباره تلاش کنید.":
+    "Deleting the file failed. Try again.",
+  "فایل «{name}» حذف شد.": "File “{name}” deleted.",
+  "مدیریت مراکز درمانی": "Facility management",
+  "تصویر بیمارستان‌ها، کلینیک‌ها، داروخانه‌ها و آزمایشگاه‌ها":
+    "Photos for hospitals, clinics, pharmacies and labs",
+  "تصاویر مراکز": "Facility photos",
+  "مراکزی که تصویر ندارند با آیکون نوع مرکز نمایش داده می‌شوند.":
+    "Facilities without a photo use their type icon.",
+  "دارای تصویر": "Has photo",
+  "بدون تصویر": "No photo",
+  "مرکز درمانی ثبت نشده است": "No facility registered",
+  "پس از افزودن مراکز، تصویر آن‌ها را از همین صفحه تنظیم کنید.":
+    "Once facilities exist, set their photos here.",
+  "نشانی تصویر باید یک لینک https معتبر باشد.":
+    "The image URL must be a valid http(s) link.",
+  "ذخیره تصویر انجام نشد. دوباره تلاش کنید.":
+    "Saving the image failed. Try again.",
+  "تصویر پروفایل {name} ذخیره شد.": "Profile photo for {name} saved.",
+  "تصویر پروفایل {name} برداشته شد.": "Profile photo for {name} removed.",
+  "مرکز درمانی انتخاب‌شده معتبر نیست.": "The selected facility is invalid.",
+  "مرکز درمانی پیدا نشد.": "Facility not found.",
+  "تصویر {name} ذخیره شد.": "Photo for {name} saved.",
 };

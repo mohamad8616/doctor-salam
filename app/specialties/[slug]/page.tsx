@@ -55,7 +55,7 @@ export default async function SpecialtyPage({ params }: PageProps) {
       bio: true,
       licenseId: true,
       verified: true,
-      user: { select: { name: true } },
+      user: { select: { name: true, image: true } },
       facilities: {
         orderBy: { facility: { name: "asc" } },
         select: {

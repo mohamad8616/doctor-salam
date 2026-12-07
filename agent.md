@@ -943,6 +943,118 @@ The dashboard header already had this treatment.
 Not verified: the new background was not looked at in a screenshot, so light/dark contrast is
 unreviewed; `pnpm build` was not run.
 
+## Step 20 — Health blog behind the footer categories
+
+**Problem.** The footer's health-category column linked to `/categories/…` routes that never
+existed, and the `Blog` model in the schema was unused.
+
+**Schema.** New `BlogCategory` (`name`, `slug`, `icon`, `description`, unique name/slug) and an
+extended `Blog`: required unique `slug`, `excerpt`, `readingMinutes`, optional `categoryId`
+(`onDelete: SetNull`) and indexes on `categoryId` and `(published, createdAt)`. Migration
+`20261205140000_add_health_blog` only altered the empty `Blog` table, so `slug` could be
+non-null from the start.
+
+**Data.** `prisma/blog-data.ts` holds the eight categories and 24 Persian articles (three per
+category, 3–6 minute reads). The seed upserts categories by slug and articles by slug, assigns
+`doctorId` round-robin over existing profiles and staggers `createdAt` so newest-first order is
+real. With no doctors it still seeds categories and logs that posts were skipped.
+
+**Pages.** `lib/blog.ts` selects published posts only. `/blog` shows the category grid with
+counts plus all articles, `/blog/category/[slug]` filters, `/blog/[slug]` renders the article
+(paragraph blocks, `## ` heading support, author card, booking link). Empty categories and an
+empty blog get a `StatusPage` explanation instead of a blank grid.
+
+**Footer.** `HEALTH_CATEGORIES` was deleted from `footer.constants.tsx`; the list was already
+fetched in `app/layout.tsx`, which now queries `blogCategory` too and passes
+`healthCategories` through `Footer` to `TopGrid`, linking to `/blog/category/<slug>` with a
+«مشاهده همه مقالات» button. The useful-links «مقالات سلامت» entry now points to `/blog`
+instead of the dead `/articles`.
+
+**Icons.** The blog stores icon keys; five (`apple`, `running`, `users`, `venus`, `mars`) were
+added to `lib/specialty-icons.tsx` so one registry serves categories and blog categories.
+ESLint's `react-hooks/static-components` rejects `const Icon = registry(name)` in a render body,
+so `components/category-icon.tsx` wraps it in `createElement`.
+
+| Check | Result |
+| --- | --- |
+| `prisma migrate deploy` + seed | migration applied; 8 categories, 24 posts |
+| `/`, `/blog`, `/blog/category/nutrition`, `/blog/balanced-plate`, `/specialties` | 200 |
+| footer categories | render `/blog/category/nutrition`, `/fitness`, `/mental-health` links |
+| article page | title and «رزرو نوبت» rendered from the database row |
+| `npx tsc --noEmit` | only the pre-existing jest-dom errors |
+| `npx eslint app components lib prisma` | exit 0 |
+
+Not verified: no visual review of the blog cards or article typography; `pnpm build` and the
+en/ckb article-page rendering were not checked in a browser. There is no authoring UI yet —
+articles are created by the seed or directly in the database.
+
+## Step 21 — Blog admin, media library and entity photos
+
+**Schema.** New `MediaFolder` (name/slug/description, unique slug) and `MediaFile` (name,
+url, pathname, contentType, size, alt, folder, uploader, indexes on folder+createdAt).
+`Blog` gained `coverImage`, `Facility` gained `image`; `User.image` (better-auth) is the
+profile photo. Migration `20261205160000_add_media_library` applied.
+
+**Media storage.** `lib/media.ts` is pure and tested: allowed types (JPEG/PNG/WebP/GIF/SVG),
+5 MB cap, folder-slug normalisation, safe file names, `media/<folder>/<key>-<file>` paths,
+sort parsing and byte formatting. `lib/storage.ts` wraps `@vercel/blob` and reads
+`BLOB_READ_WRITE_TOKEN` lazily; without it uploads return 503 and the UI shows a notice
+instead of breaking. Uploads go through `POST /api/admin/media` (admin session, validation
+before the Blob call), metadata in Postgres.
+
+**Admin.** `/admin/media` has folder chips with counts, multi-file uploader, folder creation,
+per-file preview/alt/copy/delete and a sort selector (newest, oldest, name A–Z/Z–A, size).
+`/admin/blog` filters published/draft and sorts by newest/oldest/title/status; new and edit
+pages share `BlogPostForm` (title, slug, category, doctor author, reading time, summary,
+cover image, body, published) backed by `lib/blog-actions.ts` (unique slug via
+`nextAvailableSlug`). `/admin/facilities` sets facility photos; `/admin/doctors` and
+`/admin/patients` set user photos. Sidebar gained blog, media and facility entries.
+
+**Photos.** `EntityPhoto` renders an avatar with a themed icon fallback (Radix swaps to it if
+the image fails). Doctor cards, facility cards, admin lists and the dashboard header use it;
+`facilityIcon(type)` maps hospital/clinic/pharmacy/lab/paraclinic to distinct icons. Public
+blog cards and article pages render covers when set.
+
+**Content.** Four more articles (back pain, child vaccines, women's annual tests, sleep
+checklist) bring the seed to 28; four default media folders are seeded.
+
+**Tests.** Jest was replaced by Vitest (`vitest.config.ts`, `tests/setup.ts`, jest-dom
+matchers, jsdom docblock for component tests). 36 tests over media rules, blog sorting and
+slugs, seed integrity, en/ckb parity/placeholders, photo fallback and Button/Card.
+
+| Check | Result |
+| --- | --- |
+| migration + seed | 11 migrations applied; 28 posts, 4 folders |
+| `npx tsc --noEmit` | exit 0 |
+| `npx eslint app components lib prisma tests vitest.config.ts` | exit 0 |
+| `npx vitest run` | 7 files, 36 tests passed |
+| `/blog`, `/admin/blog`, `/admin/blog/new`, `/admin/blog/[id]/edit`, `/admin/media`, `/admin/facilities`, `/admin/doctors`, `/admin/patients` | 200 with an admin session; signed-out request carries the login redirect |
+| upload API without token | `503 {code:"BLOB_NOT_CONFIGURED"}` with the env name |
+
+Not verified: no real Blob upload (no token yet), so the upload → preview → delete path is
+untested end to end; photo server actions were not submitted in a browser; admin and blog
+screens were not visually reviewed.
+
+## Step 22 — «مشاهده در سایت» links in the admin panel
+
+Admin lists and the blog editor now open the matching public page in a new tab through
+`components/dashboard/ViewOnSiteLink.tsx`: a published blog row/editor → `/blog/<slug>`, a
+doctor → `/specialties/<category slug>` (or `/find/specialists` when uncategorised), a
+specialty category → `/specialties/<slug>`, and a facility → `/find/<section>#<slug>`. Public
+facility cards gained `id={facility.slug}` and `scroll-mt-24`, so the anchor lands on the
+right card. Draft articles show no link because `/blog/<slug>` 404s until publication; the
+label is translated («مشاهده در سایت» → “View on site” / “بینین لە ماڵپەڕ”).
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` | exit 0 |
+| `npx eslint components/dashboard app lib/i18n/messages` | exit 0 |
+| `npx vitest run` | 7 files, 36 tests passed |
+| admin pages with a session | link rendered per item on `/admin/blog`, `/admin/doctors`, `/admin/facilities`, `/admin/categories`; blog edit page links its own article |
+| public facility anchor | `id="<facility slug>"` present on `/find/hospitals` |
+
+Not verified: the links were rendered and inspected in the HTML, not clicked in a browser.
+
 ## Still open (not fixed, for whoever picks this up)
 
 - `pnpm test` cannot run: there is no `jest.config.*` and no setup file registering
