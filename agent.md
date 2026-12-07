@@ -1163,6 +1163,50 @@ and Next picks a random port.
 Not verified: the slider was not dragged or clicked in a browser (only its markup was
 fetched), so the RTL arrow direction and the disabled states are untested in practice.
 
+## Step 26 — Review slider: dots below, drag and autoplay
+
+Step 25's arrow buttons in the header were replaced by a row of dot controls centered
+**below** the track. Everything is driven by DOM measurements of the track, so it adapts to
+the 1/2/3-cards-per-row layout without breakpoints in JS:
+
+- `measure()` returns `step` (first card's width + `columnGap`) and `max`
+  (`scrollWidth - clientWidth`); positions are read as `Math.abs(track.scrollLeft)` because
+  RTL tracks report negative offsets. The dot count is `round(max / step) + 1`, the active
+  dot `round(position / step)`, clamped, and dots are only rendered when there is more than
+  one position. Everything is measured client-side (after paint + `ResizeObserver`), so the
+  server HTML of the section has no dots until hydration.
+- `goTo(index)` turns a dot index into pixels — `target = index * step`, clamped to `max` —
+  and writes `-target` in RTL, `target` in LTR, always with `behavior: "smooth"`. (The first
+  draft clamped the *index* instead of the pixel target, so every move scrolled to 1px and the
+  slider looked frozen; caught in the browser and fixed.)
+- **Autoplay**: `setInterval(advance, 3000)` — one card per tick, wrapping to the first
+  position at the end, with no hover pause (the slider keeps moving permanently). It skips a
+  tick while the user is dragging or while the tab is hidden. It runs in an effect keyed on
+  `items.length` and clears on unmount.
+- **Touch screens** scroll natively (`touch-pan-x` + `snap-mandatory`). **Mice/touchpads** can
+  drag: `pointerdown` records the start, a move past 5px captures the pointer, disables
+  `scroll-snap-type` and writes `scrollLeft` (`start + delta` in RTL, `start - delta` in
+  LTR); on release the snap type is restored and the track snaps to the nearest card. A
+  capture-phase `click` handler swallows the click that ends on a card so a drag never
+  follows a «مراجعه به …» link. `pointerType !== "mouse"` is ignored so touch keeps its
+  native momentum scrolling.
+
+One new key («رفتن به نظر {index}») was added to `en` and `ckb` for the dot labels; the
+unused «بعدی»/«قبلی» keys stay in place. The header now only holds the title and the count.
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` | exit 0 |
+| `npx eslint` (slider + both dictionaries) | exit 0 |
+| `npx vitest run` | 7 files, 36 tests passed |
+| `/` (fa) | 200, `snap-x … touch-pan-x` track present, no «بعدی»/«قبلی» buttons in the HTML |
+| Browser (`/`, `dir=rtl`) | 6 dots centered below the track; autoplay stepped 0 → 416 → 832 … (negative offsets in RTL), dot index followed, and the last dot wrapped back to the first; clicking dot 5 jumped to 2081 |
+| Browser drag (synthetic pointer, mouse) | mid-drag `scrollLeft` 300 with `snap-type: none`, released to 416 (nearest card); same in RTL with the sign flipped |
+
+Not verified: a real touch-screen swipe, a real touchpad gesture and a real mouse drag were
+not performed — the drag path was exercised with synthetic pointer events and native touch
+scrolling is left entirely to the browser (`touch-pan-x`).
+
 ## Still open (not fixed, for whoever picks this up)
 
 - `pnpm test` cannot run: there is no `jest.config.*` and no setup file registering

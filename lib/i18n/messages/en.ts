@@ -83,6 +83,7 @@ export const en: Record<string, string> = {
   "امتیاز {rating} از ۵": "Rated {rating} out of 5",
   "بعدی": "Next",
   "قبلی": "Previous",
+  "رفتن به نظر {index}": "Go to review {index}",
 
   // ---------- About ----------
   "درباره سیستم": "About the system",
