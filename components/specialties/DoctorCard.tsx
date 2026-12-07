@@ -83,7 +83,7 @@ export const DoctorCard = ({
                   />
                   {section ? (
                     <Link
-                      href={`/find/${section.slug}`}
+                      href={`/find/${section.slug}/${facility.slug}`}
                       className="text-primary hover:underline"
                     >
                       {facility.name}

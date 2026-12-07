@@ -1055,6 +1055,41 @@ label is translated («مشاهده در سایت» → “View on site” / “
 
 Not verified: the links were rendered and inspected in the HTML, not clicked in a browser.
 
+## Step 23 — One page per facility, with its specialists
+
+`/find/hospitals` (and the other facility sections) used to expand every centre into a list
+of its doctors inside the card. The cards are now summaries — photo, name, verified badge,
+city/address, description, doctor count and phone — with a «مشاهده جزئیات و پزشکان» button to
+the centre's own page.
+
+New route `app/find/[category]/[slug]/page.tsx` looks the facility up by `slug` **or** its
+name (the segment is `decodeURIComponent`-ed defensively, so
+`/find/hospitals/بیمارستان%20امام%20خمینی` works) and by the section's `facilityType`, so a
+hospital slug under `/find/labs` shows the not-found page. It shows the full
+profile and every `DoctorFacility` row of that centre as `DoctorCard`s, each with its
+«رزرو نوبت» link (`/patient/book?doctor=<id>`). The doctors' nested `facilities` query is
+restricted to the current centre, so their «فعالیت در» link points back to this page.
+
+The facility query on the list page dropped the doctor include and uses
+`_count: { select: { doctors: true } }` for the count. `components/specialties/DoctorCard.tsx`
+and the admin «مشاهده در سایت» link for facilities now target `/find/<section>/<slug>` instead
+of the `#<slug>` anchor (the anchor is still on the cards). Five keys were added to `en`/`ckb`:
+«مشاهده جزئیات و پزشکان», «پزشکان این مرکز و رزرو نوبت در {name}»,
+«پزشک مورد نظر را انتخاب کنید و نوبت خود را در {name} رزرو کنید.»,
+«در حال حاضر پزشکی در این مرکز ثبت نشده است.» and «مرکز درمانی پیدا نشد».
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` | see the run below |
+| `npx eslint app components lib` | exit 0 |
+| `npx vitest run` | 7 files, 36 tests passed |
+| `/find/hospitals` | 200, 17 «مشاهده جزئیات و پزشکان» buttons, 6 `/find/hospitals/<slug>` links, no inline doctor list |
+| `/find/hospitals/imam-khomeini-hospital` | 200, «بیمارستان امام خمینی», 11 `doctor=` booking links |
+| `/find/hospitals/%D8%A8%DB%8C…` (Persian name) | 200, same page via the name lookup |
+| `/find/labs/imam-khomeini-hospital` | «مرکز درمانی پیدا نشد» (type mismatch) |
+
+Not verified: the pages were fetched, not clicked through in a browser.
+
 ## Still open (not fixed, for whoever picks this up)
 
 - `pnpm test` cannot run: there is no `jest.config.*` and no setup file registering

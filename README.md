@@ -24,7 +24,7 @@ status badges, dates and page metadata switch together.
 - Doctor, patient and facility photos with icon fallbacks when no image is set.
 - Every admin record has a «مشاهده در سایت» link straight to its public page: a published
   article to `/blog/<slug>`, a doctor to `/specialties/<slug>`, a specialty to the same page,
-  and a facility to `/find/<section>#<slug>`.
+  and a facility to `/find/<section>/<slug>`.
 - Every dashboard has a «بازگشت به صفحه اصلی» button back to the public site.
 - Light/dark theme, Persian typography (`Vazirmatn`), responsive navbar and sidebar.
 
@@ -537,11 +537,15 @@ the normal sign-in form:
   (`/specialties/<slug>`, e.g. `/specialties/cardiology`), which the footer tiles open and
   where each doctor has a «رزرو نوبت» link. `/find/specialists` shows the same roster, and
   `/find/hospitals`, `/find/clinics`, `/find/pharmacies`, `/find/labs` and
-  `/find/paraclinics` list the seeded facilities (name, city, address, phone, verified badge).
+  `/find/paraclinics` list the seeded facilities as summary cards (name, city, address,
+  phone, verified badge, doctor count) with a «مشاهده جزئیات و پزشکان» button.
+- Each facility has its own page at `/find/<section>/<slug>` (e.g.
+  `/find/hospitals/شمس`) with its full details, phone, every specialist who works there and
+  a «رزرو نوبت» button per doctor.
 - **158 doctor–facility links** (`doctor_facility`): every one of the 65 doctors practises in
   one hospital *and* one clinic (about 10–11 doctors per centre), and every fourth doctor also
-  collaborates with an imaging centre or a lab. Facility cards list their doctors with a
-  booking link, and doctor cards list the centres they work at.
+  collaborates with an imaging centre or a lab. Doctor cards list the centres they work at and
+  link to each centre's page.
 
 ## Deployment
 

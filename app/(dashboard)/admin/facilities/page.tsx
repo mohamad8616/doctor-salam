@@ -67,7 +67,7 @@ export default async function AdminFacilitiesPage() {
                       <ViewOnSiteLink
                         href={
                           section
-                            ? `/find/${section.slug}#${facility.slug}`
+                            ? `/find/${section.slug}/${facility.slug}`
                             : "/find"
                         }
                         label={t("مشاهده در سایت")}

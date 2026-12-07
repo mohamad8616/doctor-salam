@@ -585,6 +585,14 @@ export const en: Record<string, string> = {
     "Pick a specialty to see its doctors.",
   "فعالیت در": "Works at",
   "پزشکان این مرکز": "Doctors at this facility",
+  "مشاهده جزئیات و پزشکان": "View details and doctors",
+  "پزشکان این مرکز و رزرو نوبت در {name}":
+    "The doctors at this facility and booking an appointment at {name}",
+  "پزشک مورد نظر را انتخاب کنید و نوبت خود را در {name} رزرو کنید.":
+    "Choose a doctor and book your appointment at {name}.",
+  "در حال حاضر پزشکی در این مرکز ثبت نشده است.":
+    "No doctor is registered at this facility yet.",
+  "مرکز درمانی پیدا نشد": "Facility not found",
   "لینک‌های مفید": "Useful links",
   "عضویت در خبرنامه": "Join the newsletter",
   "جدیدترین مقالات و اخبار سلامت را دریافت کنید":

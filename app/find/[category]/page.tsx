@@ -26,6 +26,7 @@ type PageProps = {
   params: Promise<{ category: string }>;
 };
 
+
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
@@ -161,22 +162,7 @@ export default async function FindCategoryPage({ params }: PageProps) {
   const facilities = await prisma.facility.findMany({
     where: { type: found.facilityType },
     orderBy: [{ city: "asc" }, { name: "asc" }],
-    include: {
-      doctors: {
-        orderBy: { doctor: { user: { name: "asc" } } },
-        select: {
-          id: true,
-          role: true,
-          doctor: {
-            select: {
-              id: true,
-              specialty: true,
-              user: { select: { name: true } },
-            },
-          },
-        },
-      },
-    },
+    include: { _count: { select: { doctors: true } } },
   });
 
   if (facilities.length === 0) {
@@ -261,44 +247,30 @@ export default async function FindCategoryPage({ params }: PageProps) {
                     {facility.description}
                   </p>
                 )}
-                {facility.doctors.length > 0 && (
-                  <div className="space-y-2 border-t pt-3">
-                    <p className="text-sm font-medium">
-                      {t("پزشکان این مرکز")}
-                    </p>
-                    <ul className="space-y-1.5">
-                      {facility.doctors.map((entry) => (
-                        <li
-                          key={entry.id}
-                          className="flex flex-wrap items-baseline gap-x-2 text-sm"
-                        >
-                          <Link
-                            href={`/patient/book?doctor=${entry.doctor.id}`}
-                            className="font-medium text-primary hover:underline"
-                          >
-                            {entry.doctor.user.name}
-                          </Link>
-                          <span className="text-xs text-muted-foreground">
-                            {entry.doctor.specialty}
-                            {entry.role ? ` — ${entry.role}` : ""}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                {facility._count.doctors > 0 && (
+                  <p className="flex items-center gap-1.5 border-t pt-3 text-sm text-muted-foreground">
+                    <Users className="h-4 w-4" aria-hidden="true" />
+                    {t("{count} پزشک", { count: facility._count.doctors })}
+                  </p>
                 )}
               </CardHeader>
 
-              {facility.phone && (
-                <CardContent>
+              <CardContent className="space-y-2">
+                <Button asChild className="w-full">
+                  <Link href={`/find/${category}/${facility.slug}`}>
+                    <Stethoscope className="me-2 h-4 w-4" aria-hidden="true" />
+                    {t("مشاهده جزئیات و پزشکان")}
+                  </Link>
+                </Button>
+                {facility.phone && (
                   <Button asChild variant="outline" className="w-full">
                     <a href={`tel:${facility.phone}`} dir="ltr">
                       <Phone className="me-2 h-4 w-4" aria-hidden="true" />
                       {facility.phone}
                     </a>
                   </Button>
-                </CardContent>
-              )}
+                )}
+              </CardContent>
             </Card>
           ))}
         </div>
