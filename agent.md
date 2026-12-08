@@ -1488,6 +1488,16 @@ questions (بیماران / پزشکان / عمومی) with an underlined active
 (plus icon rotates to a cross, open row gets the muted background and the answer). Data comes
 from `lib/faqs.ts#getPublishedFaqs()`.
 
+Opening and closing is animated: the answer sits in a `grid` whose row goes `0fr → 1fr` with an
+opacity fade (300ms, `overflow-hidden` wrapper, `motion-reduce` disables it), so no height is
+measured in JavaScript and the content stays in the HTML for search engines. The plus icon
+transitions its rotation, border, background and colour, and closed rows get a hover tint.
+
+Switching audience tabs remounts the list (`key={active.audience}`) so it replays `animate-faq-in`
+(`--animate-faq-in: faq-in 0.3s var(--ease-soft)`, a 6px rise + fade added to `app/globals.css`),
+opens the first question of the new tab, and the tab buttons and accordion headers are
+`cursor-pointer` with `motion-reduce` fallbacks.
+
 **Admin** — `/admin/faqs` («سوالات متداول», sidebar entry): create form (question, answer,
 audience, order, published) plus the existing-questions list with «ویرایش» (dialog,
 `components/dashboard/FaqForms.tsx`) and «حذف». Server actions live in `lib/faq-actions.ts`

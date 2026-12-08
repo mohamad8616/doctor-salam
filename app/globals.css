@@ -84,6 +84,19 @@
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --animate-fade-in: fade-in 0.4s ease-out both;
   --animate-fade-up: fade-up 0.55s var(--ease-soft) both;
+  /* Quick rise for panels swapped in place, e.g. the FAQ audience tabs. */
+  --animate-faq-in: faq-in 0.3s var(--ease-soft) both;
+
+  @keyframes faq-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 
   @keyframes fade-in {
     from {

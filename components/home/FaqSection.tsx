@@ -59,9 +59,14 @@ export const FaqSection = ({ items }: { items: FaqItem[] }) => {
               type="button"
               role="tab"
               aria-selected={active.audience === group.audience}
-              onClick={() => setTab(group.audience)}
+              onClick={() => {
+                setTab(group.audience);
+                // Swap the panel from its first question, so a tab never opens
+                // with everything collapsed.
+                setOpenId(group.items[0]?.id ?? null);
+              }}
               className={cn(
-                "-mb-px border-b-2 pb-3 text-sm font-medium transition-colors",
+                "-mb-px cursor-pointer border-b-2 pb-3 text-sm font-medium transition-colors",
                 active.audience === group.audience
                   ? "border-primary text-primary"
                   : "border-transparent text-muted-foreground hover:text-foreground"
@@ -72,7 +77,11 @@ export const FaqSection = ({ items }: { items: FaqItem[] }) => {
           ))}
         </div>
 
-        <ul className="space-y-3">
+        {/* Remounting on `active.audience` replays the rise animation. */}
+        <ul
+          key={active.audience}
+          className="animate-faq-in space-y-3 motion-reduce:animate-none"
+        >
           {active.items.map((item) => {
             const isOpen = openId === item.id;
             return (
@@ -86,13 +95,18 @@ export const FaqSection = ({ items }: { items: FaqItem[] }) => {
                 <button
                   type="button"
                   aria-expanded={isOpen}
+                  aria-controls={`faq-answer-${item.id}`}
                   onClick={() => setOpenId(isOpen ? null : item.id)}
-                  className="flex w-full items-start gap-3 px-5 py-4 text-start"
+                  className={cn(
+                    "flex w-full cursor-pointer items-start gap-3 px-5 py-4 text-start transition-colors duration-200",
+                    !isOpen && "hover:bg-muted/40"
+                  )}
                 >
                   <span
                     className={cn(
-                      "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-muted-foreground transition-transform duration-200",
-                      isOpen && "rotate-45 border-primary text-primary"
+                      "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-muted-foreground transition-[transform,color,border-color,background-color] duration-300 ease-out",
+                      isOpen &&
+                        "rotate-45 border-primary bg-primary/10 text-primary"
                     )}
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -101,11 +115,29 @@ export const FaqSection = ({ items }: { items: FaqItem[] }) => {
                     {item.question}
                   </span>
                 </button>
-                {isOpen && (
-                  <p className="px-5 pb-5 ps-14 text-sm leading-7 text-muted-foreground">
-                    {item.answer}
-                  </p>
-                )}
+
+                {/**
+                 * Height animation without measuring: the grid row goes from
+                 * `0fr` to `1fr`, so the answer slides open/closes while the
+                 * inner wrapper clips it. `motion-reduce` keeps it instant for
+                 * visitors who asked for less motion.
+                 */}
+                <div
+                  id={`faq-answer-${item.id}`}
+                  aria-hidden={!isOpen}
+                  className={cn(
+                    "grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none",
+                    isOpen
+                      ? "grid-rows-[1fr] opacity-100"
+                      : "grid-rows-[0fr] opacity-0"
+                  )}
+                >
+                  <div className="overflow-hidden">
+                    <p className="px-5 pb-5 ps-14 text-sm leading-7 text-muted-foreground">
+                      {item.answer}
+                    </p>
+                  </div>
+                </div>
               </li>
             );
           })}
