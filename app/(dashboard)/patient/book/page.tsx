@@ -1,7 +1,9 @@
-import { BookingForm } from "@/components/dashboard/BookingForm";
+import { BookingWizard } from "@/components/patient/BookingWizard";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { getSession } from "@/lib/actions";
+import { loadDoctorAvailability } from "@/lib/booking-actions";
+import { addDays, dayKey, startOfWeek } from "@/lib/booking-slots";
 import { getI18n } from "@/lib/i18n/server";
 import { prisma } from "@/prisma/prisma";
 import { Home } from "lucide-react";
@@ -13,15 +15,42 @@ export default async function PatientBookPage({
   searchParams: Promise<{ doctor?: string }>;
 }) {
   const { doctor: requestedDoctorId } = await searchParams;
-  const doctors = await prisma.doctorProfile.findMany({
-    orderBy: { user: { name: "asc" } },
-    select: {
-      id: true,
-      specialty: true,
-      user: { select: { name: true } },
-    },
-  });
-  const { t } = await getI18n();
+  const [doctors, session, { t }] = await Promise.all([
+    prisma.doctorProfile.findMany({
+      orderBy: { user: { name: "asc" } },
+      select: {
+        id: true,
+        specialty: true,
+        user: { select: { name: true } },
+        facilities: {
+          orderBy: { facility: { name: "asc" } },
+          take: 1,
+          select: { facility: { select: { city: true } } },
+        },
+      },
+    }),
+    getSession(),
+    getI18n(),
+  ]);
+
+  const selectedDoctorId =
+    doctors.find((doctor) => doctor.id === requestedDoctorId)?.id ??
+    doctors[0]?.id;
+
+  // The wizard opens on the current week, so hand it the first week's busy
+  // slots with the page and let it fetch only when the patient changes week or
+  // doctor.
+  const now = new Date();
+  const weekStart = startOfWeek(now);
+  const initialBooked = selectedDoctorId
+    ? (
+        await loadDoctorAvailability({
+          doctorId: selectedDoctorId,
+          from: weekStart.toISOString(),
+          to: addDays(weekStart, 7).toISOString(),
+        })
+      ).booked
+    : [];
 
   return (
     <div className="space-y-6">
@@ -38,30 +67,19 @@ export default async function PatientBookPage({
         }
       />
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">{t("فرم درخواست نوبت")}</CardTitle>
-          <CardDescription>
-            {t(
-              "درخواست شما با وضعیت «در انتظار تایید» ثبت می‌شود و پزشک آن را می‌پذیرد."
-            )}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <BookingForm
-            defaultDoctorId={
-              doctors.some((doctor) => doctor.id === requestedDoctorId)
-                ? requestedDoctorId
-                : undefined
-            }
-            doctors={doctors.map((doctor) => ({
-              id: doctor.id,
-              name: doctor.user.name,
-              specialty: doctor.specialty,
-            }))}
-          />
-        </CardContent>
-      </Card>
+      <BookingWizard
+        patientName={session?.session?.user.name ?? ""}
+        nowIso={now.toISOString()}
+        initialWeekKey={dayKey(weekStart)}
+        initialBooked={initialBooked}
+        defaultDoctorId={selectedDoctorId}
+        doctors={doctors.map((doctor) => ({
+          id: doctor.id,
+          name: doctor.user.name,
+          specialty: doctor.specialty,
+          city: doctor.facilities[0]?.facility.city ?? null,
+        }))}
+      />
     </div>
   );
 }

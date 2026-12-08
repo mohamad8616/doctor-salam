@@ -126,6 +126,11 @@ model Appointment {
   status      AppointmentStatus @default(PENDING)
   reason      String?
 
+  // Contact details captured by the booking wizard, so the doctor can call the
+  // patient about a pending appointment.
+  patientName  String?
+  patientPhone String?
+
   prescriptions Prescription[]
 
   createdAt   DateTime @default(now())

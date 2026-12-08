@@ -55,10 +55,17 @@ export default async function DoctorAppointmentsPage() {
                   className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="space-y-1 text-sm">
-                    <p className="font-medium">{appointment.patient.name}</p>
+                    <p className="font-medium">
+                      {appointment.patientName ?? appointment.patient.name}
+                    </p>
                     <p className="text-muted-foreground" dir="ltr">
                       {appointment.patient.email}
                     </p>
+                    {appointment.patientPhone && (
+                      <p className="text-muted-foreground" dir="ltr">
+                        {appointment.patientPhone}
+                      </p>
+                    )}
                     <p>{formatDateTime(appointment.scheduledAt, locale)}</p>
                     {appointment.reason && (
                       <p className="text-muted-foreground">

@@ -1557,6 +1557,63 @@ Not verified: saving a band or uploading its photo through the dialog — the Fr
 minimised, so React click handlers were inactive. The form is the same `useActionState` pattern as
 the FAQ/category dialogs, and the actions themselves were not executed.
 
+## Step 36 — Booking wizard: date strip, real slots, 3 steps
+
+`/patient/book` used to be one form with a `datetime-local` input. It is now the three-step flow:
+«انتخاب زمان» → «اطلاعات کاربر» → «بررسی و تایید».
+
+**Slot model** — `lib/booking-slots.ts` (pure, shared by client and server): 20-minute visits in
+three windows (صبح ۰۹:۰۰–۱۲:۲۰, بعدازظهر ۱۴:۰۰–۱۸:۴۰, شب ۱۹:۰۰–۲۱:۲۰), helpers for local
+`YYYY-MM-DD` keys, Saturday-first weeks (`startOfWeek`), `slotsOfDay`, `isSlotPast`, and
+`BOOKING_HORIZON_DAYS = 56` (eight weeks, the furthest week the strip opens).
+
+**Availability** — `lib/booking-actions.ts#loadDoctorAvailability({doctorId, from, to})` returns
+the ISO instants of `PENDING`/`CONFIRMED` appointments in the range (refuses ranges over 63
+days). The page passes the first week's bookings with the HTML, so changing week or doctor is
+the only round trip; `components/patient/BookingWizard.tsx` keeps a request counter so a slow
+response cannot overwrite a newer week.
+
+**UI** — a step bar, `lg:grid-cols-[1fr_20rem]`: the calendar card (week arrows, seven day tiles
+with «{count} نوبت خالی» / «بدون نوبت», then the slot grid grouped by window) and a sticky doctor
+card (doctor `<select>`, the chosen day/time, «ادامه» / «ثبت نهایی نوبت»). Past days, past slots
+and taken slots disappear; the week opens on its first day that still has a free slot. Step two
+collects full name (prefilled from the account) and a mobile number (Persian digits are
+normalised), plus the optional complaint; step three reviews everything and submits.
+
+**Schema** — migration `20261208200000_add_appointment_contact` adds `patientName` and
+`patientPhone` to `Appointment`, because the wizard's contact step must actually reach the
+doctor. `bookingSchema` requires both (`/^09\d{9}$/` after digit normalisation) and the doctor and
+admin appointment lists print the phone.
+
+**Helpers** — `lib/digits.ts` (`toLatinDigits`, `toPersianDigits`) and `lib/date-format.ts`
+(cached `Intl` formatters for weekday, day, month+year, `HH:mm`, week ranges and locale numbers,
+so Persian keeps the Jalali calendar and ۱۲۳۴ digits). New Persian strings got `en`/`ckb`
+translations; `SLOT_WINDOWS` labels are Persian keys, so they translate too.
+
+**Timezone gotcha (fixed during this step)** — formatting an *instant* on the server and the
+client prints different days (the server formats in UTC, the browser in the visitor's zone), which
+showed up as a React hydration error. Labels are therefore built from a civil day key
+(`"2026-12-05"` read as UTC midnight) and slot times from the slot's own hour/minute numbers;
+only `scheduledAt` is an instant. `initialWeekKey` travels as a day key for the same reason.
+
+| Check | Result |
+| --- | --- |
+| `npx prisma migrate deploy` + `npx prisma generate` | applied, client regenerated |
+| `npx tsc --noEmit` / `npx eslint app components lib prisma` | exit 0 / exit 0 |
+| `npx vitest run` | 7 files, 36 tests passed |
+| Console after the day-key fix (fresh load and client navigation) | no hydration error, no thrown error |
+| Booking end to end (patient session, 1280px) | slot ۱۴:۲۰ → «ادامه» → name + `09123456789` → review → submit; success card «درخواست نوبت با Doctor ثبت شد…» |
+| Row in Postgres | `scheduledAt 2026-12-08T10:50:00Z`, `patientName`, `patientPhone`, status `PENDING` |
+| Reload `/patient/book` | ۱۴:۲۰ gone, the day badge dropped ۲۱ → ۲۰ نوبت خالی |
+| «هفته بعد» / doctor select | next week and another doctor both refetched availability (morning window appears) |
+
+The two test appointments (and the demo patient `patient@gmail.com` / `patient123`) were created
+during verification; the appointments were deleted afterwards, the patient account was kept so the
+flow can be tried again.
+
+Not verified: mobile widths — the window's viewport was 1280px; a 319px viewport squeezed the
+grid until the tab was resized.
+
 ## Still open (not fixed, for whoever picks this up)
 
 - `pnpm test` cannot run: there is no `jest.config.*` and no setup file registering

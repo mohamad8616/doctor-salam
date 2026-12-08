@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { toLatinDigits } from "./digits";
 
 const emailField = z.email("ایمیل معتبر نیست").max(254, "ایمیل بیش از حد طولانی است");
 
@@ -99,12 +100,27 @@ export const categorySchema = z.object({
     .optional(),
 });
 
-// Patient: book an appointment. `scheduledAt` comes from a datetime-local input.
+// Patient: book an appointment. `scheduledAt` is the ISO instant of a slot the
+// wizard offers, and the contact fields let the doctor reach the patient.
 export const bookingSchema = z.object({
   doctorId: z.string("لطفا پزشک را انتخاب کنید").min(1, "لطفا پزشک را انتخاب کنید"),
   scheduledAt: z
     .string("لطفا تاریخ و زمان نوبت را انتخاب کنید")
     .min(1, "لطفا تاریخ و زمان نوبت را انتخاب کنید"),
+  patientName: z
+    .string()
+    .trim()
+    .min(2, "نام و نام خانوادگی را کامل بنویسید")
+    .max(60, "نام حداکثر ۶۰ نویسه است"),
+  patientPhone: z
+    .string()
+    .min(1, "شماره موبایل را بنویسید")
+    // Digits typed on a Persian keyboard are stored as ASCII.
+    .transform((value) => toLatinDigits(value).replace(/\D/g, ""))
+    .refine(
+      (value) => /^09\d{9}$/.test(value),
+      "شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود"
+    ),
   reason: z
     .string()
     .trim()

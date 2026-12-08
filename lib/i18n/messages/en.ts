@@ -1037,4 +1037,44 @@ export const en: Record<string, string> = {
     "The section text can be at most 4000 characters.",
   "نشانی تصویر حداکثر ۵۰۰ نویسه است.":
     "The image URL can be at most 500 characters.",
+
+  // Booking wizard
+  "انتخاب زمان": "Choose a time",
+  "اطلاعات کاربر": "Your details",
+  "بررسی و تایید": "Review and confirm",
+  "صبح": "Morning",
+  "بعدازظهر": "Afternoon",
+  "شب": "Evening",
+  "هفته قبل": "Previous week",
+  "هفته بعد": "Next week",
+  "{count} نوبت خالی": "{count} open",
+  "بدون نوبت": "Fully booked",
+  "در حال دریافت ساعت‌های خالی…": "Loading open times…",
+  "برای این روز نوبت خالی نیست. روز دیگری را از نوار بالا انتخاب کنید.":
+    "No open slots on this day. Pick another day from the strip above.",
+  "اطلاعات شما": "Your details",
+  "شماره موبایل": "Mobile number",
+  "پزشک برای هماهنگی نوبت با این شماره تماس می‌گیرد.":
+    "The doctor calls this number to confirm the appointment.",
+  "شرح حال (اختیاری)": "Symptoms (optional)",
+  "علائم و مشکلی که برای پزشک مهم است را بنویسید.":
+    "Describe the symptoms that matter for the doctor.",
+  "بازگشت به انتخاب زمان": "Back to choosing a time",
+  "بررسی نوبت": "Review your appointment",
+  "زمان نوبت": "Appointment time",
+  "نام بیمار": "Patient name",
+  "شرح حال": "Symptoms",
+  "ویرایش اطلاعات": "Edit details",
+  "انتخاب نشده": "Not selected",
+  "ادامه": "Continue",
+  "ثبت نهایی نوبت": "Confirm appointment",
+  "رزرو برای حساب {name}": "Booking for {name}",
+  "نام و نام خانوادگی را کامل بنویسید.": "Enter your full name.",
+  "شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود.":
+    "The mobile number must be 11 digits and start with 09.",
+  "نام و نام خانوادگی را کامل بنویسید": "Enter your full name",
+  "نام حداکثر ۶۰ نویسه است": "The name can be at most 60 characters",
+  "شماره موبایل را بنویسید": "Enter your mobile number",
+  "شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود":
+    "The mobile number must be 11 digits and start with 09",
 };

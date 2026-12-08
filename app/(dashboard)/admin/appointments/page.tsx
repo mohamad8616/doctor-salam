@@ -51,7 +51,14 @@ export default async function AdminAppointmentsPage() {
                   className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="space-y-1 text-sm">
-                    <p className="font-medium">{appointment.patient.name}</p>
+                    <p className="font-medium">
+                      {appointment.patientName ?? appointment.patient.name}
+                    </p>
+                    {appointment.patientPhone && (
+                      <p className="text-muted-foreground" dir="ltr">
+                        {appointment.patientPhone}
+                      </p>
+                    )}
                     <p className="text-muted-foreground">
                       {t("پزشک:")} {appointment.doctor.user.name} —{" "}
                       {appointment.doctor.specialty}

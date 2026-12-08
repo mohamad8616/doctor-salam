@@ -92,6 +92,8 @@ export const bookAppointment = async (
         doctorId: doctor.id,
         scheduledAt,
         reason: parsed.data.reason,
+        patientName: parsed.data.patientName,
+        patientPhone: parsed.data.patientPhone,
       },
     });
   } catch (error) {

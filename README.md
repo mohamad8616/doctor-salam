@@ -79,6 +79,23 @@ another role's content. Every server action re-checks the session and role befor
 | Doctor | waiting requests, today's appointments, patient count, prescription count | accept a waiting patient, close a visit (`/doctor/patients`, `/doctor/appointments`), write a prescription (`/doctor/prescriptions`) |
 | Admin | doctor/patient/appointment/category counts, latest appointments | add a doctor with an initial password and specialty, promote a patient to doctor by picking a category, create/delete categories, review all appointments |
 
+### Booking flow (`/patient/book`)
+
+Three steps, all of them driven by real data:
+
+1. **انتخاب زمان** — a week strip (Saturday-first, Persian calendar) where each day shows how
+   many slots are still free, and a grid of 20-minute slots in three windows (صبح ۰۹:۰۰–۱۲:۲۰،
+   بعدازظهر ۱۴:۰۰–۱۸:۴۰، شب ۱۹:۰۰–۲۱:۲۰). Days and slots already taken by a `PENDING` or
+   `CONFIRMED` appointment, and anything in the past, are not offered. The doctor picker and the
+   chosen day/time sit in a sticky card; booking is open eight weeks ahead.
+2. **اطلاعات کاربر** — full name (prefilled from the account), mobile number (Persian digits
+   accepted) and an optional complaint.
+3. **بررسی و تایید** — a review of doctor, time, patient and phone, then «ثبت نهایی نوبت».
+
+The slot grid lives in `lib/booking-slots.ts` and is shared with
+`lib/booking-actions.ts#loadDoctorAvailability`, so the browser and the server agree on which
+instants exist; the doctor and admin lists show the patient's name and phone from the booking.
+
 Flow of an appointment: a patient books → status `PENDING` → the doctor accepts it →
 `CONFIRMED` → the doctor writes the prescription, which also closes the visit
 (`COMPLETED`). A doctor only ever sees the appointments whose `doctorId` is their own
@@ -175,7 +192,7 @@ Open http://localhost:3000.
 | `Blog` | doctor-authored article: unique `slug`, `excerpt`, `content`, optional `coverImage`, `readingMinutes`, optional `BlogCategory`, `published` |
 | `MediaFolder` | media library folder (blog, avatars, facilities, general, …), unique `slug` |
 | `MediaFile` | uploaded image metadata: `url`, `pathname`, type, size, alt text, folder, uploader |
-| `Appointment`    | patient ↔ doctor booking with `scheduledAt`, status, reason |
+| `Appointment`    | patient ↔ doctor booking with `scheduledAt`, status, reason, patient name and phone |
 | `Prescription`   | attached to an appointment: `diagnosis` + `notes` (medications and advice) |
 
 Role changes go through the transaction in `promoteToDoctor()` (`lib/admin-actions.ts`),
