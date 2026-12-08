@@ -220,6 +220,46 @@ const faqs: {
   },
 ];
 
+// Public /about page: the hero copy and the alternating text/photo bands. The
+// admin panel writes these rows; seeding gives the page real content on a
+// fresh database. Bands are matched by heading, so a re-run never duplicates.
+const aboutPage = {
+  title: "درباره ما",
+  subtitle: "سیستم نوبت‌دهی آنلاین، برای دسترسی آسان‌تر به خدمات درمانی",
+};
+
+const aboutSections: {
+  eyebrow: string;
+  heading: string;
+  body: string;
+  position: number;
+}[] = [
+  {
+    eyebrow: "درباره سیستم",
+    heading: "یک پلتفرم، همه مراکز درمانی",
+    position: 10,
+    body: "سیستم نوبت‌دهی آنلاین یک پلتفرم جامع برای رزرو نوبت در مراکز درمانی مختلف است. با استفاده از این سیستم می‌توانید به راحتی نوبت خود را در بیمارستان‌ها، کلینیک‌ها، مطب پزشکان، داروخانه‌ها، آزمایشگاه‌ها و مراکز پاراکلینیک رزرو کنید.\n\nاین سیستم با هدف تسهیل دسترسی به خدمات درمانی و کاهش زمان انتظار برای دریافت نوبت طراحی شده است.",
+  },
+  {
+    eyebrow: "چرا ما",
+    heading: "نوبت‌گیری بدون تماس تلفنی و انتظار",
+    position: 20,
+    body: "کافی است تخصص، نام پزشک یا نام مرکز درمانی را جستجو کنید؛ پروفایل پزشکان، مراکز فعالیت و نظر بیماران را مقایسه کنید و همان‌جا زمان مناسب خود را انتخاب کنید.\n\nنوبت شما بلافاصله ثبت می‌شود و وضعیت آن در پنل کاربری قابل پیگیری است؛ اگر برنامه‌تان تغییر کرد، تا پیش از زمان ویزیت می‌توانید نوبت را لغو یا جابه‌جا کنید.",
+  },
+  {
+    eyebrow: "برای پزشکان",
+    heading: "مدیریت نوبت‌ها در یک پنل ساده",
+    position: 30,
+    body: "پزشکان با تأیید مدارک، پروفایل تخصصی خود را در سایت می‌گیرند و از پنل شخصی، نوبت‌های بیماران را تأیید یا لغو می‌کنند، برای آن‌ها نسخه ثبت می‌کنند و مقاله‌های سلامت می‌نویسند.\n\nهمه این کارها در یک پنل انجام می‌شود تا وقت مطب صرف کارهای اداری نشود.",
+  },
+  {
+    eyebrow: "حریم خصوصی",
+    heading: "اطلاعات شما فقط برای خودتان و پزشک شما",
+    position: 40,
+    body: "اطلاعات حساب و سوابق نوبت‌ها فقط برای خودتان و پزشک مربوطه قابل مشاهده است. رمز عبور به‌صورت رمزنگاری‌شده ذخیره می‌شود و داده‌های پزشکی شما در اختیار دیگران قرار نمی‌گیرد.",
+  },
+];
+
 const facilities: {
   name: string;
   slug: string;
@@ -771,8 +811,32 @@ const main = async () => {
     });
   }
 
+  await prisma.aboutPage.upsert({
+    where: { id: "about" },
+    update: aboutPage,
+    create: { id: "about", ...aboutPage },
+  });
+
+  let aboutBands = 0;
+  for (const section of aboutSections) {
+    const existing = await prisma.aboutSection.findFirst({
+      where: { heading: section.heading },
+    });
+    if (existing) {
+      await prisma.aboutSection.update({
+        where: { id: existing.id },
+        data: { ...section, published: true },
+      });
+    } else {
+      await prisma.aboutSection.create({
+        data: { ...section, published: true },
+      });
+    }
+    aboutBands += 1;
+  }
+
   console.log(
-    `Seeded ${categories.length} categories, ${facilities.length} facilities, ${affiliations} doctor–facility links, ${blogCategories.length} blog categories, ${posts} blog posts, ${testimonials.length} testimonials, ${comments} comments, ${faqs.length} FAQs and ${DEFAULT_MEDIA_FOLDERS.length} media folders.`
+    `Seeded ${categories.length} categories, ${facilities.length} facilities, ${affiliations} doctor–facility links, ${blogCategories.length} blog categories, ${posts} blog posts, ${testimonials.length} testimonials, ${comments} comments, ${faqs.length} FAQs, ${aboutBands} about sections and ${DEFAULT_MEDIA_FOLDERS.length} media folders.`
   );
 };
 

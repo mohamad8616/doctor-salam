@@ -23,6 +23,10 @@ Tailwind CSS 4 and shadcn/ui components.
   (`/admin/magazine`) as cover cards, one card advancing every 5 seconds in a looping slider.
   That admin screen chooses which posts appear, their order and each post's picture (upload or
   pick from the media library).
+- About page (`/about`): hero copy plus alternating text/photo bands (text–photo, then
+  photo–text) read from the `about_page` and `about_section` tables; the «درباره ما» screen in the
+  admin panel (`/admin/about`) edits the title/subtitle and creates, reorders, hides or removes
+  each band, including its photo (upload or pick from the media library).
 - Home specialty row («به دنبال چه تخصصی هستید؟»): the specialties come from the database,
   each with its own icon, accent colour and display order; the admin panel's
   «مدیریت دسته‌بندی‌ها» screen edits them and decides which ones appear on the home page.

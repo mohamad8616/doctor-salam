@@ -6,6 +6,7 @@ import {
   HelpCircle,
   Hospital,
   Images,
+  Info,
   LayoutDashboard,
   Newspaper,
   Sparkles,
@@ -54,6 +55,11 @@ export const adminMenuItems = [
     title: "سوالات متداول",
     href: "/admin/faqs",
     icon: HelpCircle,
+  },
+  {
+    title: "درباره ما",
+    href: "/admin/about",
+    icon: Info,
   },
   {
     title: "رسانه",

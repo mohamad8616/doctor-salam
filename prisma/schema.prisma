@@ -390,6 +390,39 @@ enum FaqAudience {
   GENERAL
 }
 
+// Editable copy for the public /about page. One singleton row (`id: "about"`)
+// holds the hero; each AboutSection row below is one band of the page.
+model AboutPage {
+  id        String   @id @default("about")
+  title     String
+  subtitle  String?
+  updatedAt DateTime @updatedAt
+
+  @@map("about_page")
+}
+
+// One zigzag band of /about: a text column and a photo, alternating sides by
+// `position` (even = text then photo, odd = photo then text).
+model AboutSection {
+  id        String   @id @default(cuid())
+  // Small label above the heading, e.g. «درباره سیستم».
+  eyebrow   String?
+  heading   String
+  body      String
+  // Public photo URL; without one the band shows the brand placeholder.
+  image     String?
+  // Lower comes first; also decides which side the photo sits on.
+  position  Int      @default(0)
+
+  published Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([published, position])
+  @@map("about_section")
+}
+
 // Frequently asked questions on the home page, written in the admin panel.
 model Faq {
   id       String      @id @default(cuid())

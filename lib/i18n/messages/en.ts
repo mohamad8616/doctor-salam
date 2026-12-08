@@ -970,4 +970,71 @@ export const en: Record<string, string> = {
   "پرسش حداکثر ۲۰۰ نویسه است.": "The question can be at most 200 characters.",
   "پاسخ باید حداقل ۱۰ نویسه باشد.": "The answer needs at least 10 characters.",
   "پاسخ حداکثر ۲۰۰۰ نویسه است.": "The answer can be at most 2000 characters.",
+
+  // ---------- About page ----------
+  "همین حالا نوبت خود را رزرو کنید": "Book your appointment right now",
+  "جستجوی پزشک، مرکز درمانی و رزرو نوبت، همه در یک جا.":
+    "Find a doctor or a medical centre and book a visit, all in one place.",
+  "صفحه درباره ما": "About page",
+  "متن و تصویرهای صفحه «درباره ما» را بسازید و ویرایش کنید.":
+    "Write and edit the text and photos of the About page.",
+  "سرصفحه صفحه": "Page header",
+  "عنوان و زیرعنوانی که بالای صفحه درباره ما دیده می‌شود.":
+    "The title and subtitle shown at the top of the About page.",
+  "عنوان صفحه": "Page title",
+  "زیرعنوان صفحه": "Page subtitle",
+  "یک جمله کوتاه زیر عنوان صفحه": "One short line under the page title",
+  "برچسب کوچک": "Small label",
+  "بالای عنوان، مثلا «درباره سیستم».":
+    "Above the heading, e.g. “About the system”.",
+  "عنوان بخش": "Section heading",
+  "چه چیزی را در این بخش معرفی می‌کنید؟": "What does this section introduce?",
+  "متن بخش": "Section text",
+  "متن این بخش از صفحه درباره ما": "The text of this About page section",
+  "تصویر بخش": "Section photo",
+  "بخش جدید": "New section",
+  "هر بخش یک متن و یک تصویر دارد؛ بخش‌ها یکی‌درمیان متن‌اول و تصویراول چیده می‌شوند.":
+    "Each section has a text and a photo; the bands alternate text-first and photo-first.",
+  "بخش‌های صفحه": "Page sections",
+  "{count} بخش ثبت شده است": "{count} sections saved",
+  "افزودن بخش": "Add section",
+  "ویرایش بخش": "Edit section",
+  "هنوز بخشی ساخته نشده است": "No section has been created yet",
+  "از فرم کنار، اولین بخش صفحه درباره ما را بسازید.":
+    "Use the form next to it to create the first About page section.",
+  "بخش «{heading}» حذف شود؟": "Delete the section “{heading}”?",
+  "اطلاعات صفحه کامل نیست.": "The page details are incomplete.",
+  "ذخیره صفحه انجام نشد. دوباره تلاش کنید.":
+    "Saving the page failed. Try again.",
+  "صفحه «درباره ما» به‌روزرسانی شد.": "The About page was updated.",
+  "اطلاعات بخش کامل نیست.": "The section details are incomplete.",
+  "ساخت بخش انجام نشد. دوباره تلاش کنید.":
+    "Creating the section failed. Try again.",
+  "بخش «{heading}» ساخته شد.": "The section “{heading}” was created.",
+  "بخش انتخاب‌شده معتبر نیست.": "The selected section is not valid.",
+  "این بخش پیدا نشد.": "That section could not be found.",
+  "ذخیره بخش انجام نشد. دوباره تلاش کنید.":
+    "Saving the section failed. Try again.",
+  "بخش «{heading}» به‌روزرسانی شد.": "The section “{heading}” was updated.",
+  "حذف بخش انجام نشد. دوباره تلاش کنید.":
+    "Deleting the section failed. Try again.",
+  "بخش «{heading}» حذف شد.": "The section “{heading}” was deleted.",
+  "عنوان صفحه باید حداقل ۳ نویسه باشد.":
+    "The page title needs at least 3 characters.",
+  "عنوان صفحه حداکثر ۱۲۰ نویسه است.":
+    "The page title can be at most 120 characters.",
+  "زیرعنوان صفحه حداکثر ۲۰۰ نویسه است.":
+    "The page subtitle can be at most 200 characters.",
+  "برچسب بخش حداکثر ۸۰ نویسه است.":
+    "The section label can be at most 80 characters.",
+  "عنوان بخش باید حداقل ۳ نویسه باشد.":
+    "The section heading needs at least 3 characters.",
+  "عنوان بخش حداکثر ۱۲۰ نویسه است.":
+    "The section heading can be at most 120 characters.",
+  "متن بخش باید حداقل ۱۰ نویسه باشد.":
+    "The section text needs at least 10 characters.",
+  "متن بخش حداکثر ۴۰۰۰ نویسه است.":
+    "The section text can be at most 4000 characters.",
+  "نشانی تصویر حداکثر ۵۰۰ نویسه است.":
+    "The image URL can be at most 500 characters.",
 };

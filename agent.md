@@ -1517,6 +1517,46 @@ Not verified: switching tabs, opening another question and saving a new question
 window was minimised (no paint, React handlers inactive). The tab/accordion state and the actions
 are the same patterns already used elsewhere.
 
+## Step 35 — About page: zigzag content from the database
+
+**Navbar** — the nav item is now «درباره ما» (key already existed in `en`/`ckb`); both the
+desktop and mobile bars read the same `navItems` array in `components/navbar/Navbar.tsx`.
+
+**Schema** — migration `20261208180000_add_about_page`:
+
+- `about_page` — singleton (`id: "about"`) with `title` and `subtitle` (the hero).
+- `about_section` — `eyebrow?`, `heading`, `body`, `image?`, `position`, `published`,
+  indexed on `(published, position)`.
+
+**Public** — `app/about/page.tsx` reads `lib/about.ts#getAboutPage()` and renders the hero, then
+`components/about/AboutSectionBand.tsx` per `published` section in `position` order. Bands use a
+**Z layout**: index 0 puts the text on the start side and the photo on the end side, index 1 flips
+them with `lg:order-*`, and so on, so the eye moves text → photo → photo → text down the page.
+A section without a photo shows the brand gradient + pulse icon; texts keep their line breaks
+(`whitespace-pre-line`). The page closes with a CTA card linking to `/find`.
+
+**Admin** — `/admin/about` («درباره ما» in the sidebar, `Info` icon): a header card for the page
+title/subtitle (`updateAboutPage`) and, below, a create form plus the band list with «ویرایش»
+(dialog, `components/dashboard/AboutForms.tsx` — eyebrow, heading, body, `ImageField` with the
+media library picker, order, published) and «حذف». Actions live in `lib/about-actions.ts`
+(`requireAdmin`, zod, `revalidatePath("/about")` + `"/admin/about"`).
+
+Seed adds the hero plus 4 bands (system, why us, doctors, privacy), matched by heading so a
+re-run never duplicates.
+
+| Check | Result |
+| --- | --- |
+| `npx prisma migrate deploy` + seed | applied; «4 about sections» seeded |
+| `npx tsc --noEmit` / `npx eslint app components lib prisma` | exit 0 / exit 0 |
+| `npx vitest run` | 7 files, 36 tests passed (idiom dictionaries key-parallel) |
+| `curl /about` | 200; all four band headings, the CTA and the footer present |
+| `curl /` | navbar label is «درباره ما» in both bars |
+| `fetch /admin/about` (admin session) | 200; title/subtitle form, create form, the 4 bands listed, sidebar entry |
+
+Not verified: saving a band or uploading its photo through the dialog — the Freebuff window was
+minimised, so React click handlers were inactive. The form is the same `useActionState` pattern as
+the FAQ/category dialogs, and the actions themselves were not executed.
+
 ## Still open (not fixed, for whoever picks this up)
 
 - `pnpm test` cannot run: there is no `jest.config.*` and no setup file registering

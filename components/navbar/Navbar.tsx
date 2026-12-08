@@ -28,7 +28,7 @@ export const navItems = [
     icon: Search,
   },
   {
-    title: "درباره",
+    title: "درباره ما",
     href: "/about",
     icon: Info,
   },
