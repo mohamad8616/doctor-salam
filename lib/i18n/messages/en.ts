@@ -910,4 +910,64 @@ export const en: Record<string, string> = {
   "مجله سلامت آنلاین": "Online Health Magazine",
   "دانستنی‌ها و مراقبت‌های سلامتی": "Health facts and everyday care",
   "رفتن به صفحه {index}": "Go to page {index}",
+
+  // ---------- Admin magazine ----------
+  "مجله صفحه اصلی": "Home magazine",
+  "مقاله‌های بخش مجله را انتخاب کنید و برای هر کدام تصویر بگذارید.":
+    "Pick the articles for the home magazine and give each one a picture.",
+  "مقاله‌های مجله": "Magazine articles",
+  "{count} مقاله در بخش مجله": "{count} articles in the magazine",
+  "روی صفحه اصلی": "On the home page",
+  "مخفی در صفحه اصلی": "Hidden from the home page",
+  "ترتیب {order}": "Order {order}",
+  "تصویر مقاله": "Article picture",
+  "انتخاب از رسانه": "Pick from the media library",
+  "تنظیمات مجله": "Magazine settings",
+  "بدون تصویر؛ کارت با آیکون دسته‌بندی نشان داده می‌شود.":
+    "No picture yet; the card falls back to the category icon.",
+  "ذخیره تنظیمات مجله انجام نشد. دوباره تلاش کنید.":
+    "Saving the magazine settings failed. Try again.",
+  "تنظیمات مجله برای «{title}» ذخیره شد.":
+    "Magazine settings saved for “{title}”.",
+  "هشت مقاله اول به ترتیب نمایش در بخش مجله صفحه اصلی دیده می‌شوند.":
+    "The first eight articles by display order appear in the home page magazine.",
+
+  // ---------- Home FAQ ----------
+  "سوالات متداول": "Frequently asked questions",
+  "سوالات شما، پاسخ‌های شفاف ما": "Your questions, our clear answers",
+  "عمومی": "General",
+  "پرسش": "Question",
+  "پاسخ": "Answer",
+  "مخاطب": "Audience",
+  "مثلا چگونه نوبت بگیرم؟": "e.g. How do I book an appointment?",
+  "پاسخ کوتاه و روشن برای این پرسش": "A short, clear answer to this question",
+  "افزودن پرسش": "Add question",
+  "ویرایش پرسش": "Edit question",
+  "پرسش جدید": "New question",
+  "پرسش‌های موجود": "Existing questions",
+  "پرسش‌های بخش «سوالات شما، پاسخ‌های شفاف ما» در صفحه اصلی را بسازید و ویرایش کنید.":
+    "Create and edit the questions of the home page “Your questions, our clear answers” section.",
+  "پرسش را همراه پاسخ کوتاه بنویسید و مشخص کنید برای بیماران، پزشکان یا همه است.":
+    "Write the question with a short answer and say whether it is for patients, doctors or everyone.",
+  "{count} پرسش ثبت شده است": "{count} questions saved",
+  "منتشر نشده": "Not published",
+  "پرسش «{question}» حذف شود؟": "Delete the question “{question}”?",
+  "پرسش «{question}» ساخته شد.": "The question “{question}” was created.",
+  "پرسش «{question}» به‌روزرسانی شد.":
+    "The question “{question}” was updated.",
+  "پرسش «{question}» حذف شد.": "The question “{question}” was deleted.",
+  "این پرسش قبلا ثبت شده است.": "This question already exists.",
+  "پرسش انتخاب‌شده معتبر نیست.": "The selected question is not valid.",
+  "این پرسش پیدا نشد.": "This question was not found.",
+  "اطلاعات پرسش کامل نیست.": "The question details are incomplete.",
+  "ساخت پرسش انجام نشد. دوباره تلاش کنید.":
+    "Creating the question failed. Try again.",
+  "ذخیره پرسش انجام نشد. دوباره تلاش کنید.":
+    "Saving the question failed. Try again.",
+  "حذف پرسش انجام نشد. دوباره تلاش کنید.":
+    "Deleting the question failed. Try again.",
+  "پرسش باید حداقل ۵ نویسه باشد.": "The question needs at least 5 characters.",
+  "پرسش حداکثر ۲۰۰ نویسه است.": "The question can be at most 200 characters.",
+  "پاسخ باید حداقل ۱۰ نویسه باشد.": "The answer needs at least 10 characters.",
+  "پاسخ حداکثر ۲۰۰۰ نویسه است.": "The answer can be at most 2000 characters.",
 };

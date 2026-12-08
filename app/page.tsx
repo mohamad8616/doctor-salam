@@ -1,4 +1,5 @@
 import { BlogShowcase } from "@/components/home/BlogShowcase";
+import { FaqSection } from "@/components/home/FaqSection";
 import { HealthShowcase } from "@/components/home/HealthShowcase";
 import { SpecialtyGrid } from "@/components/home/SpecialtyGrid";
 import { TestimonialsSlider } from "@/components/home/TestimonialsSlider";
@@ -12,6 +13,7 @@ import {
 import { getSession } from "@/lib/actions";
 import { getI18n } from "@/lib/i18n/server";
 import { getHomeBlogPosts } from "@/lib/blog";
+import { getPublishedFaqs } from "@/lib/faqs";
 import { getHomeSpecialties } from "@/lib/specialties";
 import { getTestimonials } from "@/lib/testimonials";
 import { prisma } from "@/prisma/prisma";
@@ -39,6 +41,7 @@ export default async function Home() {
     specialties,
     homeSpecialties,
     blogPosts,
+    faqs,
     testimonials,
     testimonialCount,
   ] = await Promise.all([
@@ -47,6 +50,7 @@ export default async function Home() {
     prisma.category.count(),
     getHomeSpecialties(),
     getHomeBlogPosts(8),
+    getPublishedFaqs(),
     getTestimonials(12),
     prisma.testimonial.count({ where: { published: true } }),
   ]);
@@ -87,6 +91,9 @@ export default async function Home() {
 
       {/* Health magazine */}
       <BlogShowcase posts={blogPosts} />
+
+      {/* Frequently asked questions */}
+      <FaqSection items={faqs} />
 
       {/* Features Section */}
       <section className="container mx-auto px-4 py-12">

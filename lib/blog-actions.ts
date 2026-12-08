@@ -198,6 +198,57 @@ export const toggleBlogPostPublished = async (
   );
 };
 
+/**
+ * Home page magazine row: which article shows there, its order and its photo.
+ * Kept separate from the article editor so the row can be curated quickly.
+ */
+export const updateMagazineSettings = async (
+  _prevState: FormState,
+  formData: FormData
+): Promise<FormState> => {
+  const t = await getTranslator();
+  const admin = await requireAdmin();
+  if (admin.error) return failure(t(admin.error));
+
+  const id = optionalText(formData.get("id"));
+  if (!id) return failure(t("مقاله انتخاب‌شده معتبر نیست."));
+
+  const post = await prisma.blog.findUnique({
+    where: { id },
+    select: { id: true, title: true, slug: true },
+  });
+  if (!post) return failure(t("مقاله پیدا نشد."));
+
+  const coverImage = optionalText(formData.get("coverImage"));
+  if (coverImage && !isSafeImageUrl(coverImage)) {
+    return failure(t("نشانی تصویر معتبر نیست"), {
+      coverImage: t("نشانی تصویر معتبر نیست"),
+    });
+  }
+
+  const order = Number.parseInt(String(formData.get("homeOrder") ?? ""), 10);
+
+  try {
+    await prisma.blog.update({
+      where: { id: post.id },
+      data: {
+        coverImage: coverImage ?? null,
+        showOnHome: formData.get("showOnHome") === "on",
+        homeOrder: Number.isFinite(order)
+          ? Math.min(Math.max(order, 0), 9999)
+          : 0,
+      },
+    });
+  } catch (error) {
+    console.error("Update magazine settings failed:", error);
+    return failure(t("ذخیره تنظیمات مجله انجام نشد. دوباره تلاش کنید."));
+  }
+
+  revalidatePath("/admin/magazine");
+  refreshBlog(post.slug);
+  return success(t("تنظیمات مجله برای «{title}» ذخیره شد.", { title: post.title }));
+};
+
 export const deleteBlogPost = async (id: string): Promise<FormState> => {
   const t = await getTranslator();
   const admin = await requireAdmin();

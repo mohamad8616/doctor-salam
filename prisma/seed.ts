@@ -133,6 +133,93 @@ const categoryTiles: Record<string, { tint: string; position: number }> = {
   dentistry: { tint: "cyan", position: 150 },
 };
 
+// Home page FAQ section («سوالات شما، پاسخ‌های شفاف ما»). Upserted by question,
+// so re-seeding refreshes the copy without duplicating rows.
+const faqs: {
+  question: string;
+  answer: string;
+  audience: "PATIENT" | "DOCTOR" | "GENERAL";
+  position: number;
+}[] = [
+  {
+    audience: "PATIENT",
+    position: 10,
+    question: "چگونه می‌توانم در سیستم نوبت‌دهی ثبت‌نام کنم؟",
+    answer:
+      "ثبت‌نام ساده است: وارد سایت شوید، «ثبت نام» را بزنید، نقش خود را به‌عنوان بیمار انتخاب کنید و شماره موبایل یا ایمیل خود را وارد کنید. پس از دریافت و تأیید کد، حساب شما فعال می‌شود و می‌توانید نوبت بگیرید.",
+  },
+  {
+    audience: "PATIENT",
+    position: 20,
+    question: "چگونه می‌توانم پزشک موردنظر خود را پیدا کنم؟",
+    answer:
+      "از بخش «جستجو» تخصص، نام پزشک یا نام مرکز درمانی را وارد کنید. می‌توانید پروفایل پزشکان را با تخصص، مراکز فعالیت و نظر بیماران مقایسه کنید و مستقیم از همان صفحه نوبت بگیرید.",
+  },
+  {
+    audience: "PATIENT",
+    position: 30,
+    question: "آیا نظرات نمایش‌داده‌شده واقعی هستند؟",
+    answer:
+      "بله. هر نظر را بیماری ثبت می‌کند که وارد حساب کاربری خود شده است و امتیاز ثبت‌شده او در پروفایل پزشک نمایش داده می‌شود؛ به همین دلیل می‌توانید به میانگین امتیازها اعتماد کنید.",
+  },
+  {
+    audience: "PATIENT",
+    position: 40,
+    question: "چگونه می‌توانم نظرات خود را درباره پزشک ثبت کنم؟",
+    answer:
+      "وارد پروفایل پزشک شوید، در بخش نظرات امتیاز خود را انتخاب کنید و متن نظر را بنویسید. نظر شما بلافاصله در همان صفحه برای بیماران دیگر نمایش داده می‌شود.",
+  },
+  {
+    audience: "PATIENT",
+    position: 50,
+    question: "آیا می‌توانم نوبت حضوری و آنلاین رزرو کنم؟",
+    answer:
+      "بله. هنگام رزرو نوبت، نوع ویزیت را انتخاب می‌کنید: حضوری در مطب یا مرکز درمانی، یا ویزیت آنلاین. اگر پزشک هر دو نوع ویزیت را ارائه دهد، هر دو گزینه در دسترس است.",
+  },
+  {
+    audience: "PATIENT",
+    position: 60,
+    question: "هزینه استفاده از سیستم برای بیماران چقدر است؟",
+    answer:
+      "ثبت‌نام، جستجو و رزرو نوبت برای بیماران رایگان است. هزینه ویزیت را طبق تعرفه مطب یا مرکز درمانی هنگام مراجعه یا ویزیت آنلاین پرداخت می‌کنید.",
+  },
+  {
+    audience: "PATIENT",
+    position: 70,
+    question: "چطور از وضعیت نوبت خود مطلع شوم؟",
+    answer:
+      "از بخش «نوبت‌های من» در پنل کاربری، وضعیت هر نوبت را می‌بینید: در انتظار تأیید، تأییدشده، انجام‌شده یا لغوشده. تغییر وضعیت توسط پزشک هم در همان صفحه به‌روز می‌شود.",
+  },
+  {
+    audience: "PATIENT",
+    position: 80,
+    question: "آیا می‌توانم رزروهای خود را لغو یا تغییر دهم؟",
+    answer:
+      "تا پیش از زمان نوبت می‌توانید از صفحه «نوبت‌های من» درخواست لغو ثبت کنید و زمان دیگری انتخاب کنید. پیشنهاد می‌کنیم لغو را هرچه زودتر انجام دهید تا نوبت به بیمار دیگری برسد.",
+  },
+  {
+    audience: "GENERAL",
+    position: 10,
+    question: "آیا اطلاعات من امن است؟",
+    answer:
+      "اطلاعات حساب و سوابق نوبت‌ها فقط برای خودتان و پزشک مربوطه قابل مشاهده است. رمز عبور به‌صورت رمزنگاری‌شده ذخیره می‌شود و داده‌های پزشکی شما در اختیار دیگران قرار نمی‌گیرد.",
+  },
+  {
+    audience: "DOCTOR",
+    position: 10,
+    question: "چگونه می‌توانم به‌عنوان پزشک عضو شوم؟",
+    answer:
+      "با همان فرم ثبت‌نام، نقش «پزشک» را انتخاب کنید و مشخصات حرفه‌ای و مدارک خود را تکمیل کنید. پس از تأیید مدارک توسط مدیر سیستم، پروفایل شما در جستجو و صفحه تخصص نمایش داده می‌شود.",
+  },
+  {
+    audience: "DOCTOR",
+    position: 20,
+    question: "چگونه پروفایل و نوبت‌هایم را مدیریت کنم؟",
+    answer:
+      "از پنل پزشک می‌توانید تخصص، بیوگرافی و مراکز فعالیت خود را ویرایش کنید، نوبت‌های بیماران را تأیید یا لغو کنید و برای بیماران خود نسخه ثبت کنید.",
+  },
+];
+
 const facilities: {
   name: string;
   slug: string;
@@ -672,8 +759,20 @@ const main = async () => {
     }
   }
 
+  for (const faq of faqs) {
+    await prisma.faq.upsert({
+      where: { question: faq.question },
+      update: {
+        answer: faq.answer,
+        audience: faq.audience,
+        position: faq.position,
+      },
+      create: { ...faq, published: true },
+    });
+  }
+
   console.log(
-    `Seeded ${categories.length} categories, ${facilities.length} facilities, ${affiliations} doctor–facility links, ${blogCategories.length} blog categories, ${posts} blog posts, ${testimonials.length} testimonials, ${comments} comments and ${DEFAULT_MEDIA_FOLDERS.length} media folders.`
+    `Seeded ${categories.length} categories, ${facilities.length} facilities, ${affiliations} doctor–facility links, ${blogCategories.length} blog categories, ${posts} blog posts, ${testimonials.length} testimonials, ${comments} comments, ${faqs.length} FAQs and ${DEFAULT_MEDIA_FOLDERS.length} media folders.`
   );
 };
 

@@ -13,11 +13,18 @@ import { cn } from "@/lib/utils";
 /** Ignore scroll offsets smaller than this when counting pages. */
 const SNAP_SLOP = 4;
 
+/** One card moves forward every five seconds, looping forever. */
+const AUTOPLAY_MS = 5000;
+
 /**
- * «مجله سلامت آنلاین» — the newest articles as a scroll-snap row of cover
- * cards with page dots, matching the magazine block of the home page. The row
- * shows four cards on wide screens, two on tablets and one on phones; the dots
- * are derived from the measured layout, so they stay correct at every width.
+ * «مجله سلامت آنلاین» — the articles the admin picked for the home page, as a
+ * scroll-snap row of cover cards with page dots. One card advances every five
+ * seconds and the row wraps around at the end, so it keeps moving for as long
+ * as the page is open (paused only while the tab is in the background).
+ *
+ * The row shows four cards on wide screens, two on tablets and one on phones;
+ * the dots are derived from the measured layout so they stay correct at every
+ * width, and clicking one jumps a whole page.
  */
 export const BlogShowcase = ({ posts }: { posts: HomeBlogPost[] }) => {
   const { t, locale } = useI18n();
@@ -25,21 +32,40 @@ export const BlogShowcase = ({ posts }: { posts: HomeBlogPost[] }) => {
   const [pages, setPages] = useState(1);
   const [active, setActive] = useState(0);
 
+  /** Card width, gap, viewport width and the furthest scroll offset. */
   const measure = useCallback(() => {
     const track = trackRef.current;
-    if (!track) return { pageWidth: 0, total: 1, offset: 0 };
+    if (!track) {
+      return { pageWidth: 0, step: 0, max: 0, total: 1, offset: 0, rtl: false };
+    }
     const pageWidth = track.clientWidth;
     const first = track.firstElementChild as HTMLElement | null;
     const gap = parseFloat(getComputedStyle(track).columnGap || "0") || 0;
-    const card = (first?.getBoundingClientRect().width ?? pageWidth) + gap;
+    const step = (first?.getBoundingClientRect().width ?? pageWidth) + gap;
+    const card = step > 0 ? step : pageWidth;
     const perView = Math.max(1, Math.round((pageWidth + gap) / Math.max(card, 1)));
     const max = Math.max(track.scrollWidth - pageWidth, 0);
     return {
       pageWidth,
+      step: card,
+      max,
       total: max <= SNAP_SLOP ? 1 : Math.max(1, Math.ceil(posts.length / perView)),
       offset: Math.abs(track.scrollLeft),
+      rtl: getComputedStyle(track).direction === "rtl",
     };
   }, [posts.length]);
+
+  /** Scroll to an offset (clamped to the end), mirrored for RTL tracks. */
+  const scrollTo = useCallback(
+    (value: number) => {
+      const track = trackRef.current;
+      if (!track) return;
+      const { max, rtl } = measure();
+      const target = Math.min(Math.max(value, 0), max);
+      track.scrollTo({ left: rtl ? -target : target, behavior: "smooth" });
+    },
+    [measure]
+  );
 
   const sync = useCallback(() => {
     const { pageWidth, total, offset } = measure();
@@ -47,19 +73,21 @@ export const BlogShowcase = ({ posts }: { posts: HomeBlogPost[] }) => {
     setActive(pageWidth > 0 ? Math.min(total - 1, Math.round(offset / pageWidth)) : 0);
   }, [measure]);
 
-  const goTo = useCallback(
+  const goToPage = useCallback(
     (index: number) => {
-      const track = trackRef.current;
-      if (!track) return;
       const { pageWidth, total } = measure();
       const page = Math.min(Math.max(index, 0), total - 1);
-      const max = Math.max(track.scrollWidth - track.clientWidth, 0);
-      const target = Math.min(page * pageWidth, max);
-      const rtl = getComputedStyle(track).direction === "rtl";
-      track.scrollTo({ left: rtl ? -target : target, behavior: "smooth" });
+      scrollTo(page * pageWidth);
     },
-    [measure]
+    [measure, scrollTo]
   );
+
+  /** One card forward, back to the first card after the last one. */
+  const advance = useCallback(() => {
+    if (typeof document !== "undefined" && document.hidden) return;
+    const { step, max, offset } = measure();
+    scrollTo(offset >= max - SNAP_SLOP ? 0 : offset + step);
+  }, [measure, scrollTo]);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -77,6 +105,12 @@ export const BlogShowcase = ({ posts }: { posts: HomeBlogPost[] }) => {
       observer?.disconnect();
     };
   }, [sync]);
+
+  useEffect(() => {
+    if (posts.length === 0) return;
+    const timer = window.setInterval(advance, AUTOPLAY_MS);
+    return () => window.clearInterval(timer);
+  }, [advance, posts.length]);
 
   if (posts.length === 0) return null;
 
@@ -162,7 +196,7 @@ export const BlogShowcase = ({ posts }: { posts: HomeBlogPost[] }) => {
               type="button"
               aria-label={t("رفتن به صفحه {index}", { index: index + 1 })}
               aria-current={index === active}
-              onClick={() => goTo(index)}
+              onClick={() => goToPage(index)}
               className={cn(
                 "h-2.5 rounded-full transition-all",
                 index === active

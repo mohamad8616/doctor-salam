@@ -16,8 +16,13 @@ Tailwind CSS 4 and shadcn/ui components.
 - Admins: add a doctor manually, promote a patient to doctor, manage the medical
   categories, see every appointment, publish health articles from a blog dashboard, and
   manage the media library (folders, uploads, alt text, sorting).
-- Home magazine row («مجله سلامت آنلاین»): the newest published articles as cover cards with
-  a page-dot slider, built from the same `blog` rows the blog admin screen writes.
+- Home FAQ section («سوالات شما، پاسخ‌های شفاف ما»): questions from the `faq` table, grouped
+  into patients / doctors / general tabs as an accordion; managed in «سوالات متداول»
+  (`/admin/faqs`), where a new question can be created, edited or removed.
+- Home magazine row («مجله سلامت آنلاین»): the articles picked in «مجله صفحه اصلی»
+  (`/admin/magazine`) as cover cards, one card advancing every 5 seconds in a looping slider.
+  That admin screen chooses which posts appear, their order and each post's picture (upload or
+  pick from the media library).
 - Home specialty row («به دنبال چه تخصصی هستید؟»): the specialties come from the database,
   each with its own icon, accent colour and display order; the admin panel's
   «مدیریت دسته‌بندی‌ها» screen edits them and decides which ones appear on the home page.

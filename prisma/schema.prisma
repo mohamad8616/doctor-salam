@@ -315,6 +315,11 @@ model Blog {
 
   published Boolean @default(false)
 
+  // Home page magazine row: whether the article is picked for it and where it
+  // sits (lower order first, ties fall back to newest).
+  showOnHome Boolean @default(true)
+  homeOrder  Int     @default(0)
+
   comments Comment[]
 
   createdAt DateTime @default(now())
@@ -375,4 +380,30 @@ model Comment {
   @@index([doctorId, createdAt])
   @@index([facilityId, createdAt])
   @@map("comment")
+}
+
+// Which group of visitors a question is answered for; the home page shows one
+// tab per non-empty audience.
+enum FaqAudience {
+  PATIENT
+  DOCTOR
+  GENERAL
+}
+
+// Frequently asked questions on the home page, written in the admin panel.
+model Faq {
+  id       String      @id @default(cuid())
+  question String      @unique
+  answer   String
+  audience FaqAudience @default(PATIENT)
+  // Order inside its tab; lower comes first.
+  position Int         @default(0)
+
+  published Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([published, audience, position])
+  @@map("faq")
 }

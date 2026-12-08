@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
 /**
  * URL + upload field for any entity photo or blog cover. Uploads through
@@ -17,12 +18,15 @@ export const ImageField = ({
   folderSlug,
   configured,
   label,
+  library,
 }: {
   name: string;
   defaultValue?: string | null;
   folderSlug: string;
   configured: boolean;
   label?: string;
+  /** Already uploaded images the admin may pick instead of uploading again. */
+  library?: { id: string; url: string; name: string }[];
 }) => {
   const { t } = useI18n();
   const [url, setUrl] = useState(defaultValue ?? "");
@@ -123,6 +127,36 @@ export const ImageField = ({
               </Button>
             )}
           </div>
+
+          {library && library.length > 0 && (
+            <div className="space-y-1.5">
+              <p className="text-xs text-muted-foreground">{t("انتخاب از رسانه")}</p>
+              <div className="flex max-h-28 flex-wrap gap-2 overflow-y-auto rounded-lg border p-2">
+                {library.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-label={item.name}
+                    aria-pressed={url === item.url}
+                    onClick={() => setUrl(item.url)}
+                    className={cn(
+                      "relative h-12 w-12 shrink-0 overflow-hidden rounded-md border bg-muted transition-shadow",
+                      url === item.url && "ring-2 ring-primary ring-offset-1"
+                    )}
+                  >
+                    <Image
+                      src={item.url}
+                      alt=""
+                      fill
+                      unoptimized
+                      sizes="48px"
+                      className="object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {!configured && (
             <p className="text-xs text-amber-600 dark:text-amber-400">

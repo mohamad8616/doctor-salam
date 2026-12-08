@@ -1425,7 +1425,9 @@ then a two-line bold title, a three-line excerpt and the date at the bottom. Fou
 `lg`, two from `sm`, one on phones.
 - Page dots beneath, computed from the measured layout (`clientWidth` + card width → cards per
 view → pages), hidden when everything fits on one page; clicking scrolls one page (negative
-`scrollLeft` in RTL). No autoplay.
+`scrollLeft` in RTL).
+- Autoplay: one card forward every 5 seconds (`AUTOPLAY_MS`), wrapping back to the first card
+after the last one, for as long as the page is open; it only pauses while the tab is hidden.
 
 Seeded posts currently have no cover images, so the row shows the tinted placeholder until a
 cover is uploaded in the blog admin screen.
@@ -1438,6 +1440,72 @@ cover is uploaded in the blog admin screen.
 
 Not verified in a painted browser window (the Freebuff window was minimised during this step), so
 the dot paging and the hover scale were not clicked through.
+
+## Step 33 — Curating the magazine row + 5s autoplay
+
+**Schema** — `Blog` gained two columns (migration `20261208140000_add_blog_home_flags`):
+`showOnHome Boolean @default(true)` and `homeOrder Int @default(0)`. `getHomeBlogPosts()` now
+filters `published && showOnHome` and orders by `homeOrder` then newest, still capped at eight.
+
+**Admin** — new screen `/admin/magazine` («مجله صفحه اصلی», sidebar entry under بلاگ):
+
+- Every published article with its thumbnail, category, date, display order and a badge
+  («روی صفحه اصلی» / «مخفی در صفحه اصلی»).
+- `components/dashboard/MagazinePostDialog.tsx` edits one article: the cover photo, «نمایش در
+صفحه اصلی» and «ترتیب نمایش», submitted to `updateMagazineSettings` in `lib/blog-actions.ts`
+(admin-only, validates the image URL with `isSafeImageUrl`, revalidates `/`, `/blog` and the
+admin pages).
+- The photo field is the shared `ImageField`, which now accepts a `library` prop: a strip of the
+latest uploaded media files, so a cover can be uploaded in place *or* picked from the library
+(`blog` folder).
+
+**Autoplay** — `components/home/BlogShowcase.tsx` moves exactly one card every 5 seconds and
+wraps to the first card at the end, permanently (only paused while the tab is hidden). Dots stay
+page-based and still jump a whole page.
+
+| Check | Result |
+| --- | --- |
+| `npx prisma migrate deploy` + `prisma generate` | applied / generated |
+| `npx tsc --noEmit` / `npx eslint app components lib prisma` | exit 0 / exit 0 |
+| `npx vitest run` | 7 files, 36 tests passed |
+| `curl /` | magazine row renders the 8 newest `showOnHome` posts |
+| DB round-trip | setting `showOnHome=false` on one post removed it from the row and pulled the
+next post in; `homeOrder=-1` moved another to the front; both reverted afterwards |
+| `fetch /admin/magazine` (admin session) | 28 published posts listed, each with «تنظیمات مجله»,
+sidebar entry present, no error page |
+
+Not verified: clicking «ذخیره تغییرات» in the magazine dialog and watching the 5-second advance —
+the Freebuff window was minimised, so the page never painted and its React handlers would not fire.
+
+## Step 34 — Home FAQ section («سوالات شما، پاسخ‌های شفاف ما»)
+
+**Schema** — new `faq` table (migration `20261208160000_add_faqs`): `question` (unique),
+`answer`, `audience` (`FaqAudience`: `PATIENT | DOCTOR | GENERAL`), `position`, `published`.
+
+**Public** — `components/home/FaqSection.tsx` (client), rendered in `app/page.tsx` before the
+features cards: centred «سوالات متداول» pill and heading, then one tab per audience that has
+questions (بیماران / پزشکان / عمومی) with an underlined active tab, then a single-open accordion
+(plus icon rotates to a cross, open row gets the muted background and the answer). Data comes
+from `lib/faqs.ts#getPublishedFaqs()`.
+
+**Admin** — `/admin/faqs` («سوالات متداول», sidebar entry): create form (question, answer,
+audience, order, published) plus the existing-questions list with «ویرایش» (dialog,
+`components/dashboard/FaqForms.tsx`) and «حذف». Server actions live in `lib/faq-actions.ts`
+(admin-only, zod validation, duplicate-question refusal, `revalidatePath("/")`).
+
+Seed adds 11 questions (8 patients, 2 doctors, 1 general), upserted by question text.
+
+| Check | Result |
+| --- | --- |
+| `npx prisma migrate deploy` + seed | applied; 11 FAQs seeded |
+| `npx tsc --noEmit` / `npx eslint app components lib prisma` | exit 0 / exit 0 |
+| `npx vitest run` | 7 files, 36 tests passed |
+| `curl /` | badge, heading, the three tabs and the patient questions present |
+| `fetch /admin/faqs` (admin session) | create form fields present, 11 rows with «ویرایش» + «حذف», sidebar entry |
+
+Not verified: switching tabs, opening another question and saving a new question — the Freebuff
+window was minimised (no paint, React handlers inactive). The tab/accordion state and the actions
+are the same patterns already used elsewhere.
 
 ## Still open (not fixed, for whoever picks this up)
 

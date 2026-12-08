@@ -60,8 +60,8 @@ export type BlogPostCard = Awaited<
  */
 export const getHomeBlogPosts = (take = 8) =>
   prisma.blog.findMany({
-    where: { published: true },
-    orderBy: { createdAt: "desc" },
+    where: { published: true, showOnHome: true },
+    orderBy: [{ homeOrder: "asc" }, { createdAt: "desc" }],
     take,
     select: {
       id: true,
