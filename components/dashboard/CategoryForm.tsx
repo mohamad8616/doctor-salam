@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { createCategory } from "@/lib/admin-actions";
 import { IDLE_FORM_STATE } from "@/lib/form-state";
+import { CategoryStyleFields } from "./CategoryStyleFields";
 
 export function CategoryForm() {
   const [state, formAction, pending] = useActionState(createCategory, IDLE_FORM_STATE);
@@ -42,6 +43,8 @@ export function CategoryForm() {
           placeholder={t("این دسته‌بندی چه پزشکانی را شامل می‌شود؟")}
         />
       </Field>
+
+      <CategoryStyleFields />
 
       {state.status !== "idle" && state.message && (
         <p

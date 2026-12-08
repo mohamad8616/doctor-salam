@@ -1,4 +1,6 @@
+import { BlogShowcase } from "@/components/home/BlogShowcase";
 import { HealthShowcase } from "@/components/home/HealthShowcase";
+import { SpecialtyGrid } from "@/components/home/SpecialtyGrid";
 import { TestimonialsSlider } from "@/components/home/TestimonialsSlider";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,6 +11,8 @@ import {
 } from "@/components/ui/card";
 import { getSession } from "@/lib/actions";
 import { getI18n } from "@/lib/i18n/server";
+import { getHomeBlogPosts } from "@/lib/blog";
+import { getHomeSpecialties } from "@/lib/specialties";
 import { getTestimonials } from "@/lib/testimonials";
 import { prisma } from "@/prisma/prisma";
 
@@ -29,14 +33,23 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Home() {
   const session = await getSession();
   const { t } = await getI18n();
-  const [doctors, facilities, specialties, testimonials, testimonialCount] =
-    await Promise.all([
-      prisma.doctorProfile.count(),
-      prisma.facility.count(),
-      prisma.category.count(),
-      getTestimonials(12),
-      prisma.testimonial.count({ where: { published: true } }),
-    ]);
+  const [
+    doctors,
+    facilities,
+    specialties,
+    homeSpecialties,
+    blogPosts,
+    testimonials,
+    testimonialCount,
+  ] = await Promise.all([
+    prisma.doctorProfile.count(),
+    prisma.facility.count(),
+    prisma.category.count(),
+    getHomeSpecialties(),
+    getHomeBlogPosts(8),
+    getTestimonials(12),
+    prisma.testimonial.count({ where: { published: true } }),
+  ]);
 
   console.log(session);
 
@@ -60,6 +73,8 @@ export default async function Home() {
         </div>
       </section>
 
+      <SpecialtyGrid t={t} specialties={homeSpecialties} />
+
       <HealthShowcase
         t={t}
         counts={{ doctors, facilities, specialties }}
@@ -69,6 +84,9 @@ export default async function Home() {
       {testimonials.length > 0 && (
         <TestimonialsSlider items={testimonials} count={testimonialCount} />
       )}
+
+      {/* Health magazine */}
+      <BlogShowcase posts={blogPosts} />
 
       {/* Features Section */}
       <section className="container mx-auto px-4 py-12">

@@ -890,4 +890,24 @@ export const en: Record<string, string> = {
   "انتخاب زبان": "Choose your language",
   "زبان مورد نظر خود را برای ادامه انتخاب کنید.":
     "Pick the language you want to continue in.",
+
+  // ---------- Home specialties ----------
+  "به دنبال چه تخصصی هستید؟": "Which specialty are you looking for?",
+  "مشاهده لیست تخصص‌ها": "See all specialties",
+  "آیکون دسته‌بندی": "Category icon",
+  "رنگ آیکون": "Icon colour",
+  "ترتیب نمایش": "Display order",
+  "عدد کمتر، جلوتر نمایش داده می‌شود.": "Lower numbers appear first.",
+  "نمایش در صفحه اصلی": "Show on the home page",
+  "ویرایش دسته‌بندی": "Edit category",
+  "بستن": "Close",
+  "ذخیره تغییرات دسته‌بندی انجام نشد. دوباره تلاش کنید.":
+    "Saving the category failed. Try again.",
+  "دسته‌بندی «{name}» به‌روزرسانی شد.":
+    "The category “{name}” was updated.",
+
+  // ---------- Home magazine ----------
+  "مجله سلامت آنلاین": "Online Health Magazine",
+  "دانستنی‌ها و مراقبت‌های سلامتی": "Health facts and everyday care",
+  "رفتن به صفحه {index}": "Go to page {index}",
 };

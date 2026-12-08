@@ -2,6 +2,7 @@ import type { IconType } from "react-icons";
 import {
   FaAllergies,
   FaAppleAlt,
+  FaBone,
   FaBrain,
   FaChild,
   FaCut,
@@ -43,6 +44,7 @@ const SPECIALTY_ICONS: Record<string, IconType> = {
   weight: FaWeight,
   lungs: FaLungs,
   tooth: FaTooth,
+  bone: FaBone,
   // Health blog categories (blog_category.icon) share this registry.
   apple: FaAppleAlt,
   running: FaRunning,
@@ -53,3 +55,8 @@ const SPECIALTY_ICONS: Record<string, IconType> = {
 
 export const specialtyIcon = (icon: string | null | undefined): IconType =>
   (icon ? SPECIALTY_ICONS[icon] : undefined) ?? FaStethoscope;
+
+/** Every pickable icon key, for the admin icon picker. */
+export const SPECIALTY_ICON_KEYS = Object.keys(SPECIALTY_ICONS);
+
+export const isSpecialtyIcon = (name: string) => name in SPECIALTY_ICONS;

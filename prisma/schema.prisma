@@ -170,6 +170,13 @@ model Category {
   icon        String?
   description String?
 
+  // Home page tiles: the accent colour of the icon square (key in
+  // lib/specialty-tints.ts), the order in the row (lower comes first) and
+  // whether the «به دنبال چه تخصصی هستید؟» section shows it at all.
+  tint       String?
+  position   Int     @default(0)
+  showOnHome Boolean @default(true)
+
   doctors DoctorProfile[]
 
   createdAt DateTime @default(now())

@@ -112,6 +112,27 @@ const categories = [
   },
 ];
 
+// Tile colour (key in lib/specialty-tints.ts) and row order for the home page
+// «به دنبال چه تخصصی هستید؟» section. Lower positions come first.
+const categoryTiles: Record<string, { tint: string; position: number }> = {
+  cardiology: { tint: "rose", position: 5 },
+  internal: { tint: "emerald", position: 10 },
+  surgery: { tint: "slate", position: 20 },
+  ent: { tint: "cyan", position: 30 },
+  orthopedics: { tint: "amber", position: 40 },
+  ophthalmology: { tint: "sky", position: 50 },
+  dermatology: { tint: "pink", position: 60 },
+  pediatrics: { tint: "orange", position: 70 },
+  gynecology: { tint: "violet", position: 80 },
+  gastroenterology: { tint: "teal", position: 90 },
+  neurology: { tint: "indigo", position: 100 },
+  urology: { tint: "lime", position: 110 },
+  psychiatry: { tint: "fuchsia", position: 120 },
+  endocrinology: { tint: "red", position: 130 },
+  pulmonology: { tint: "primary", position: 140 },
+  dentistry: { tint: "cyan", position: 150 },
+};
+
 const facilities: {
   name: string;
   slug: string;
@@ -406,14 +427,18 @@ const facilities: {
 
 const main = async () => {
   for (const category of categories) {
+    const tile = categoryTiles[category.slug] ?? { tint: "primary", position: 0 };
     await prisma.category.upsert({
       where: { name: category.name },
       update: {
         slug: category.slug,
         icon: category.icon,
         description: category.description,
+        tint: tile.tint,
+        position: tile.position,
+        showOnHome: true,
       },
-      create: category,
+      create: { ...category, ...tile, showOnHome: true },
     });
   }
 

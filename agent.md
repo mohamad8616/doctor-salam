@@ -1359,6 +1359,86 @@ and `ckb`.
 
 Not verified: the modal on a phone screen, and the Kurdish option (same code path as English).
 
+## Step 31 — Home specialty row («به دنبال چه تخصصی هستید؟»)
+
+The section is entirely database-driven: the tiles are `category` rows, so nothing is
+hardcoded and the admin panel decides what appears.
+
+**Schema** — `category` gained three columns (migration `20261208120000_add_category_tiles`):
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| `tint` | `String?` | key in `lib/specialty-tints.ts` (rose, emerald, sky, …) |
+| `position` | `Int @default(0)` | order in the row; lower comes first |
+| `showOnHome` | `Boolean @default(true)` | whether the section shows the tile |
+
+**Public** — `components/home/SpecialtyGrid.tsx`, rendered in `app/page.tsx` right below the
+hero. Heading + green «مشاهده لیست تخصص‌ها» link on the other side, then a row of tiles: a
+56px rounded (32px radius) square tinted with the category colour, the icon from the registry
+and the name under it. Grid is 3 / 4 / 5 columns on small screens and a single 10-column row
+from `lg` up; `lib/specialties.ts#getHomeSpecialties()` filters `showOnHome`, orders by
+`position` then name and takes ten.
+
+**Admin** — `/admin/categories` can now edit a row, not just create or delete it:
+
+- `components/dashboard/CategoryStyleFields.tsx` (shared by the create form and the edit
+dialog) holds the icon picker (glyph grid over `SPECIALTY_ICON_KEYS`), the colour swatches
+(`SPECIALTY_TINT_KEYS`), the order number and the «نمایش در صفحه اصلی» checkbox.
+- `components/dashboard/CategoryEditDialog.tsx` opens it in a Radix dialog per row and submits
+`updateCategory` (`lib/admin-actions.ts`), which validates through the existing
+`categorySchema`, refuses duplicate names and keeps the existing slug so old links survive.
+- `createCategory` now stores icon/tint/position/showOnHome too; both actions revalidate `/`,
+`/find`, `/specialties`.
+
+Seed adds a `categoryTiles` map so re-seeding restores the designed colours and order
+(cardiology rose, internal emerald, surgery slate, ENT cyan, orthopedics amber, ophthalmology
+sky, dermatology pink, pediatrics orange, gynecology violet, gastroenterology teal, …).
+
+| Check | Result |
+| --- | --- |
+| `npx prisma migrate deploy` + seed | applied; 16 categories with tint/position |
+| `npx tsc --noEmit` / `npx eslint app components lib prisma` | exit 0 / exit 0 |
+| `npx vitest run` | 7 files, 36 tests passed |
+| `curl /` | section present; 10 tiles in seed order, each linking to `/specialties/<slug>` |
+| Browser, `/` | heading, link and 10 tiles rendered RTL; computed grid at 1280px = 10 columns, tile 56×56, radius 16px, tinted background + matching icon colour |
+| Browser, `/admin/categories` | 16 rows with «ویرایش» + «حذف»; create form renders the icon grid, swatches, order input and checkbox in the HTML |
+
+Not verified: pressing «ذخیره تغییرات» in the edit dialog end to end — the Freebuff window was
+minimised, so the page never painted and its React handlers would not fire (`visibilityState:
+hidden`). The action compiles and mirrors the existing `createCategory` flow, but the save
+should be clicked once in a visible window.
+
+## Step 32 — Home magazine row («مجله سلامت آنلاین»)
+
+Newest published articles as a magazine block under the patient reviews.
+
+**Data** — `lib/blog.ts#getHomeBlogPosts(8)`: published posts newest-first with cover,
+title, excerpt, date and category only (no author or reading time).
+
+**UI** — `components/home/BlogShowcase.tsx` (client, rendered in `app/page.tsx`):
+
+- Header: title in `text-primary`, «دانستنی‌ها و مراقبت‌های سلامتی» under it and the same
+green «مشاهده همه مقالات» link style as the specialty row.
+- Cards are `scroll-snap` items filled from the list: cover image (`aspect-[16/10]`, whole card
+is the link) or, for posts without a cover, a primary-tinted block with the blog category icon;
+then a two-line bold title, a three-line excerpt and the date at the bottom. Four per view from
+`lg`, two from `sm`, one on phones.
+- Page dots beneath, computed from the measured layout (`clientWidth` + card width → cards per
+view → pages), hidden when everything fits on one page; clicking scrolls one page (negative
+`scrollLeft` in RTL). No autoplay.
+
+Seeded posts currently have no cover images, so the row shows the tinted placeholder until a
+cover is uploaded in the blog admin screen.
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` / `npx eslint app components lib prisma` | exit 0 / exit 0 |
+| `npx vitest run` | 7 files, 36 tests passed |
+| `curl /` | section and 8 article links present |
+
+Not verified in a painted browser window (the Freebuff window was minimised during this step), so
+the dot paging and the hover scale were not clicked through.
+
 ## Still open (not fixed, for whoever picks this up)
 
 - `pnpm test` cannot run: there is no `jest.config.*` and no setup file registering

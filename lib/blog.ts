@@ -54,6 +54,28 @@ export type BlogPostCard = Awaited<
   ReturnType<typeof getPublishedPosts>
 >[number];
 
+/**
+ * The newest published articles for the home page magazine row. Cards only need
+ * the cover, title, excerpt and date, so the author and reading time stay out.
+ */
+export const getHomeBlogPosts = (take = 8) =>
+  prisma.blog.findMany({
+    where: { published: true },
+    orderBy: { createdAt: "desc" },
+    take,
+    select: {
+      id: true,
+      title: true,
+      slug: true,
+      excerpt: true,
+      coverImage: true,
+      createdAt: true,
+      category: { select: { name: true, slug: true, icon: true } },
+    },
+  });
+
+export type HomeBlogPost = Awaited<ReturnType<typeof getHomeBlogPosts>>[number];
+
 export const getPublishedPostBySlug = (slug: string) =>
   prisma.blog.findFirst({
     where: { slug, published: true },

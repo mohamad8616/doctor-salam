@@ -16,6 +16,8 @@ import {
 import { VALIDATION_ERROR_MESSAGE } from "./auth-errors";
 import { getTranslator } from "./i18n/server";
 import { slugify } from "./slug";
+import { isSpecialtyIcon } from "./specialty-icons";
+import { isSpecialtyTint } from "./specialty-tints";
 import { categorySchema, createDoctorSchema } from "./validations";
 
 /** Every admin action starts here: no session or wrong role is refused. */
@@ -178,6 +180,22 @@ export const addDoctor = async (
 };
 
 // ADMIN - CATEGORIES
+/** Icon, tint, row order and home-page visibility shared by both forms. */
+const categoryStyle = (formData: FormData) => {
+  const icon = optionalText(formData.get("icon"));
+  const tint = optionalText(formData.get("tint"));
+  const position = Number.parseInt(String(formData.get("position") ?? ""), 10);
+
+  return {
+    icon: icon && isSpecialtyIcon(icon) ? icon : null,
+    tint: tint && isSpecialtyTint(tint) ? tint : null,
+    position: Number.isFinite(position)
+      ? Math.min(Math.max(position, 0), 9999)
+      : 0,
+    showOnHome: formData.get("showOnHome") === "on",
+  };
+};
+
 export const createCategory = async (
   _prevState: FormState,
   formData: FormData
@@ -210,7 +228,12 @@ export const createCategory = async (
 
   try {
     await prisma.category.create({
-      data: { name, slug, description: parsed.data.description },
+      data: {
+        name,
+        slug,
+        description: parsed.data.description,
+        ...categoryStyle(formData),
+      },
     });
   } catch (error) {
     console.error("Create category failed:", error);
@@ -218,9 +241,65 @@ export const createCategory = async (
   }
 
   refreshAdminPages();
+  revalidatePath("/");
   revalidatePath("/find");
   revalidatePath("/specialties");
   return success(t("دسته‌بندی «{name}» ساخته شد.", { name }));
+};
+
+export const updateCategory = async (
+  _prevState: FormState,
+  formData: FormData
+): Promise<FormState> => {
+  const t = await getTranslator();
+  const admin = await requireAdmin();
+  if (admin.error) return failure(t(admin.error));
+
+  const parsed = categorySchema.safeParse({
+    name: formData.get("name"),
+    description: optionalText(formData.get("description")),
+  });
+  if (!parsed.success) {
+    return failure(t(VALIDATION_ERROR_MESSAGE), fieldErrorsOf(parsed.error.issues, t));
+  }
+
+  const id = String(formData.get("id") ?? "");
+  const category = await prisma.category.findUnique({ where: { id } });
+  if (!category) return failure(t("این دسته‌بندی پیدا نشد."));
+
+  const name = parsed.data.name.trim();
+  const clash = await prisma.category.findFirst({
+    where: { name, id: { not: category.id } },
+  });
+  if (clash) {
+    return failure(t("دسته‌بندی با این نام از قبل وجود دارد."), {
+      name: t("این نام قبلا ثبت شده است"),
+    });
+  }
+
+  try {
+    await prisma.category.update({
+      where: { id: category.id },
+      data: {
+        name,
+        description: parsed.data.description,
+        // The slug is a public URL, so a rename keeps the old one; only a row
+        // that has never had a slug gets one now.
+        slug: category.slug ?? (slugify(name) || "category"),
+        ...categoryStyle(formData),
+      },
+    });
+  } catch (error) {
+    console.error("Update category failed:", error);
+    return failure(t("ذخیره تغییرات دسته‌بندی انجام نشد. دوباره تلاش کنید."));
+  }
+
+  refreshAdminPages();
+  revalidatePath("/");
+  revalidatePath("/find");
+  revalidatePath("/specialties");
+  if (category.slug) revalidatePath(`/specialties/${category.slug}`);
+  return success(t("دسته‌بندی «{name}» به‌روزرسانی شد.", { name }));
 };
 
 export const deleteCategory = async (categoryId: string): Promise<FormState> => {
@@ -243,7 +322,9 @@ export const deleteCategory = async (categoryId: string): Promise<FormState> => 
   }
 
   refreshAdminPages();
+  revalidatePath("/");
   revalidatePath("/find");
+  revalidatePath("/specialties");
   return success(
     category._count.doctors > 0
       ? t("دسته‌بندی «{name}» حذف شد؛ {count} پزشک بدون دسته‌بندی ماند.", {

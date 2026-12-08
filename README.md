@@ -16,6 +16,11 @@ Tailwind CSS 4 and shadcn/ui components.
 - Admins: add a doctor manually, promote a patient to doctor, manage the medical
   categories, see every appointment, publish health articles from a blog dashboard, and
   manage the media library (folders, uploads, alt text, sorting).
+- Home magazine row («مجله سلامت آنلاین»): the newest published articles as cover cards with
+  a page-dot slider, built from the same `blog` rows the blog admin screen writes.
+- Home specialty row («به دنبال چه تخصصی هستید؟»): the specialties come from the database,
+  each with its own icon, accent colour and display order; the admin panel's
+  «مدیریت دسته‌بندی‌ها» screen edits them and decides which ones appear on the home page.
 - First-visit language modal: a guest with no language cookie gets a «انتخاب زبان» dialog on
   load (Persian / Kurdish / English); the answer is stored in the `locale` cookie (the same one
   the switcher uses) and a `locale-welcome` cookie keeps the dialog from appearing twice.
