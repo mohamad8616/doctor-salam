@@ -1,32 +1,45 @@
 import Footer from "@/components/footer/Footer";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
-import { LanguageWelcome } from "@/components/i18n/LanguageWelcome";
+import { LanguageWelcomeLazy } from "@/components/i18n/LanguageWelcomeLazy";
 import { BackToTop } from "@/components/ui/back-to-top";
 import { SkipLink } from "@/components/ui/skip-link";
 import { HTML_LANG } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 import { prisma } from "@/prisma/prisma";
-import type { Metadata } from "next";
+import { JsonLd } from "@/components/seo/json-ld";
+import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from "@/lib/seo";
+import type { Metadata, Viewport } from "next";
 import { Vazirmatn } from "next/font/google";
 import Navbar from "../components/navbar/Navbar";
 import { ThemeProvider } from "../components/theme/ThemeProvider";
 import "./globals.css";
 
+// Vazirmatn is a variable font: loading the 100–900 range as one file instead of
+// nine static weights removes eight downloads from the first paint.
 const vazirmatn = Vazirmatn({
   subsets: ["latin", "arabic"],
-  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
   variable: "--font-vazirmatn",
   display: "swap",
+  preload: true,
 });
 
 const OG_LOCALE = { fa: "fa_IR", ckb: "ckb_IQ", en: "en_GB" } as const;
 
+/** Browser chrome on mobile: the brand teal and the light/dark pair. */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7fbfa" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1216" },
+  ],
+  colorScheme: "light dark",
+};
+
 export async function generateMetadata(): Promise<Metadata> {
   const { t, locale } = await getI18n();
-  const title = t("سیستم نوبت دهی آنلاین");
-  const description = t(
-    "سیستم نوبت دهی آنلاین برای مطب پزشکان، بیمارستان‌ها، کلینیک‌ها و مراکز درمانی"
-  );
+  const title = t(SITE_NAME);
+  const description = t(SITE_DESCRIPTION);
 
   return {
     title: {
@@ -34,6 +47,7 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${title}`,
     },
     description,
+    applicationName: title,
     authors: [{ name: title }],
     creator: title,
     publisher: title,
@@ -80,7 +94,9 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const { locale, dir } = await getI18n();
+  const { locale, dir, t } = await getI18n();
+  const siteName = t(SITE_NAME);
+  const siteDescription = t(SITE_DESCRIPTION);
 
   // The footer previews the first few admin-managed categories and lists the
   // health blog categories; both come from the database.
@@ -109,15 +125,33 @@ export default async function RootLayout({
       className={vazirmatn.variable}
       suppressHydrationWarning
     >
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-      </head>
+      {/* next/font self-hosts the font files, so no connection to Google is
+          needed before the first paint. */}
       <body className="antialiased" suppressHydrationWarning>
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "WebSite",
+                "@id": `${siteUrl()}/#website`,
+                name: siteName,
+                description: siteDescription,
+                url: siteUrl(),
+                inLanguage: HTML_LANG[locale],
+                publisher: { "@id": `${siteUrl()}/#organization` },
+              },
+              {
+                "@type": "MedicalOrganization",
+                "@id": `${siteUrl()}/#organization`,
+                name: siteName,
+                description: siteDescription,
+                url: siteUrl(),
+                logo: `${siteUrl()}/logo.png`,
+              },
+            ],
+          }}
+        />
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -133,7 +167,7 @@ export default async function RootLayout({
                 specialties={specialtyTiles}
                 healthCategories={healthCategories}
               />
-              <LanguageWelcome />
+              <LanguageWelcomeLazy />
             </main>
             <BackToTop />
           </I18nProvider>

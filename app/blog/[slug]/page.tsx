@@ -8,9 +8,11 @@ import { CommentSection } from "@/components/comments/CommentSection";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { JsonLd } from "@/components/seo/json-ld";
 import { getPublishedPostBySlug } from "@/lib/blog";
 import { formatDate } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
+import { absoluteUrl, pageMetadata, SITE_NAME } from "@/lib/seo";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -21,20 +23,27 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const post = await getPublishedPostBySlug(slug);
-  const { t } = await getI18n();
+  const { t, locale } = await getI18n();
 
-  if (!post) return { title: t("مقاله پیدا نشد") };
+  if (!post) {
+    return pageMetadata({
+      title: t("مقاله پیدا نشد"),
+      description: t("این مقاله وجود ندارد یا منتشر نشده است."),
+      path: `/blog/${slug}`,
+      locale,
+      noIndex: true,
+    });
+  }
 
-  return {
+  return pageMetadata({
     title: post.title,
     description: post.excerpt ?? t("مقالات و راهنمای سلامت"),
-    openGraph: {
-      type: "article",
-      title: post.title,
-      description: post.excerpt ?? undefined,
-      publishedTime: post.createdAt.toISOString(),
-    },
-  };
+    path: `/blog/${slug}`,
+    locale,
+    type: "article",
+    publishedTime: post.createdAt.toISOString(),
+    modifiedTime: post.updatedAt.toISOString(),
+  });
 }
 
 // A single published article. Blocks are separated by blank lines; a block that
@@ -53,6 +62,30 @@ export default async function BlogPostPage({ params }: PageProps) {
 
   return (
     <div className="container mx-auto px-4 py-12">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: post.title,
+          description: post.excerpt ?? undefined,
+          image: post.coverImage ? [post.coverImage] : undefined,
+          datePublished: post.createdAt.toISOString(),
+          dateModified: post.updatedAt.toISOString(),
+          inLanguage: locale,
+          mainEntityOfPage: absoluteUrl(`/blog/${post.slug}`),
+          author: post.doctor
+            ? { "@type": "Person", name: post.doctor.user.name }
+            : { "@type": "Organization", name: SITE_NAME },
+          publisher: {
+            "@type": "Organization",
+            name: SITE_NAME,
+            logo: {
+              "@type": "ImageObject",
+              url: absoluteUrl("/logo.png"),
+            },
+          },
+        }}
+      />
       <article className="mx-auto max-w-3xl space-y-8">
         <div className="flex flex-wrap items-center gap-3">
           <Button asChild variant="ghost" size="sm">
@@ -93,9 +126,9 @@ export default async function BlogPostPage({ params }: PageProps) {
           <div className="relative aspect-video overflow-hidden rounded-xl border bg-muted">
             <Image
               src={post.coverImage}
-              alt=""
+              alt={post.title}
               fill
-              unoptimized
+              priority
               sizes="(max-width: 768px) 100vw, 768px"
               className="object-cover"
             />

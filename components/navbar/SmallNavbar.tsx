@@ -74,9 +74,6 @@ const SmallNavbar = ({ session }: { session: Session }) => {
           )}
         </div>
       </nav>
-
-      {/* Spacer for mobile bottom navbar */}
-      <div className="h-16 md:hidden" />
     </>
   );
 };

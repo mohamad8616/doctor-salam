@@ -79,5 +79,6 @@ export type HomeBlogPost = Awaited<ReturnType<typeof getHomeBlogPosts>>[number];
 export const getPublishedPostBySlug = (slug: string) =>
   prisma.blog.findFirst({
     where: { slug, published: true },
-    select: { ...postCardSelect, content: true },
+    // `updatedAt` feeds the article's dateModified and the sitemap.
+    select: { ...postCardSelect, content: true, updatedAt: true },
   });

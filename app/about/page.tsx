@@ -5,14 +5,17 @@ import { AboutSectionBand } from "@/components/about/AboutSectionBand";
 import { Button } from "@/components/ui/button";
 import { getAboutPage } from "@/lib/about";
 import { getI18n } from "@/lib/i18n/server";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getI18n();
+  const { t, locale } = await getI18n();
   const { page } = await getAboutPage();
-  return {
+  return pageMetadata({
     title: page?.title ?? t("درباره ما"),
     description: page?.subtitle ?? t("درباره سیستم نوبت دهی آنلاین"),
-  };
+    path: "/about",
+    locale,
+  });
 }
 
 /** Public about page: hero copy plus alternating text/photo bands. */

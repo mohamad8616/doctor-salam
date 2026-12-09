@@ -10,7 +10,7 @@ export function LoginForm({ notice }: { notice?: string }) {
   const { t } = useI18n();
 
   return (
-    <div className="w-full lg:grid lg:min-h-150 lg:grid-cols-2  h-screen overflow-hidden ">
+    <div className="min-h-screen w-full overflow-x-hidden lg:grid lg:min-h-150 lg:grid-cols-2">
       {/* SECTION 1: The Login Form (Left on LTR, Right on RTL) */}
       <div className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 w-11/12 mx-auto sm:w-full">
         <div className="mx-auto grid w-full max-w-100 gap-6">
@@ -69,6 +69,7 @@ export function LoginForm({ notice }: { notice?: string }) {
           src={karola}
           alt={t("ورود به حساب")}
           fill
+          sizes="(max-width: 1024px) 0px, 50vw"
           className="h-full w-full object-cover dark:brightness-[0.7]"
           priority
         />

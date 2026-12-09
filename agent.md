@@ -1707,6 +1707,123 @@ Not verified: the dashboard skeleton was not seen on screen (no slow request to 
 skip-link pill was not viewed while focused — the preview window had no keyboard focus, so `:focus`
 never matched. Press Tab once on the site to see it.
 
+## Step 39 — Responsiveness sweep, phone dashboard drawer
+
+Every page was measured at 320 / 360 / 390 / 414 / 768 / 1280 px and four faults were found and
+fixed. The measuring loop runs inside an iframe on the dev site (`iframe.contentDocument`,
+same origin), so one script visits 84 page/width pairs without a reload per page; it compares
+`documentElement.scrollWidth` with `clientWidth` and lists any element wider than the viewport.
+
+**Faults found**
+
+1. `/login` overflowed 15px at every width: `app/(auth)/login/page.tsx` used `w-screen`, and
+   `100vw` includes the scrollbar. Now `min-h-screen w-full`. `LoginForm` also had
+   `h-screen overflow-hidden`, which clipped the form on short screens; now `min-h-screen
+   overflow-x-hidden`.
+2. The dashboard sidebar was a fixed `w-64` column on phones, leaving about 90px for the page.
+   `components/dashboard/DashboardChrome.tsx` now owns the menu state, `Sidebar` renders a
+   desktop column from `lg` up plus an off-canvas drawer below that (backdrop, close button,
+   Escape, closes on a menu link), and `DashboardHeader` has a `lg:hidden` menu button.
+3. `SmallNavbar` rendered a 4rem spacer under the toolbar — at the *top* of every phone page,
+   which pushed content down and still left the footer behind the fixed bottom bar. The spacer
+   is gone; the footer carries `pb-16 md:pb-0` instead.
+4. The home hero used `pt-20`, which looked empty on a phone once the stray spacer was gone;
+   it is now `pt-12 sm:pt-24`.
+
+**Smaller changes** — dashboard `<main>` got `min-w-0` (a flex child must be allowed to shrink or
+wide tables force the page wider) and `p-4 sm:p-6`; the header hides its title and the account
+name below `sm` (icons only); the sidebar link that matches the current route carries
+`aria-current="page"`.
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` / `npx eslint app components lib` | exit 0 / exit 0 |
+| `npx vitest run` | 7 files, 36 tests passed |
+| Sweep: 14 public + patient pages × 320/360/390/414/768/1280 (84 runs) | no horizontal overflow, no element wider than the viewport |
+| `/login` at 390 after the fix | `scrollWidth 390 = clientWidth 390`, overflow 0 |
+| `/patient/book` at 360/414/768/1024 | sidebar hidden, menu button visible, `<main>` takes the full width |
+| `/patient/book` at 1280 | sidebar 256px, content 1009px = viewport − sidebar − scrollbar |
+| Drawer (tap «منو» at 390) | opens as a 288px dialog on the start edge with 4 links; Escape closes it (`aria-hidden="true"`, `pointer-events: none`) |
+| Admin at 390 (screenshots) | «مدیریت دسته‌بندی‌ها» and «مدیریت رسانه»: forms, icon grid and colour swatches wrap, no overflow |
+| Footer at the bottom of `/` at 390 | last footer content ends at 781px, the fixed bar starts at 780px — nothing hidden |
+
+Not verified: doctor dashboard pages (no doctor account was signed in) and admin pages other than
+the three listed at phone width; nothing was tried on a real phone or iOS Safari.
+
+## Step 40 — SEO and Core Web Vitals
+
+Measured with Lighthouse 12 (mobile preset, simulated slow 4G + 4× CPU) against a production
+build (`pnpm build` + `pnpm start`), four pages: `/`, `/blog/<slug>`, `/doctors/<id>`,
+`/specialties/<slug>`, plus `/find` and `/about` in earlier runs.
+
+**What was wrong**
+
+1. No `robots.txt`, no sitemap, no manifest, no JSON-LD, no canonical URLs, no `noindex` on the
+dashboards or the auth pages. The root layout announced `robots: index, follow` for every route.
+2. `robots.txt` (first version) listed `Disallow: /doctor` — robots rules are prefixes, so that also
+blocked the public `/doctors/<id>` pages. Lighthouse reported `is-crawlable` failure on every
+profile page. Fixed with trailing slashes (`/doctor/`, `/patient/`, `/admin/`).
+3. Next streams metadata into `<body>` for dynamic pages. The `<meta name="description">` of a
+blog post sat at offset 95,306 — after `<body>` — so Lighthouse (and clients outside Next's
+bot list) never saw it. `htmlLimitedBots: /.*/` in `next.config.ts` forces blocking metadata, and
+`meta-description` now passes.
+4. The home page's LCP element had `animate-fade-up` (`opacity: 0` at the start) and `app/template.tsx`
+wrapped every page in `.page-enter`, which faded from `opacity: 0` too. Both hide the content from
+the LCP clock; the hero animation was removed and `page-in` now animates only `transform`.
+5. `public/logo.png` is 536×353 but was rendered at 100×100 (squeezed) and sat in the LCP path.
+It keeps its ratio now (`width/height` + `className="h-10 w-auto"`), is `priority`, and the footer
+calls `<Logo />` without size props.
+6. `Vazirmatn` was loaded as nine static weights; it is a variable font, so one file is enough.
+The preconnect links to `fonts.googleapis.com` were removed (next/font self-hosts).
+7. The first-visit language dialog pulled Radix Dialog + a session check into every page's first
+bundle. `components/i18n/LanguageWelcomeLazy.tsx` loads it with `next/dynamic` / `ssr: false`.
+8. Blog cover images were rendered with `unoptimized`, shipping the original file. They go through
+the image optimizer now (`priority`, alt = article title), and `next.config.ts` allows the Vercel
+Blob host that the media library uploads to.
+9. `background-attachment: fixed` (three full-page gradients) repainted on every scroll frame;
+below 768px the page keeps one glow plus the dot grid and scrolls normally. `Card` lost a
+`backdrop-blur-[1px]` that cost compositing on every card.
+10. Missing `BETTER_AUTH_SECRET` made `/api/auth/get-session` return 500 in production (better-auth
+throws outside development), which failed the best-practices audit and every session check.
+`.env` now has `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `NEXT_PUBLIC_APP_URL`, and `.env.example`
+documents them. **Sessions signed with the old default secret are invalid: sign in again.**
+
+**What was added**
+
+- `lib/seo.ts` — `pageMetadata({ title, description, path, locale, type, publishedTime, noIndex })`
+returns title, description, canonical, robots, OpenGraph and the Twitter card, so every page has
+one canonical URL and a correct `og:url`. No `hreflang`: the language lives in a cookie, so all
+three languages share one address.
+- `app/robots.ts`, `app/sitemap.ts` (per-request, reads every specialty, blog category, published
+article, doctor and facility — 156 URLs in the demo data), `app/manifest.ts`.
+- `components/seo/json-ld.tsx` and the data: WebSite + MedicalOrganization in the root layout,
+FAQPage on the home page, Article per post, Physician per doctor, MedicalClinic per facility.
+- `app/(dashboard)/layout.tsx` exports `robots: noindex, nofollow`; `/login` and `/register` set
+noIndex through the helper; missing rows return noindex instead of a thin page.
+- `viewport` export with `themeColor` for light/dark browser chrome.
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` / `npx eslint app components lib` | exit 0 / exit 0 |
+| `npx vitest run` | 7 files, 36 tests passed |
+| `pnpm build` | compiled; `/robots.txt`, `/manifest.webmanifest`, `/icon.png` static, `/sitemap.xml` dynamic |
+| `curl /robots.txt` | rules present, `Sitemap:` line, `/doctors/` no longer blocked |
+| `curl /sitemap.xml` | 156 `<loc>` entries |
+| canonical + og:url + twitter card | one canonical per page (`/`, `/blog/<slug>`, `/doctors/<id>`) |
+| JSON-LD in HTML | WebSite/MedicalOrganization (all pages), FAQPage (home), Article (post), Physician (doctor) |
+| `/login` meta robots | `noindex, nofollow` |
+| metadata position | `name="description"` now inside `<head>` (before `<body>`) on every page |
+| Lighthouse (mobile) SEO / a11y / best-practices | 100 / 100 / 100 on all four pages |
+| Lighthouse (mobile) performance | `/` 67, `/blog/<slug>` 73, `/doctors/<id>` 72, `/specialties/<slug>` 75, `/find` 74, `/about` 88 |
+| Core Web Vitals, same runs | CLS 0 on every page; TBT 610/400/420/370/380/180 ms; observed LCP 0.9 s |
+| Simulated LCP | 3.5–4.9 s on the mobile profile (Lantern estimate, not an observed paint) |
+
+The score gap is JavaScript: `/about` (88) has no client slider, autoplay carousel or accordion,
+while `/` loads 254 KB of gzipped JS and spends ~1.9 s in script evaluation on the simulated CPU.
+Field Core Web Vitals are collected from real users on a deployed site; they cannot be measured
+from localhost, and a perfect 100 lab score would need a smaller client bundle (fewer client
+components above the fold) and a CDN in front of the app.
+
 ## Still open (not fixed, for whoever picks this up)
 
 - `pnpm test` cannot run: there is no `jest.config.*` and no setup file registering
@@ -1725,6 +1842,8 @@ never matched. Press Tab once on the site to see it.
 - Runtime pages need a real Postgres: either start the `doctor-salam-db` container
   (`docker start doctor-salam-db`) or point `DATABASE_URL` at another instance, then run
   `pnpm prisma migrate deploy` before signing in.
-- `.env.example` only lists `DATABASE_URL`; `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`,
-  `NEXT_PUBLIC_APP_URL` and the optional OAuth keys are documented in the README but not
-  yet in the template file.
+- `.env.example` now documents `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`,
+  `NEXT_PUBLIC_APP_URL` and `BLOB_READ_WRITE_TOKEN`, but still not the optional OAuth keys.
+- OpenGraph/Twitter images: no `opengraph-image` yet, so shares show the text card only.
+- Metadata is blocked (not streamed) for every request (`htmlLimitedBots: /.*/`), which adds a
+  little TTFB on dynamic pages; narrowing that regex to real bots would trade it back.

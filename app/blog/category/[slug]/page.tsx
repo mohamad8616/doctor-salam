@@ -12,6 +12,7 @@ import {
   getPublishedPosts,
 } from "@/lib/blog";
 import { getI18n } from "@/lib/i18n/server";
+import { pageMetadata } from "@/lib/seo";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -21,15 +22,25 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const { t } = await getI18n();
+  const { t, locale } = await getI18n();
   const category = await getBlogCategoryBySlug(slug);
 
-  if (!category) return { title: t("دسته‌بندی پیدا نشد") };
+  if (!category) {
+    return pageMetadata({
+      title: t("دسته‌بندی پیدا نشد"),
+      description: t("این دسته‌بندی مقالات وجود ندارد."),
+      path: `/blog/category/${slug}`,
+      locale,
+      noIndex: true,
+    });
+  }
 
-  return {
+  return pageMetadata({
     title: t(category.name),
     description: category.description ?? t("مقالات و راهنمای سلامت"),
-  };
+    path: `/blog/category/${slug}`,
+    locale,
+  });
 }
 
 // One health category: every published article filed under it.

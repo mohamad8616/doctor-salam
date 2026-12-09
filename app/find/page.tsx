@@ -13,14 +13,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { findCategories } from "@/lib/find-categories";
 import { getI18n } from "@/lib/i18n/server";
+import { pageMetadata } from "@/lib/seo";
 import { prisma } from "@/prisma/prisma";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getI18n();
-  return {
+  const { t, locale } = await getI18n();
+  return pageMetadata({
     title: t("جستجو"),
     description: t("جستجوی پزشکان، بیمارستان‌ها، کلینیک‌ها و مراکز درمانی"),
-  };
+    path: "/find",
+    locale,
+  });
 }
 
 export default async function FindPage() {

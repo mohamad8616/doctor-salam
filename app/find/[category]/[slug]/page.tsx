@@ -11,7 +11,9 @@ import { Button } from "@/components/ui/button";
 import { StatusPage } from "@/components/ui/status-page";
 import { facilityIcon } from "@/lib/facility-icons";
 import { getFindCategory } from "@/lib/find-categories";
+import { JsonLd } from "@/components/seo/json-ld";
 import { getI18n } from "@/lib/i18n/server";
+import { absoluteUrl, pageMetadata } from "@/lib/seo";
 import { prisma } from "@/prisma/prisma";
 
 type PageProps = {
@@ -80,19 +82,29 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { category, slug } = await params;
-  const { t } = await getI18n();
+  const { t, locale } = await getI18n();
   const found = await loadFacility(category, slug);
 
-  if (!found) return { title: t("مرکز درمانی پیدا نشد") };
+  if (!found) {
+    return pageMetadata({
+      title: t("مرکز درمانی پیدا نشد"),
+      description: t("این مرکز درمانی در سیستم ثبت نشده است."),
+      path: `/find/${category}/${slug}`,
+      locale,
+      noIndex: true,
+    });
+  }
 
-  return {
+  return pageMetadata({
     title: found.facility.name,
     description:
       found.facility.description ??
       t("پزشکان این مرکز و رزرو نوبت در {name}", {
         name: found.facility.name,
       }),
-  };
+    path: `/find/${category}/${slug}`,
+    locale,
+  });
 }
 
 export default async function FacilityPage({ params }: PageProps) {
@@ -107,6 +119,22 @@ export default async function FacilityPage({ params }: PageProps) {
 
   return (
     <div className="container mx-auto px-4 py-12">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "MedicalClinic",
+          name: facility.name,
+          description: facility.description ?? undefined,
+          image: facility.image ?? undefined,
+          url: absoluteUrl(`/find/${section.slug}/${facility.slug}`),
+          telephone: facility.phone ?? undefined,
+          address: {
+            "@type": "PostalAddress",
+            addressLocality: facility.city,
+            streetAddress: facility.address,
+          },
+        }}
+      />
       <div className="mx-auto max-w-6xl space-y-10">
         <div className="space-y-6">
           <div className="flex flex-wrap items-center gap-3">

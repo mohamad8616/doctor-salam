@@ -7,14 +7,19 @@ import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusPage } from "@/components/ui/status-page";
 import { getBlogCategories, getPublishedPosts } from "@/lib/blog";
 import { getI18n } from "@/lib/i18n/server";
+import { pageMetadata } from "@/lib/seo";
 import { specialtyIcon } from "@/lib/specialty-icons";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getI18n();
-  return {
+  const { t, locale } = await getI18n();
+  return pageMetadata({
     title: t("مقالات سلامت"),
-    description: t("مقالات و راهنمای سلامت"),
-  };
+    description: t(
+      "مقالات و راهنمای سلامت نوشته پزشکان: تغذیه، ورزش، سلامت روان و پیشگیری"
+    ),
+    path: "/blog",
+    locale,
+  });
 }
 
 // Public health blog: the categories the footer links to, plus every published

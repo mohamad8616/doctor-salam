@@ -7,6 +7,7 @@ import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
 import { StatusPage } from "@/components/ui/status-page";
 import { getI18n } from "@/lib/i18n/server";
+import { pageMetadata } from "@/lib/seo";
 import { getSpecialtyBySlug } from "@/lib/specialties";
 import { specialtyIcon } from "@/lib/specialty-icons";
 import { prisma } from "@/prisma/prisma";
@@ -24,17 +25,27 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const { t } = await getI18n();
+  const { t, locale } = await getI18n();
   const specialty = await loadSpecialty(slug);
 
-  if (!specialty) return { title: t("دسته‌بندی پیدا نشد") };
+  if (!specialty) {
+    return pageMetadata({
+      title: t("دسته‌بندی پیدا نشد"),
+      description: t("این تخصص وجود ندارد."),
+      path: `/specialties/${slug}`,
+      locale,
+      noIndex: true,
+    });
+  }
 
-  return {
+  return pageMetadata({
     title: t("متخصصان {specialty}", { specialty: t(specialty.category.name) }),
     description: t(
       "پزشکان این تخصص را ببینید و برای هر کدام نوبت رزرو کنید."
     ),
-  };
+    path: `/specialties/${slug}`,
+    locale,
+  });
 }
 
 // Public listing of one specialty's doctors, reached from the footer tiles and

@@ -1,16 +1,20 @@
 import { RegisterForm } from "@/components/auth/register/RegisterForm";
 import { getI18n } from "@/lib/i18n/server";
+import { pageMetadata } from "@/lib/seo";
 import karola from "@/public/karola.webp";
 import { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getI18n();
-  return {
+  const { t, locale } = await getI18n();
+  return pageMetadata({
     title: t("ثبت نام"),
     description: t("ثبت نام در سیستم نوبت دهی آنلاین"),
-  };
+    path: "/register",
+    locale,
+    noIndex: true,
+  });
 }
 
 export default async function RegisterPage() {

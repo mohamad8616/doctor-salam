@@ -53,7 +53,14 @@ status badges, dates and page metadata switch together.
   article to `/blog/<slug>`, a doctor to `/specialties/<slug>`, a specialty to the same page,
   and a facility to `/find/<section>/<slug>`.
 - Every dashboard has a «بازگشت به صفحه اصلی» button back to the public site.
-- Light/dark theme, Persian typography (`Vazirmatn`), responsive navbar and sidebar.
+- SEO: per-page title/description/canonical/OpenGraph from `lib/seo.ts`, `robots.txt`
+  (`app/robots.ts`) that keeps crawlers out of the dashboards, login and API, a database-driven
+  `sitemap.xml` (`app/sitemap.ts`), a web app manifest, and schema.org JSON-LD (WebSite +
+  MedicalOrganization, FAQPage, Article, Physician, MedicalClinic). Signed-in areas and the auth
+  pages send `noindex`.
+- Light/dark theme, Persian typography (`Vazirmatn`), responsive navbar and sidebar. Below
+  1024px the dashboard menu becomes a drawer that the header's menu button opens; the phone
+  navigation bar sits at the bottom edge and the footer reserves room for it.
 - Navigation aids: a «رفتن به محتوای اصلی» skip link appears on the first Tab press and jumps
   past the navbar, the dashboard has its own skip link to the panel content, and the long public
   pages get a «بازگشت به بالا» button after 600px of scrolling.

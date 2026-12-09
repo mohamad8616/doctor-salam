@@ -8,8 +8,10 @@ import { BackButton } from "@/components/ui/back-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { JsonLd } from "@/components/seo/json-ld";
 import { getFindCategoryByFacilityType } from "@/lib/find-categories";
 import { getI18n } from "@/lib/i18n/server";
+import { absoluteUrl, pageMetadata } from "@/lib/seo";
 import { prisma } from "@/prisma/prisma";
 
 type PageProps = {
@@ -41,17 +43,27 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { id } = await params;
-  const { t } = await getI18n();
+  const { t, locale } = await getI18n();
   const doctor = await loadDoctor(id);
 
-  if (!doctor) return { title: t("پزشک پیدا نشد") };
+  if (!doctor) {
+    return pageMetadata({
+      title: t("پزشک پیدا نشد"),
+      description: t("این پزشک در سیستم ثبت نشده است."),
+      path: `/doctors/${id}`,
+      locale,
+      noIndex: true,
+    });
+  }
 
-  return {
+  return pageMetadata({
     title: doctor.user.name,
     description:
       doctor.bio ??
       t("پروفایل {name} و رزرو نوبت آنلاین", { name: doctor.user.name }),
-  };
+    path: `/doctors/${id}`,
+    locale,
+  });
 }
 
 /**
@@ -67,6 +79,23 @@ export default async function DoctorPage({ params }: PageProps) {
 
   return (
     <div className="container mx-auto px-4 py-12">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Physician",
+          name: doctor.user.name,
+          description: doctor.bio ?? undefined,
+          image: doctor.user.image ?? undefined,
+          url: absoluteUrl(`/doctors/${doctor.id}`),
+          medicalSpecialty: doctor.specialty,
+          identifier: doctor.licenseId ?? undefined,
+          worksFor: doctor.facilities.map(({ facility }) => ({
+            "@type": "MedicalClinic",
+            name: facility.name,
+            address: { "@type": "PostalAddress", addressLocality: facility.city },
+          })),
+        }}
+      />
       <div className="mx-auto max-w-4xl space-y-10">
         <div className="flex flex-wrap items-center gap-3">
           <BackButton fallbackHref="/find" />

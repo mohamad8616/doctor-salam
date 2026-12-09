@@ -15,7 +15,7 @@ const Footer: React.FC<{
   return (
     <footer
       dir={dir}
-      className="relative border-t bg-background/70 text-foreground backdrop-blur-md"
+      className="relative border-t bg-background/70 pb-16 text-foreground backdrop-blur-md md:pb-0"
     >
       <div className="container mx-auto px-4 py-12">
         {/* TOP GRID */}

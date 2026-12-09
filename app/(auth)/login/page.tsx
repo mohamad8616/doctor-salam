@@ -1,13 +1,17 @@
 import { LoginForm } from "@/components/auth/login/LoginForm";
 import { getI18n } from "@/lib/i18n/server";
+import { pageMetadata } from "@/lib/seo";
 import { Metadata } from "next";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getI18n();
-  return {
+  const { t, locale } = await getI18n();
+  return pageMetadata({
     title: t("ورود"),
     description: t("ورود به سیستم نوبت دهی آنلاین"),
-  };
+    path: "/login",
+    locale,
+    noIndex: true,
+  });
 }
 
 const NOTICES: Record<string, string> = {
@@ -26,7 +30,7 @@ export default async function LoginPage({
   const notice = noticeKey ? t(noticeKey) : undefined;
 
   return (
-    <div className="container flex h-screen w-screen flex-col items-center justify-center">
+    <div className="container flex min-h-screen w-full flex-col items-center justify-center py-10">
       <div className="mx-auto flex w-full flex-col justify-center space-y-6">
         <LoginForm notice={notice} />
       </div>

@@ -5,16 +5,23 @@ import Image from "next/image";
 import Link from "next/link";
 import { useI18n } from "./i18n/I18nProvider";
 
-const Logo = ({ w = 100, h = 100 }: { w?: number; h?: number }) => {
+/**
+ * The source file is 536×353, so the logo keeps that ratio instead of being
+ * forced into a square (a squeezed image also shifted the header layout).
+ */
+const Logo = () => {
   const { t } = useI18n();
 
   return (
-    <Link href="/" className="text-xl font-bold">
+    <Link href="/" className="flex shrink-0 items-center text-xl font-bold">
       <Image
         src={logo}
-        width={w}
-        height={h}
         alt={t("سیستم نوبت دهی آنلاین")}
+        width={536}
+        height={353}
+        priority
+        className="h-10 w-auto"
+        sizes="140px"
       />
     </Link>
   );

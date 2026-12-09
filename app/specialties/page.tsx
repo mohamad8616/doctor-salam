@@ -4,17 +4,20 @@ import Link from "next/link";
 import { BackButton } from "@/components/ui/back-button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { getI18n } from "@/lib/i18n/server";
+import { pageMetadata } from "@/lib/seo";
 import { getSpecialties } from "@/lib/specialties";
 import { specialtyIcon } from "@/lib/specialty-icons";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getI18n();
-  return {
+  const { t, locale } = await getI18n();
+  return pageMetadata({
     title: t("همه تخصص‌های پزشکی"),
     description: t(
       "تخصص مورد نظر خود را انتخاب کنید و پزشکان آن را ببینید."
     ),
-  };
+    path: "/specialties",
+    locale,
+  });
 }
 
 // Index of every specialty in the database, so the footer can stay short and

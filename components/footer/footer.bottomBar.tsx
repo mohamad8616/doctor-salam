@@ -9,7 +9,7 @@ const BottomBar = () => {
     <div className="mt-12 flex flex-col items-center justify-between gap-6 border-t pt-6 md:flex-row">
       {/* Logo */}
       <div className="flex items-center gap-3">
-        <Logo w={48} h={48} />
+        <Logo />
         <span className="font-semibold">{t("سلامت آنلاین")}</span>
       </div>
 

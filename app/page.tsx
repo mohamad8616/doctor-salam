@@ -10,12 +10,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { getSession } from "@/lib/actions";
+import { JsonLd } from "@/components/seo/json-ld";
 import { getI18n } from "@/lib/i18n/server";
 import { getHomeBlogPosts } from "@/lib/blog";
 import { getPublishedFaqs } from "@/lib/faqs";
 import { getHomeSpecialties } from "@/lib/specialties";
 import { getTestimonials } from "@/lib/testimonials";
+import { pageMetadata, SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo";
 import { prisma } from "@/prisma/prisma";
 
 import { Calendar, Clock, Shield, Stethoscope } from "lucide-react";
@@ -23,17 +24,16 @@ import { Metadata } from "next";
 import Link from "next/link";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getI18n();
-  return {
-    title: t("سیستم نوبت دهی آنلاین"),
-    description: t(
-      "سیستم نوبت دهی آنلاین برای مطب پزشکان، بیمارستان‌ها، کلینیک‌ها و مراکز درمانی"
-    ),
-  };
+  const { t, locale } = await getI18n();
+  return pageMetadata({
+    title: t(SITE_NAME),
+    description: t(SITE_DESCRIPTION),
+    path: "/",
+    locale,
+  });
 }
 
 export default async function Home() {
-  const session = await getSession();
   const { t } = await getI18n();
   const [
     doctors,
@@ -55,13 +55,29 @@ export default async function Home() {
     prisma.testimonial.count({ where: { published: true } }),
   ]);
 
-  console.log(session);
-
   return (
     <div className="min-h-screen">
+      {/* The FAQ section is visible content, so search engines may show these
+          questions and answers directly in the results. */}
+      {faqs.length > 0 && (
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: faqs.map((faq) => ({
+              "@type": "Question",
+              name: t(faq.question),
+              acceptedAnswer: { "@type": "Answer", text: t(faq.answer) },
+            })),
+          }}
+        />
+      )}
+
       {/* Hero Section */}
-      <section className="container mx-auto px-4 pt-20 pb-16 text-center sm:pt-24">
-        <h1 className="animate-fade-up mb-6 text-4xl font-extrabold leading-[1.25] tracking-tight md:text-6xl">
+      <section className="container mx-auto px-4 pt-12 pb-14 text-center sm:pt-24 sm:pb-16">
+        {/* No entrance animation on the h1: with `opacity: 0` at the start the
+            browser records a later Largest Contentful Paint. */}
+        <h1 className="mb-6 text-4xl font-extrabold leading-[1.25] tracking-tight md:text-6xl">
           <span className="text-gradient">{t("سیستم نوبت دهی آنلاین")}</span>
         </h1>
         <p className="animate-fade-up mx-auto mb-10 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl [animation-delay:100ms]">

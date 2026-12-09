@@ -18,6 +18,7 @@ import { StatusPage } from "@/components/ui/status-page";
 import { facilityIcon } from "@/lib/facility-icons";
 import { getFindCategory } from "@/lib/find-categories";
 import { getI18n } from "@/lib/i18n/server";
+import { pageMetadata } from "@/lib/seo";
 import { getSpecialties } from "@/lib/specialties";
 import { specialtyIcon } from "@/lib/specialty-icons";
 import { prisma } from "@/prisma/prisma";
@@ -31,9 +32,25 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { category } = await params;
-  const { t } = await getI18n();
+  const { t, locale } = await getI18n();
   const found = getFindCategory(category);
-  return { title: found ? t(found.title) : t("دسته‌بندی پیدا نشد") };
+
+  if (!found) {
+    return pageMetadata({
+      title: t("دسته‌بندی پیدا نشد"),
+      description: t("این بخش از جستجو وجود ندارد."),
+      path: `/find/${category}`,
+      locale,
+      noIndex: true,
+    });
+  }
+
+  return pageMetadata({
+    title: t(found.title),
+    description: t(found.description),
+    path: `/find/${category}`,
+    locale,
+  });
 }
 
 export default async function FindCategoryPage({ params }: PageProps) {
