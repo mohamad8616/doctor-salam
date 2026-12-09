@@ -1663,6 +1663,50 @@ gradient variant replaces that class (tailwind-merge keeps one of the two), so t
 Not verified: dashboards, the booking wizard and mobile widths after the change — only the home page
 was viewed (1280px, light theme; dark checked through computed styles).
 
+## Step 38 — User-experience pass: skip links, back to top, loading and step feedback
+
+The app already had status pages (404/error/forbidden), `role="status"` messages, empty states
+and `disabled` submit buttons, so this step filled the gaps around navigation and waiting.
+
+**Skip link** — `components/ui/skip-link.tsx` is the first element in `<body>`: `sr-only` until it
+has focus, then a fixed primary pill at the reading start. The root layout renders it with the
+default target `#main-content` (on `<main>`), the dashboard layout with
+`targetId="dashboard-content"`. Two ids, not one: both `<main>` elements exist on a dashboard page
+(root layout wraps the dashboard), and a duplicate id would make the anchor jump to the wrong one.
+
+**Back to top** — `components/ui/back-to-top.tsx`, mounted after `<main>` in the root layout. It
+listens to `scroll` (passive), appears past 600px, and when hidden it also leaves the tab order and
+the accessibility tree (`tabIndex={-1}`, `aria-hidden`). The scroll is `smooth`, or instant when the
+visitor asked for reduced motion.
+
+**Dashboard skeleton** — `app/(dashboard)/loading.tsx` sketches the title, stat cards and table
+inside the existing header/sidebar, with an `sr-only` `role="status"` «در حال بارگذاری…».
+
+**Booking wizard** — the «ادامه» button sat at the bottom of a long card, so on a phone the next
+step opened above the fold. An effect on `step` scrolls the wizard back into view (instant under
+reduced motion), a `sr-only` `aria-live="polite"` line announces «مرحله {current} از {total}:
+{title}», the step bar marks the current `<li>` with `aria-current="step"`, and while no slot is
+picked a hint under the disabled button says «برای ادامه، یک ساعت را انتخاب کنید.».
+
+**Smaller touches** — `html { scroll-padding-top: 5.5rem }` so anchor and focus jumps do not land
+under the sticky navbar, and a subtle `-webkit-tap-highlight-color` tint on mobile taps. Four new
+Persian strings got `en`/`ckb` entries (dictionaries stay key-parallel).
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` / `npx eslint app components lib prisma` | exit 0 / exit 0 |
+| `npx vitest run` | 7 files, 36 tests passed |
+| First Tab on `/` and `/login` | focus lands on the «رفتن به محتوای اصلی» link, `#main-content` exists |
+| Focus styles | `.focus\:not-sr-only:focus` and `.focus\:bg-primary:focus` present in the served CSS (the window had no focus, so the pill itself was not seen) |
+| `/` scrolled to 1200px | button appears (`opacity 1`, `aria-hidden=false`, teal `rgb(17,126,115)`); clicking it returns `scrollY` to 0 and the button hides again (`opacity 0`, `tabIndex -1`) |
+| `/patient/book` (demo patient) | step bar `aria-current` on 1, live region «مرحله ۱ از ۳: انتخاب زمان», hint text shown while no slot is picked |
+| Pick ۱۹:۴۰ → «ادامه» | live region becomes «مرحله ۲ از ۳: اطلاعات کاربر» and the page scrolls from 511 back to 77 (wizard top) |
+| Duplicate ids on a dashboard page | none; hash links are `#main-content` and `#dashboard-content` |
+
+Not verified: the dashboard skeleton was not seen on screen (no slow request to trigger it), and the
+skip-link pill was not viewed while focused — the preview window had no keyboard focus, so `:focus`
+never matched. Press Tab once on the site to see it.
+
 ## Still open (not fixed, for whoever picks this up)
 
 - `pnpm test` cannot run: there is no `jest.config.*` and no setup file registering

@@ -165,6 +165,12 @@
   border-color: hsl(var(--border));
 }
 
+/* Anchor jumps and in-page focus moves must not land under the sticky navbar. */
+html {
+  scroll-padding-top: 5.5rem;
+  -webkit-tap-highlight-color: hsl(var(--primary) / 0.15);
+}
+
 body {
   background-color: hsl(var(--background));
   /* Soft coloured glows in the corners plus a faint dot grid, painted behind

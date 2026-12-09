@@ -1,6 +1,8 @@
 import Footer from "@/components/footer/Footer";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
 import { LanguageWelcome } from "@/components/i18n/LanguageWelcome";
+import { BackToTop } from "@/components/ui/back-to-top";
+import { SkipLink } from "@/components/ui/skip-link";
 import { HTML_LANG } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 import { prisma } from "@/prisma/prisma";
@@ -123,7 +125,8 @@ export default async function RootLayout({
           disableTransitionOnChange
         >
           <I18nProvider initialLocale={locale}>
-            <main>
+            <SkipLink />
+            <main id="main-content" tabIndex={-1}>
               <Navbar />
               {children}
               <Footer
@@ -132,6 +135,7 @@ export default async function RootLayout({
               />
               <LanguageWelcome />
             </main>
+            <BackToTop />
           </I18nProvider>
         </ThemeProvider>
       </body>

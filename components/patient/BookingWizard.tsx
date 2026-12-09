@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useMemo, useRef, useState } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   CalendarCheck,
@@ -123,6 +123,24 @@ export function BookingWizard({
 
   // Guards against an older response overwriting a newer week.
   const requestId = useRef(0);
+
+  // On a phone the step buttons sit at the bottom of a long card, so the new
+  // step would open far above the fold. Move the wizard back into view (and
+  // announce the step) whenever the step changes.
+  const wizardRef = useRef<HTMLDivElement>(null);
+  const firstStep = useRef(true);
+
+  useEffect(() => {
+    if (firstStep.current) {
+      firstStep.current = false;
+      return;
+    }
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    wizardRef.current?.scrollIntoView({
+      behavior: reduce ? "auto" : "smooth",
+      block: "start",
+    });
+  }, [step]);
 
   const doctor = doctors.find((item) => item.id === doctorId);
   const days = useMemo(() => weekDays(weekStart), [weekStart]);
@@ -247,8 +265,15 @@ export function BookingWizard({
   }
 
   return (
-    <div className="space-y-6">
+    <div ref={wizardRef} className="scroll-mt-24 space-y-6">
       <StepBar current={step} />
+      <p className="sr-only" aria-live="polite">
+        {t("مرحله {current} از {total}: {title}", {
+          current: formatNumber(step, locale),
+          total: formatNumber(STEPS.length, locale),
+          title: t(STEPS[step - 1]),
+        })}
+      </p>
 
       <form action={formAction}>
         <input type="hidden" name="doctorId" value={doctorId} />
@@ -581,14 +606,21 @@ export function BookingWizard({
                 </div>
 
                 {step === 1 && (
-                  <Button
-                    type="button"
-                    className="w-full"
-                    disabled={!selectedSlot}
-                    onClick={() => setStep(2)}
-                  >
-                    {t("ادامه")}
-                  </Button>
+                  <>
+                    <Button
+                      type="button"
+                      className="w-full"
+                      disabled={!selectedSlot}
+                      onClick={() => setStep(2)}
+                    >
+                      {t("ادامه")}
+                    </Button>
+                    {!selectedSlot && (
+                      <p className="text-[11px] leading-relaxed text-muted-foreground">
+                        {t("برای ادامه، یک ساعت را انتخاب کنید.")}
+                      </p>
+                    )}
+                  </>
                 )}
                 {step === 2 && (
                   <Button
@@ -634,7 +666,11 @@ function StepBar({ current }: { current: number }) {
         const done = current > number;
         const active = current === number;
         return (
-          <li key={label} className="flex items-center gap-2">
+          <li
+            key={label}
+            aria-current={active ? "step" : undefined}
+            className="flex items-center gap-2"
+          >
             {index > 0 && (
               <span
                 aria-hidden="true"

@@ -1077,4 +1077,10 @@ export const en: Record<string, string> = {
   "شماره موبایل را بنویسید": "Enter your mobile number",
   "شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود":
     "The mobile number must be 11 digits and start with 09",
+
+  // ---------- Navigation aids ----------
+  "رفتن به محتوای اصلی": "Skip to main content",
+  "بازگشت به بالا": "Back to top",
+  "برای ادامه، یک ساعت را انتخاب کنید.": "Choose a time to continue.",
+  "مرحله {current} از {total}: {title}": "Step {current} of {total}: {title}",
 };
