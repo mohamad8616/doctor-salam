@@ -1614,6 +1614,55 @@ flow can be tried again.
 Not verified: mobile widths — the window's viewport was 1280px; a 319px viewport squeezed the
 grid until the tab was resized.
 
+## Step 37 — Typography and colour refresh
+
+The UI was the shadcn default: plain blue `--primary` on grey slate, 1rem body type with no
+heading rules. The palette and the type scale now live in `app/globals.css` and every component
+picks them up through the existing tokens.
+
+**Palette** — teal medical brand: `--primary` `174 76% 28%` (light) / `172 64% 44%` (dark), plus two
+new tokens `--primary-strong` (button gradient end, link hover) and `--brand-2` (cyan accent for the
+hero gradient and the corner glow), and `--primary-soft`. Neutrals carry the brand hue (chroma
+12–22%) so borders and muted text look tinted, not flat grey. Dark mode is a deep teal-black
+(`200 32% 6.5%`) with brighter teal text, so the brand reads in both themes. `@theme inline` maps
+the new tokens to `primary-strong` / `brand-2` / `primary-soft` utilities.
+
+**Typography** — the base layer now sets headings to weight 800, `line-height 1.35`,
+`letter-spacing -0.01em` and `text-wrap: balance`; `h1`/`h2` grow with `clamp()`; body copy is
+`line-height 1.8` (Persian needs the room) with `text-wrap: pretty`; `b/strong` are 700; inputs and
+buttons inherit the font; `::selection` uses a primary tint. Utility classes still win over these
+defaults, so component sizes stay intact. Two helpers: `.text-gradient` (hero line; falls back to
+`currentColor` when `background-clip: text` is unsupported) and `.tnum` (tabular figures for times).
+
+**Components** — `Button` default is a `primary → primary-strong` vertical gradient with an inset
+highlight ring, `rounded-lg` and a soft shadow; `outline` gets a card background and a primary-tinted
+hover border; `Card` is `rounded-xl` with a two-layer shadow; `CardTitle` is bold and steps down to
+`text-xl` on phones. The home hero uses `.text-gradient` and wraps its buttons on narrow screens;
+the «مشاهده همه» links in the specialty and magazine rows moved from hardcoded `emerald-600` to
+`text-primary`.
+
+The radius scale is overridden in `@theme inline` (`--radius-sm..2xl`), so every `rounded-md/lg/xl`
+in the app got rounder from one place.
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` / `npx eslint app components lib prisma` | exit 0 / exit 0 |
+| `npx vitest run` | 7 files, 36 tests passed |
+| Served CSS (`/_next/static/chunks/…css`) | `--primary: 174 76% 28%` (light) and `172 64% 44%` (dark) present |
+| Home page at 1280px, light theme (screenshot) | teal gradient hero, teal brand buttons, `rounded-xl` cards, 1.8 body leading |
+| Dark theme, computed styles | body `rgb(11, 18, 22)`, hero span `linear-gradient(115deg, …)`, button gradient applied |
+
+The dev server served a stale stylesheet after a machine disconnect; restarting it (`kill <pid>`,
+then `setsid env PORT=3000 pnpm dev > /tmp/doctor-salam-dev.log 2>&1 &`) rebuilt the CSS. If a token
+change does not show up, check the served CSS before blaming the token.
+
+`components/ui/__tests__/button.test.tsx` asserted `bg-primary` on the default variant. The
+gradient variant replaces that class (tailwind-merge keeps one of the two), so the test now asserts
+`bg-gradient-to-b` + `to-primary-strong` — same intent, still failing if the variant loses its colour.
+
+Not verified: dashboards, the booking wizard and mobile widths after the change — only the home page
+was viewed (1280px, light theme; dark checked through computed styles).
+
 ## Still open (not fixed, for whoever picks this up)
 
 - `pnpm test` cannot run: there is no `jest.config.*` and no setup file registering

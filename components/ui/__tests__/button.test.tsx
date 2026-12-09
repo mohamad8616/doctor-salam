@@ -13,7 +13,9 @@ describe('Button', () => {
   it('applies default variant styles', () => {
     render(<Button>Test</Button>);
     const button = screen.getByRole('button');
-    expect(button).toHaveClass('bg-primary');
+    // The default variant paints the brand gradient (primary → primary-strong).
+    expect(button).toHaveClass('bg-gradient-to-b');
+    expect(button).toHaveClass('to-primary-strong');
   });
 
   it('applies outline variant when specified', () => {

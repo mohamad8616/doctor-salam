@@ -54,6 +54,10 @@ status badges, dates and page metadata switch together.
   and a facility to `/find/<section>/<slug>`.
 - Every dashboard has a «بازگشت به صفحه اصلی» button back to the public site.
 - Light/dark theme, Persian typography (`Vazirmatn`), responsive navbar and sidebar.
+- Visual design comes from CSS variables in `app/globals.css`: a teal brand (`--primary`,
+  `--primary-strong`, `--brand-2`) on tinted neutrals, a larger corner-radius scale and
+  typographic defaults (extra-bold, balanced headings; 1.8 body line height; `.text-gradient`
+  and `.tnum` helpers). Change a token there to restyle the whole app.
 
 ### Roles and routes
 

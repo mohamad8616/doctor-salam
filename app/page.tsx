@@ -60,14 +60,14 @@ export default async function Home() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="container mx-auto px-4 py-20 text-center">
-        <h1 className="animate-fade-up text-4xl md:text-6xl font-bold mb-6">
-          {t("سیستم نوبت دهی آنلاین")}
+      <section className="container mx-auto px-4 pt-20 pb-16 text-center sm:pt-24">
+        <h1 className="animate-fade-up mb-6 text-4xl font-extrabold leading-[1.25] tracking-tight md:text-6xl">
+          <span className="text-gradient">{t("سیستم نوبت دهی آنلاین")}</span>
         </h1>
-        <p className="animate-fade-up text-xl text-muted-foreground mb-8 max-w-2xl mx-auto [animation-delay:100ms]">
+        <p className="animate-fade-up mx-auto mb-10 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl [animation-delay:100ms]">
           {t("رزرو نوبت به راحتی و در سریع‌ترین زمان ممکن")}
         </p>
-        <div className="animate-fade-up flex gap-4 justify-center [animation-delay:200ms]">
+        <div className="animate-fade-up flex flex-wrap items-center justify-center gap-3 [animation-delay:200ms]">
           <Button size="lg" asChild>
             <Link href="/find">{t("جستجو و رزرو نوبت")}</Link>
           </Button>
@@ -97,9 +97,12 @@ export default async function Home() {
 
       {/* Features Section */}
       <section className="container mx-auto px-4 py-12">
-        <h2 className="reveal text-3xl font-bold text-center mb-12">
+        <h2 className="reveal mb-3 text-center text-3xl font-extrabold tracking-tight">
           {t("ویژگی‌های ما")}
         </h2>
+        <p className="reveal mx-auto mb-12 max-w-xl text-center text-muted-foreground">
+          {t("رزرو نوبت به راحتی و در سریع‌ترین زمان ممکن")}
+        </p>
         <div className="reveal grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           <Card className="card-lift">
             <CardHeader>

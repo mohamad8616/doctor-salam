@@ -3,57 +3,66 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Palette: a calm teal brand on a cool, very light paper. The neutrals carry
+       a little of the brand hue (chroma 12–22%) so cards and borders look tinted
+       instead of flat grey, while body text stays a deep teal-slate. */
+    --background: 180 24% 98.4%;
+    --foreground: 199 38% 12%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 199 38% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 217.2 91.2% 59.8%;
+    --popover-foreground: 199 38% 12%;
+    --primary: 174 76% 28%;
+    --primary-strong: 176 78% 22%;
+    --primary-soft: 172 58% 94%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 217.2 91.2% 59.8%;
-    --radius: 0.5rem;
+    --brand-2: 194 82% 44%;
+    --secondary: 185 28% 93%;
+    --secondary-foreground: 198 40% 17%;
+    --muted: 190 22% 94%;
+    --muted-foreground: 199 14% 39%;
+    --accent: 172 46% 90%;
+    --accent-foreground: 176 62% 19%;
+    --destructive: 0 70% 47%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 191 20% 87%;
+    --input: 191 20% 84%;
+    --ring: 174 70% 34%;
+    --radius: 0.75rem;
 
     /* Ambient page background: glow strength and dot texture opacity. */
-    --ambient-strong: 0.16;
-    --ambient-soft: 0.07;
+    --ambient-strong: 0.14;
+    --ambient-soft: 0.06;
     --ambient-dot: 0.05;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 217.2 91.2% 59.8%;
+    --background: 200 32% 6.5%;
+    --foreground: 190 18% 95%;
+    --card: 200 26% 9.5%;
+    --card-foreground: 190 18% 95%;
+    --popover: 200 26% 9.5%;
+    --popover-foreground: 190 18% 95%;
+    --primary: 172 64% 44%;
+    --primary-strong: 170 70% 52%;
+    --primary-soft: 176 42% 15%;
+    --primary-foreground: 200 48% 7%;
+    --brand-2: 190 84% 56%;
+    --secondary: 200 22% 14%;
+    --secondary-foreground: 190 18% 93%;
+    --muted: 200 20% 14%;
+    --muted-foreground: 196 12% 64%;
+    --accent: 198 24% 18%;
+    --accent-foreground: 176 40% 92%;
+    --destructive: 0 62% 44%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 200 18% 20%;
+    --input: 200 18% 25%;
+    --ring: 172 64% 50%;
 
     /* Glows read stronger on the dark background, dots stay faint. */
-    --ambient-strong: 0.24;
-    --ambient-soft: 0.1;
+    --ambient-strong: 0.2;
+    --ambient-soft: 0.08;
     --ambient-dot: 0.08;
   }
 }
@@ -66,7 +75,10 @@
   --color-popover: hsl(var(--popover));
   --color-popover-foreground: hsl(var(--popover-foreground));
   --color-primary: hsl(var(--primary));
+  --color-primary-strong: hsl(var(--primary-strong));
+  --color-primary-soft: hsl(var(--primary-soft));
   --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-brand-2: hsl(var(--brand-2));
   --color-secondary: hsl(var(--secondary));
   --color-secondary-foreground: hsl(var(--secondary-foreground));
   --color-muted: hsl(var(--muted));
@@ -78,6 +90,14 @@
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
+
+  /* Slightly larger corner scale than Tailwind's default: cards and inputs read
+     softer, and every rounded-md/lg/xl in the app follows this one place. */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
+  --radius-2xl: 1.5rem;
 
   /* Motion tokens: used through `animate-fade-in` / `animate-fade-up` and by
      the classes below. Keeping them here means the easing stays consistent. */
@@ -158,7 +178,7 @@ body {
     ),
     radial-gradient(
       40rem 30rem at -12% 6%,
-      hsl(var(--ring) / var(--ambient-soft)),
+      hsl(var(--brand-2) / var(--ambient-soft)),
       transparent 60%
     ),
     radial-gradient(
@@ -175,12 +195,79 @@ body {
   background-attachment: fixed;
   color: hsl(var(--foreground));
   font-family: var(--font-vazirmatn), "Vazirmatn", "Tahoma", "Arial", sans-serif;
+  /* Persian script needs a taller line than Latin: 1.8 keeps ascenders and the
+     dots under letters from colliding in dense paragraphs. */
+  line-height: 1.8;
   /* Direction comes from <html dir>, which follows the active language, so the
      English UI is a true left-to-right layout instead of a mirrored one. */
-  font-feature-settings: "kern" 1;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+  font-synthesis-weight: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Type scale. Headings are heavier and tighter than the body, and h1/h2 grow
+   with the viewport so long Persian titles keep their weight on a phone instead
+   of wrapping into four lines. Utility classes (`text-4xl`, `text-2xl`…) still
+   win where a component sets its own size. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 1.35rem + 2.7vw, 3.5rem);
+  }
+
+  h2 {
+    font-size: clamp(1.5rem, 1.2rem + 1.25vw, 2.125rem);
+  }
+
+  h3 {
+    font-weight: 700;
+  }
+
+  /* Balance short headings, but let long paragraphs break naturally. */
+  p,
+  li,
+  dd,
+  dt {
+    text-wrap: pretty;
+  }
+
+  small {
+    font-size: 0.8125rem;
+  }
+
+  b,
+  strong {
+    font-weight: 700;
+  }
+
+  ::selection {
+    background-color: hsl(var(--primary) / 0.2);
+    color: hsl(var(--foreground));
+  }
+
+  /* Form controls inherit the Persian stack and the roomier line height, so
+     their text lines up with the labels beside them. */
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+    letter-spacing: inherit;
+  }
 }
 
 /* Direction specific alignment (default `start` already follows dir). */
@@ -194,6 +281,34 @@ body {
 
 [dir="rtl"] .rtl-flip {
   transform: scaleX(-1);
+}
+
+/* Brand gradient text for a single hero line. Falls back to the plain primary
+   colour where background-clip on text is unsupported. */
+.text-gradient {
+  background-image: linear-gradient(
+    115deg,
+    hsl(var(--primary-strong)) 0%,
+    hsl(var(--primary)) 42%,
+    hsl(var(--brand-2)) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: hsl(var(--primary));
+  -webkit-text-fill-color: transparent;
+}
+
+@supports not (background-clip: text) {
+  .text-gradient {
+    -webkit-text-fill-color: currentColor;
+    color: hsl(var(--primary));
+  }
+}
+
+/* Aligned figures for times, prices and counters (۱۲:۴۰, ۰۹۱۲…). */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
 }
 
 /* Route changes: app/template.tsx re-mounts on navigation, so this fades the
@@ -226,8 +341,8 @@ body {
 
   .card-lift:hover {
     transform: translateY(-4px);
-    box-shadow: 0 14px 34px -16px hsl(var(--foreground) / 0.25);
-    border-color: hsl(var(--ring) / 0.35);
+    box-shadow: 0 18px 40px -20px hsl(199 45% 18% / 0.28);
+    border-color: hsl(var(--primary) / 0.35);
   }
 
   .card-lift:focus-visible {

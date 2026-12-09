@@ -22,12 +22,12 @@ export const SpecialtyGrid = ({ t, specialties }: Props) => {
   return (
     <section className="container mx-auto px-4 pb-12">
       <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b pb-4">
-        <h2 className="text-2xl font-bold sm:text-3xl">
+        <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
           {t("به دنبال چه تخصصی هستید؟")}
         </h2>
         <Link
           href="/specialties"
-          className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-emerald-600 transition-colors hover:text-emerald-700 hover:underline dark:text-emerald-400 dark:hover:text-emerald-300"
+          className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary transition-colors hover:text-primary-strong hover:underline"
         >
           {t("مشاهده لیست تخصص‌ها")}
           <ArrowLeft className="h-4 w-4 ltr:rotate-180" aria-hidden="true" />
