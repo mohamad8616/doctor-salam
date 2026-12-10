@@ -4,8 +4,8 @@ import { LanguageWelcomeLazy } from "@/components/i18n/LanguageWelcomeLazy";
 import { BackToTop } from "@/components/ui/back-to-top";
 import { SkipLink } from "@/components/ui/skip-link";
 import { HTML_LANG } from "@/lib/i18n/config";
+import { getFooterData } from "@/lib/footer-data";
 import { getI18n } from "@/lib/i18n/server";
-import { prisma } from "@/prisma/prisma";
 import { JsonLd } from "@/components/seo/json-ld";
 import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from "@/lib/seo";
 import type { Metadata, Viewport } from "next";
@@ -99,19 +99,8 @@ export default async function RootLayout({
   const siteDescription = t(SITE_DESCRIPTION);
 
   // The footer previews the first few admin-managed categories and lists the
-  // health blog categories; both come from the database.
-  const [categories, healthCategories] = await Promise.all([
-    prisma.category.findMany({
-      where: { slug: { not: null } },
-      orderBy: { createdAt: "asc" },
-      take: 4,
-      select: { slug: true, name: true, icon: true },
-    }),
-    prisma.blogCategory.findMany({
-      orderBy: { createdAt: "asc" },
-      select: { slug: true, name: true, icon: true },
-    }),
-  ]);
+  // health blog categories; both come from the database, cached by tag.
+  const { categories, healthCategories } = await getFooterData();
   const specialtyTiles = categories.flatMap((category) =>
     category.slug
       ? [{ slug: category.slug, name: category.name, icon: category.icon }]

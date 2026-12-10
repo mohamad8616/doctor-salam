@@ -9,7 +9,9 @@ import { prisma } from "@/prisma/prisma";
  * because the rows change from the admin panel; a static sitemap would go stale
  * as soon as someone publishes an article.
  */
-export const dynamic = "force-dynamic";
+// The list changes only when content is saved, so one build per hour is enough
+// for crawlers instead of a database round trip on every request.
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [specialties, blogCategories, posts, doctors, facilities] =

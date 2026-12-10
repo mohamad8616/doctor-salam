@@ -1904,6 +1904,39 @@ Still to do on the host: set `PRISMA_POSTGRES_DATABASE_URL_POOLED` in the Vercel
 (Settings → Environment Variables, Production) and redeploy. Vercel has no `.env` file, so the
 app only sees the dashboard variables there.
 
+## Step 46 — a read cache for the public pages
+
+A production build listed every route as dynamic (`ƒ`), because `app/layout.tsx` reads the locale
+cookie and the layout also queried the footer categories on each request. The home page alone ran
+eight queries per visit.
+
+- `lib/cache.ts`: `CACHE_TAGS`, `CACHE_SECONDS` and `cached(name, tags, seconds, read)` around
+  `unstable_cache`. `Cache Components` was not enabled: its rule that every cookie read sits inside
+  a Suspense boundary would touch every page, and `unstable_cache` gives the same benefit here.
+- Cached readers: `getPublishedFaqs`, `getSpecialties`, `getHomeSpecialties`, `getSpecialtyBySlug`,
+  `getBlogCategories`, `getPublishedPosts`, `getHomeBlogPosts`, `getBlogCategoryBySlug`,
+  `getPublishedPostBySlug`, `getAboutPage`, `getTestimonials`, plus the new `getFooterData`
+  (root layout) and `getHomeStats` (home counters).
+- Dates are converted to ISO strings inside the cached function and back to `Date` in the public
+  function, because the cache stores JSON.
+- `revalidateTag(tag, "max")` was added next to the existing `revalidatePath` calls in
+  `lib/faq-actions.ts`, `lib/blog-actions.ts`, `lib/about-actions.ts` and `lib/admin-actions.ts`
+  (`refreshAdminPages` clears `stats`, the three category actions clear `specialties`).
+- `app/sitemap.ts`: `dynamic = "force-dynamic"` replaced by `revalidate = 3600`; the build now
+  marks `/sitemap.xml` as static with a one-hour window.
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` / `npx eslint lib app/sitemap.ts app/layout.tsx app/page.tsx` | exit 0 / exit 0 |
+| `npx vitest run` | 36 tests passed |
+| `/`, `/blog`, `/blog/warm-up`, `/specialties`, `/about`, `/find` | HTTP 200 |
+| article dates on `/blog` | `۱۴ آذر ۱۴۰۵` with `dateTime` filled: Dates survive the cache |
+| cache probe: `update faq set answer='CACHEPROBE'` straight in Postgres, then two requests to `/` | `CACHEPROBE` never appeared, so the page read the cache and not the database (row restored with `prisma db seed`) |
+| `pnpm build` | succeeds; `/sitemap.xml` static with `1h 1y` |
+
+The pages stay dynamic; only their data is cached. Making the HTML static needs the language in
+the URL (`/fa`, `/en`, `/ckb`) instead of a cookie — not done.
+
 ## Step 45 — FAQ copy in three languages
 
 - `prisma/schema.prisma`: `Faq` gained `questionEn`, `answerEn`, `questionCkb`, `answerCkb`

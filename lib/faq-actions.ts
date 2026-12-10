@@ -1,9 +1,10 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/prisma/prisma";
 import { requireAdmin } from "./admin-guard";
+import { CACHE_TAGS } from "./cache";
 import {
   failure,
   fieldErrorsOf,
@@ -60,6 +61,8 @@ const positionOf = (formData: FormData) => {
 const refreshFaqs = () => {
   revalidatePath("/");
   revalidatePath("/admin/faqs");
+  // Also drop the cached question list that the home page reads.
+  revalidateTag(CACHE_TAGS.faq, "max");
 };
 
 export const createFaq = async (

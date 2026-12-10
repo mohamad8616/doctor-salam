@@ -1,10 +1,11 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/prisma/prisma";
 import { ABOUT_PAGE_ID } from "./about";
 import { requireAdmin } from "./admin-guard";
+import { CACHE_TAGS } from "./cache";
 import {
   failure,
   fieldErrorsOf,
@@ -55,6 +56,7 @@ const positionOf = (formData: FormData) => {
 };
 
 const refreshAbout = () => {
+  revalidateTag(CACHE_TAGS.about, "max");
   revalidatePath("/about");
   revalidatePath("/admin/about");
 };

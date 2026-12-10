@@ -1,9 +1,10 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/prisma/prisma";
 import { requireAdmin } from "./admin-guard";
+import { CACHE_TAGS } from "./cache";
 import {
   failure,
   fieldErrorsOf,
@@ -31,6 +32,8 @@ const postSchema = z.object({
 });
 
 const refreshBlog = (slug?: string) => {
+  // Drop the cached article lists, categories and cards as well.
+  revalidateTag(CACHE_TAGS.blog, "max");
   revalidatePath("/admin/blog");
   revalidatePath("/blog");
   revalidatePath("/blog/category/[slug]", "page");

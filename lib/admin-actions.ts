@@ -1,11 +1,12 @@
 "use server";
 
 import { headers } from "next/headers";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { auth } from "./auth";
 import { getSession } from "./actions";
 import { prisma } from "@/prisma/prisma";
 import { resolveAuthError } from "./auth-errors";
+import { CACHE_TAGS } from "./cache";
 import {
   fieldErrorsOf,
   failure,
@@ -33,6 +34,8 @@ const requireAdmin = async () => {
 };
 
 const refreshAdminPages = () => {
+  // Doctors, patients and categories change the home page counters.
+  revalidateTag(CACHE_TAGS.stats, "max");
   revalidatePath("/admin/dashboard");
   revalidatePath("/admin/doctors");
   revalidatePath("/admin/patients");
@@ -244,6 +247,7 @@ export const createCategory = async (
   revalidatePath("/");
   revalidatePath("/find");
   revalidatePath("/specialties");
+  revalidateTag(CACHE_TAGS.specialties, "max");
   return success(t("دسته‌بندی «{name}» ساخته شد.", { name }));
 };
 
@@ -298,6 +302,7 @@ export const updateCategory = async (
   revalidatePath("/");
   revalidatePath("/find");
   revalidatePath("/specialties");
+  revalidateTag(CACHE_TAGS.specialties, "max");
   if (category.slug) revalidatePath(`/specialties/${category.slug}`);
   return success(t("دسته‌بندی «{name}» به‌روزرسانی شد.", { name }));
 };
@@ -325,6 +330,7 @@ export const deleteCategory = async (categoryId: string): Promise<FormState> => 
   revalidatePath("/");
   revalidatePath("/find");
   revalidatePath("/specialties");
+  revalidateTag(CACHE_TAGS.specialties, "max");
   return success(
     category._count.doctors > 0
       ? t("دسته‌بندی «{name}» حذف شد؛ {count} پزشک بدون دسته‌بندی ماند.", {

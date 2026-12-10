@@ -681,6 +681,24 @@ Things to know:
   current database`. That is a missing copy, not a bad password: run the script, then `pnpm
   db:check`.
 
+### Read cache
+
+Every page renders on each request, because the language comes from a cookie. The database reads
+are cached instead: `lib/cache.ts` wraps them in Next's data cache, one entry per tag.
+
+| Tag | Cached readers | Cleared by |
+| --- | --- | --- |
+| `faq` | `getPublishedFaqs` | `lib/faq-actions.ts` |
+| `specialties` | `getSpecialties`, `getHomeSpecialties`, `getSpecialtyBySlug` | category actions in `lib/admin-actions.ts` |
+| `blog` | `getBlogCategories`, `getPublishedPosts`, `getHomeBlogPosts`, the by-slug readers | `lib/blog-actions.ts` |
+| `about` | `getAboutPage` | `lib/about-actions.ts` |
+| `testimonials` | `getTestimonials` | seed only |
+| `stats` | `getHomeStats` (the three home counters and the review total) | `refreshAdminPages` |
+
+Content entries live one hour, the counters five minutes. Each action keeps its `revalidatePath`
+calls and adds `revalidateTag(tag, "max")`, so a save shows up at once. Dates travel through the
+cache as text and are turned back into `Date` in the reader. The admin screens never use the cache.
+
 #### A new database from the schema and the seed
 
 To start with clean demo data instead of a copy, point `.env.local` at the new database, then run

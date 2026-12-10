@@ -12,12 +12,12 @@ import {
 } from "@/components/ui/card";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getI18n } from "@/lib/i18n/server";
+import { getHomeStats } from "@/lib/home-stats";
 import { getHomeBlogPosts } from "@/lib/blog";
 import { getPublishedFaqs } from "@/lib/faqs";
 import { getHomeSpecialties } from "@/lib/specialties";
 import { getTestimonials } from "@/lib/testimonials";
 import { pageMetadata, SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo";
-import { prisma } from "@/prisma/prisma";
 
 import { Calendar, Clock, Shield, Stethoscope } from "lucide-react";
 import { Metadata } from "next";
@@ -35,25 +35,16 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Home() {
   const { t, locale } = await getI18n();
-  const [
-    doctors,
-    facilities,
-    specialties,
-    homeSpecialties,
-    blogPosts,
-    faqs,
-    testimonials,
-    testimonialCount,
-  ] = await Promise.all([
-    prisma.doctorProfile.count(),
-    prisma.facility.count(),
-    prisma.category.count(),
-    getHomeSpecialties(),
-    getHomeBlogPosts(8),
-    getPublishedFaqs(),
-    getTestimonials(12),
-    prisma.testimonial.count({ where: { published: true } }),
-  ]);
+  const [stats, homeSpecialties, blogPosts, faqs, testimonials] =
+    await Promise.all([
+      getHomeStats(),
+      getHomeSpecialties(),
+      getHomeBlogPosts(8),
+      getPublishedFaqs(),
+      getTestimonials(12),
+    ]);
+  const { doctors, facilities, specialties, testimonials: testimonialCount } =
+    stats;
 
   return (
     <div className="min-h-screen">
