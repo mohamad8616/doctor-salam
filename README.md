@@ -19,6 +19,9 @@ Tailwind CSS 4 and shadcn/ui components.
 - Home FAQ section («سوالات شما، پاسخ‌های شفاف ما»): questions from the `faq` table, grouped
   into patients / doctors / general tabs as an accordion; managed in «سوالات متداول»
   (`/admin/faqs`), where a new question can be created, edited or removed.
+  Every question and answer is stored in Persian, English and Kurdish (`question`,
+  `questionEn`, `questionCkb` and the same for `answer`); the admin form shows one group of
+  inputs per language, and a missing translation falls back to the Persian text.
 - Home magazine row («مجله سلامت آنلاین»): the articles picked in «مجله صفحه اصلی»
   (`/admin/magazine`) as cover cards, one card advancing every 5 seconds in a looping slider.
   That admin screen chooses which posts appear, their order and each post's picture (upload or

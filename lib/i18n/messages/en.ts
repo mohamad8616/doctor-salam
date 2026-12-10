@@ -8,6 +8,9 @@ export const en: Record<string, string> = {
   "پنل کاربری": "Dashboard",
   "ورود": "Sign in",
   "ثبت نام": "Sign up",
+  "فارسی": "Persian",
+  "انگلیسی": "English",
+  "کردی": "Kurdish",
   "ورود پزشکان": "Doctor sign in",
   "ثبت‌نام پزشکان": "Doctor sign up",
   "حساب بسازید؛ مدیر سیستم پس از بررسی، دسترسی پزشک را فعال می‌کند.":

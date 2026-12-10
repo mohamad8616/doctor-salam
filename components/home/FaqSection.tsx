@@ -21,7 +21,24 @@ const AUDIENCE_LABELS: Record<Audience, string> = {
  * table the admin panel writes.
  */
 export const FaqSection = ({ items }: { items: FaqItem[] }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+
+  // Each row carries all three languages; a missing translation shows Persian.
+  const textOf = (item: FaqItem) => {
+    if (locale === "en") {
+      return {
+        question: item.questionEn || item.question,
+        answer: item.answerEn || item.answer,
+      };
+    }
+    if (locale === "ckb") {
+      return {
+        question: item.questionCkb || item.question,
+        answer: item.answerCkb || item.answer,
+      };
+    }
+    return { question: item.question, answer: item.answer };
+  };
   const groups = AUDIENCES.map((audience) => ({
     audience,
     items: items.filter((item) => item.audience === audience),
@@ -84,6 +101,7 @@ export const FaqSection = ({ items }: { items: FaqItem[] }) => {
         >
           {active.items.map((item) => {
             const isOpen = openId === item.id;
+            const copy = textOf(item);
             return (
               <li
                 key={item.id}
@@ -112,7 +130,7 @@ export const FaqSection = ({ items }: { items: FaqItem[] }) => {
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                   <span className="flex-1 text-sm font-bold leading-6 sm:text-base">
-                    {item.question}
+                    {copy.question}
                   </span>
                 </button>
 
@@ -134,7 +152,7 @@ export const FaqSection = ({ items }: { items: FaqItem[] }) => {
                 >
                   <div className="overflow-hidden">
                     <p className="px-5 pb-5 ps-14 text-sm leading-7 text-muted-foreground">
-                      {item.answer}
+                      {copy.answer}
                     </p>
                   </div>
                 </div>

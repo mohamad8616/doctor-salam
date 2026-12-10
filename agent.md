@@ -1904,6 +1904,37 @@ Still to do on the host: set `PRISMA_POSTGRES_DATABASE_URL_POOLED` in the Vercel
 (Settings → Environment Variables, Production) and redeploy. Vercel has no `.env` file, so the
 app only sees the dashboard variables there.
 
+## Step 45 — FAQ copy in three languages
+
+- `prisma/schema.prisma`: `Faq` gained `questionEn`, `answerEn`, `questionCkb`, `answerCkb`
+  (nullable, so old rows stay readable). Migration `20261210160000_add_faq_translations`.
+- `lib/faq-actions.ts`: the zod schema validates all six text fields; the two translations are
+  required, like Persian, because the admin screen now asks for them.
+- `components/dashboard/FaqForms.tsx`: one bordered fieldset per language («فارسی», «انگلیسی»,
+  «کردی») with a question input and an answer textarea each; the English group is `dir="ltr"`.
+  Audience, order and the published checkbox stay outside the groups.
+- `components/home/FaqSection.tsx` picks the copy with `useI18n().locale` and falls back to
+  Persian when a translation is empty. `lib/faqs.ts` selects the new columns.
+- `prisma/seed.ts`: a `faqTranslations` map keyed by the Persian question adds English and
+  Kurdish copy for the 11 seeded questions.
+- New keys in `en.ts` / `ckb.ts`: «فارسی», «انگلیسی», «کردی».
+
+| Check | Result |
+| --- | --- |
+| `npx prisma migrate deploy` on the local database | migration applied |
+| `npx prisma db seed` | 11 FAQs, `withEn 11`, `withCkb 11` |
+| `/` with `locale=en` / `locale=ckb` / no cookie | "How do I register…" / «چۆن دەتوانم…» / «چگونه می‌توانم…» each found |
+| `/admin/faqs` as admin | HTTP 200, the create form renders `question`, `questionEn`, `questionCkb`, `answer`, `answerEn`, `answerCkb` |
+| `npx tsc --noEmit`, `npx eslint`, `npx vitest run` | exit 0, exit 0, 36 tests passed |
+
+Hosted database: it stopped answering during this step (`ECONNRESET` from `pg`, `SSL error:
+unexpected eof` from psql, on both `db.prisma.io` and `pooled.db.prisma.io`; the app returned 500).
+`.env.local` now points at the local Docker database again, and the hosted block in it is commented
+out. The migration and the seed still have to run against hosted before Vercel shows the new copy.
+
+Still in Persian only (the same three-column change is needed): blog posts, blog and specialty
+categories, facilities, the about page and its bands, testimonials, media alt text.
+
 ## Step 44 — doctor sign-in entry, and no footer inside the dashboards
 
 - `components/navbar/LargeNavbar.tsx`: a bordered two-part group sits right after «درباره ما»

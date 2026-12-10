@@ -23,10 +23,22 @@ export type FaqValues = {
   id: string;
   question: string;
   answer: string;
+  questionEn: string | null;
+  answerEn: string | null;
+  questionCkb: string | null;
+  answerCkb: string | null;
   audience: "PATIENT" | "DOCTOR" | "GENERAL";
   position: number;
   published: boolean;
 };
+
+/** One question and its answer per site language; the field names match the
+ * server schema (`question`, `questionEn`, `questionCkb`, …). */
+const LANGUAGES = [
+  { suffix: "", label: "فارسی", dir: "rtl" },
+  { suffix: "En", label: "انگلیسی", dir: "ltr" },
+  { suffix: "Ckb", label: "کردی", dir: "rtl" },
+] as const;
 
 /** Question, answer, audience, order and visibility — shared by both forms. */
 const FaqFields = ({
@@ -41,34 +53,57 @@ const FaqFields = ({
 
   return (
     <>
-      <Field
-        label={t("پرسش")}
-        htmlFor={`${prefix}-question`}
-        error={errors?.question}
-      >
-        <Input
-          id={`${prefix}-question`}
-          name="question"
-          defaultValue={faq?.question}
-          placeholder={t("مثلا چگونه نوبت بگیرم؟")}
-          required
-        />
-      </Field>
+      {LANGUAGES.map((language) => {
+        const suffix = language.suffix;
+        const questionName = `question${suffix}`;
+        const answerName = `answer${suffix}`;
+        return (
+          <fieldset
+            key={language.label}
+            className="space-y-4 rounded-lg border p-4"
+          >
+            <legend className="px-1 text-sm font-semibold">
+              {t(language.label)}
+            </legend>
 
-      <Field
-        label={t("پاسخ")}
-        htmlFor={`${prefix}-answer`}
-        error={errors?.answer}
-      >
-        <Textarea
-          id={`${prefix}-answer`}
-          name="answer"
-          defaultValue={faq?.answer}
-          rows={4}
-          required
-          placeholder={t("پاسخ کوتاه و روشن برای این پرسش")}
-        />
-      </Field>
+            <Field
+              label={t("پرسش")}
+              htmlFor={`${prefix}-${questionName}`}
+              error={errors?.[questionName]}
+            >
+              <Input
+                id={`${prefix}-${questionName}`}
+                name={questionName}
+                dir={language.dir}
+                defaultValue={
+                  (faq?.[questionName as keyof FaqValues] as string | null) ??
+                  ""
+                }
+                placeholder={t("مثلا چگونه نوبت بگیرم؟")}
+                required
+              />
+            </Field>
+
+            <Field
+              label={t("پاسخ")}
+              htmlFor={`${prefix}-${answerName}`}
+              error={errors?.[answerName]}
+            >
+              <Textarea
+                id={`${prefix}-${answerName}`}
+                name={answerName}
+                dir={language.dir}
+                defaultValue={
+                  (faq?.[answerName as keyof FaqValues] as string | null) ?? ""
+                }
+                rows={4}
+                required
+                placeholder={t("پاسخ کوتاه و روشن برای این پرسش")}
+              />
+            </Field>
+          </fieldset>
+        );
+      })}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t("مخاطب")} htmlFor={`${prefix}-audience`}>

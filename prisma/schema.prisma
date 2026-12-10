@@ -433,6 +433,14 @@ model Faq {
   id       String      @id @default(cuid())
   question String      @unique
   answer   String
+
+  // The admin writes every question in the three site languages. Persian is the
+  // source and is required; a missing translation falls back to it.
+  questionEn  String?
+  answerEn    String?
+  questionCkb String?
+  answerCkb   String?
+
   audience FaqAudience @default(PATIENT)
   // Order inside its tab; lower comes first.
   position Int         @default(0)

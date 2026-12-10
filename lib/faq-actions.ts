@@ -15,17 +15,29 @@ import { getTranslator } from "./i18n/server";
 
 const FAQ_AUDIENCES = ["PATIENT", "DOCTOR", "GENERAL"] as const;
 
+// The admin writes every question and answer in the three site languages, so
+// the same rules apply to the Persian, English and Kurdish columns.
+const questionField = (language: string) =>
+  z
+    .string({ message: `پرسش ${language} الزامی است.` })
+    .trim()
+    .min(5, `پرسش ${language} باید حداقل ۵ نویسه باشد.`)
+    .max(300, `پرسش ${language} حداکثر ۳۰۰ نویسه است.`);
+
+const answerField = (language: string) =>
+  z
+    .string({ message: `پاسخ ${language} الزامی است.` })
+    .trim()
+    .min(10, `پاسخ ${language} باید حداقل ۱۰ نویسه باشد.`)
+    .max(2000, `پاسخ ${language} حداکثر ۲۰۰۰ نویسه است.`);
+
 const faqSchema = z.object({
-  question: z
-    .string()
-    .trim()
-    .min(5, "پرسش باید حداقل ۵ نویسه باشد.")
-    .max(200, "پرسش حداکثر ۲۰۰ نویسه است."),
-  answer: z
-    .string()
-    .trim()
-    .min(10, "پاسخ باید حداقل ۱۰ نویسه باشد.")
-    .max(2000, "پاسخ حداکثر ۲۰۰۰ نویسه است."),
+  question: questionField("فارسی"),
+  answer: answerField("فارسی"),
+  questionEn: questionField("انگلیسی"),
+  answerEn: answerField("انگلیسی"),
+  questionCkb: questionField("کردی"),
+  answerCkb: answerField("کردی"),
   audience: z.enum(FAQ_AUDIENCES),
 });
 
@@ -33,6 +45,10 @@ const parse = (formData: FormData) =>
   faqSchema.safeParse({
     question: formData.get("question"),
     answer: formData.get("answer"),
+    questionEn: formData.get("questionEn"),
+    answerEn: formData.get("answerEn"),
+    questionCkb: formData.get("questionCkb"),
+    answerCkb: formData.get("answerCkb"),
     audience: formData.get("audience") || "PATIENT",
   });
 
@@ -77,6 +93,10 @@ export const createFaq = async (
       data: {
         question: data.question,
         answer: data.answer,
+        questionEn: data.questionEn,
+        answerEn: data.answerEn,
+        questionCkb: data.questionCkb,
+        answerCkb: data.answerCkb,
         audience: data.audience,
         position: positionOf(formData),
         published: formData.get("published") === "on",
@@ -129,6 +149,10 @@ export const updateFaq = async (
       data: {
         question: data.question,
         answer: data.answer,
+        questionEn: data.questionEn,
+        answerEn: data.answerEn,
+        questionCkb: data.questionCkb,
+        answerCkb: data.answerCkb,
         audience: data.audience,
         position: positionOf(formData),
         published: formData.get("published") === "on",

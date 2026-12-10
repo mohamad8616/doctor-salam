@@ -220,6 +220,102 @@ const faqs: {
   },
 ];
 
+// English and Kurdish copy for the questions above, keyed by the Persian
+// question. The admin panel writes the same three columns.
+const faqTranslations: Record<
+  string,
+  { questionEn: string; answerEn: string; questionCkb: string; answerCkb: string }
+> = {
+  "چگونه می‌توانم در سیستم نوبت‌دهی ثبت‌نام کنم؟": {
+    questionEn: "How do I register on the appointment system?",
+    answerEn:
+      "Registration is simple: open the site, click “Sign up”, choose patient as your role and enter your mobile number or email. After you receive and confirm the code, your account becomes active and you can book.",
+    questionCkb: "چۆن دەتوانم لە سیستەمی نۆرەدان تۆمار بکەم؟",
+    answerCkb:
+      "تۆمارکردن سادەیە: بچۆ ماڵپەڕەکە، «تۆمارکردن» دابگرە، ڕۆڵی خۆت وەک نەخۆش هەڵبژێرە و ژمارەی مۆبایل یان ئیمەیڵەکەت بنووسە. دوای وەرگرتن و پشتڕاستکردنەوەی کۆدەکە، هەژمارەکەت چالاک دەبێت و دەتوانی نۆرە بگریت.",
+  },
+  "چگونه می‌توانم پزشک موردنظر خود را پیدا کنم؟": {
+    questionEn: "How do I find the doctor I need?",
+    answerEn:
+      "In “Search”, enter a specialty, a doctor's name or the name of a care centre. You can compare doctors by specialty, the centres they work in and patient reviews, and book right from that page.",
+    questionCkb: "چۆن دەتوانم ئەو پزیشکە بدۆزمەوە کە پێویستم پێیەتی؟",
+    answerCkb:
+      "لە بەشی «گەڕان» پسپۆڕی، ناوی پزیشک یان ناوی ناوەندی چارەسەر بنووسە. دەتوانی پرۆفایلی پزیشکان بەپێی پسپۆڕی، ناوەندەکانی کارکردن و ڕای نەخۆشان بەراورد بکەیت و ڕاستەوخۆ لەو لاپەڕەیە نۆرە بگریت.",
+  },
+  "آیا نظرات نمایش‌داده‌شده واقعی هستند؟": {
+    questionEn: "Are the reviews that appear real?",
+    answerEn:
+      "Yes. Every review comes from a patient who signed in to their account, and their rating appears on the doctor's profile, so you can trust the average scores.",
+    questionCkb: "ئایا ئەو ڕاگانەی نیشان دەدرێن ڕاستەقینەن؟",
+    answerCkb:
+      "بەڵێ. هەموو ڕایەک لەلایەن نەخۆشێکەوە تۆمار دەکرێت کە چووەتە ژوورەوەی هەژمارەکەی، و نمرەکەی لە پرۆفایلی پزیشکدا نیشان دەدرێت؛ بۆیە دەتوانی متمانە بە ناوەندی نمرەکان بکەیت.",
+  },
+  "چگونه می‌توانم نظرات خود را درباره پزشک ثبت کنم؟": {
+    questionEn: "How can I leave a review about a doctor?",
+    answerEn:
+      "Open the doctor's profile, pick your rating in the reviews section and write your text. Your review appears on that page for other patients straight away.",
+    questionCkb: "چۆن دەتوانم ڕای خۆم دەربارەی پزیشک تۆمار بکەم؟",
+    answerCkb:
+      "بچۆ پرۆفایلی پزیشک، لە بەشی ڕاکان نمرەکەت هەڵبژێرە و دەقی ڕاکەت بنووسە. ڕاکەت دەستبەجێ لە هەمان لاپەڕە بۆ نەخۆشانی تر نیشان دەدرێت.",
+  },
+  "آیا می‌توانم نوبت حضوری و آنلاین رزرو کنم؟": {
+    questionEn: "Can I book in-person and online visits?",
+    answerEn:
+      "Yes. When you book, you choose the visit type: in person at the office or care centre, or an online visit. If the doctor offers both, both options are available.",
+    questionCkb: "ئایا دەتوانم نۆرەی حازری و ئۆنلاین بگرم؟",
+    answerCkb:
+      "بەڵێ. کاتی نۆرە گرتن، جۆری سەردان هەڵدەبژێریت: حازری لە کلینیک یان ناوەندی چارەسەر، یان سەردانی ئۆنلاین. ئەگەر پزیشک هەردوو جۆرە بکات، هەردوو هەڵبژاردن بەردەستە.",
+  },
+  "هزینه استفاده از سیستم برای بیماران چقدر است؟": {
+    questionEn: "How much does the system cost for patients?",
+    answerEn:
+      "Registration, search and booking are free for patients. You pay the visit fee at the office or care centre rate when you attend or join the online visit.",
+    questionCkb: "تێچووی بەکارهێنانی سیستەم بۆ نەخۆشان چەندە؟",
+    answerCkb:
+      "تۆمارکردن، گەڕان و نۆرە گرتن بۆ نەخۆشان بەخۆڕاییە. تێچووی سەردان بەپێی نرخی کلینیک یان ناوەندی چارەسەر لە کاتی سەردان یان سەردانی ئۆنلاین دەدەیت.",
+  },
+  "چطور از وضعیت نوبت خود مطلع شوم؟": {
+    questionEn: "How do I check the status of my appointment?",
+    answerEn:
+      "Under “My appointments” in your dashboard you see the status of each appointment: pending approval, confirmed, completed or cancelled. A change made by the doctor shows up on the same page.",
+    questionCkb: "چۆن لە دۆخی نۆرەکەم ئاگادار ببم؟",
+    answerCkb:
+      "لە بەشی «نۆرەکانم» لە پانێلی بەکارهێنەر، دۆخی هەر نۆرەیەک دەبینی: چاوەڕوانی پەسەندکردن، پەسەندکراو، ئەنجامدراو یان هەڵوەشێنراو. گۆڕانکاری لەلایەن پزیشکەوە لە هەمان لاپەڕە نوێ دەبێتەوە.",
+  },
+  "آیا می‌توانم رزروهای خود را لغو یا تغییر دهم؟": {
+    questionEn: "Can I cancel or change my bookings?",
+    answerEn:
+      "Before the appointment time you can send a cancellation from “My appointments” and pick another time. Please cancel as early as you can, so another patient can take the time.",
+    questionCkb: "ئایا دەتوانم نۆرەکانم هەڵوەشێنم یان بگۆڕم؟",
+    answerCkb:
+      "پێش کاتی نۆرە دەتوانی لە لاپەڕەی «نۆرەکانم» داواکاری هەڵوەشاندن تۆمار بکەیت و کاتێکی تر هەڵبژێریت. پێشنیار دەکەین هەڵوەشاندن زوو بکەیت تا نۆرە بۆ نەخۆشێکی تر بچێت.",
+  },
+  "آیا اطلاعات من امن است؟": {
+    questionEn: "Is my information safe?",
+    answerEn:
+      "Your account details and appointment history are visible only to you and the doctor involved. Passwords are stored encrypted, and your medical data is not given to anyone else.",
+    questionCkb: "ئایا زانیاریەکانم پارێزراون؟",
+    answerCkb:
+      "زانیاری هەژمار و مێژووی نۆرەکان تەنها بۆ خۆت و پزیشکی پەیوەندیدار دیارە. وشەی نهێنی بە شێوەی شفرەکراو هەڵدەگیرێت و داتای پزیشکی تۆ لە کەسانی تر نادرێت.",
+  },
+  "چگونه می‌توانم به‌عنوان پزشک عضو شوم؟": {
+    questionEn: "How can I join as a doctor?",
+    answerEn:
+      "Use the doctor sign-up, add your professional details and your documents. After the administrator checks them, your profile appears in search and on your specialty page.",
+    questionCkb: "چۆن دەتوانم وەک پزیشک بەشدار بم؟",
+    answerCkb:
+      "لە تۆمارکردنی پزیشکان بەشدار بە و زانیاری و بەڵگەنامەکانی پیشەیی خۆت پڕ بکەرەوە. دوای پشکنینیان لەلایەن بەڕێوەبەری سیستەم، پرۆفایلەکەت لە گەڕان و لاپەڕەی پسپۆڕیدا نیشان دەدرێت.",
+  },
+  "چگونه پروفایل و نوبت‌هایم را مدیریت کنم؟": {
+    questionEn: "How do I manage my profile and my appointments?",
+    answerEn:
+      "In the doctor panel you can edit your specialty, biography and the centres you work in, confirm or cancel patient appointments, and save prescriptions for your patients.",
+    questionCkb: "چۆن پرۆفایل و نۆرەکانم بەڕێوە ببەم؟",
+    answerCkb:
+      "لە پانێلی پزیشک دەتوانی پسپۆڕی، ژیاننامە و ناوەندەکانی کارکردن بگۆڕیت، نۆرەی نەخۆشان پەسەند بکەیت یان هەڵوەشێنیت و بۆ نەخۆشەکانت نوسخە تۆمار بکەیت.",
+  },
+};
+
 // Public /about page: the hero copy and the alternating text/photo bands. The
 // admin panel writes these rows; seeding gives the page real content on a
 // fresh database. Bands are matched by heading, so a re-run never duplicates.
@@ -800,14 +896,16 @@ const main = async () => {
   }
 
   for (const faq of faqs) {
+    const translations = faqTranslations[faq.question];
     await prisma.faq.upsert({
       where: { question: faq.question },
       update: {
         answer: faq.answer,
         audience: faq.audience,
         position: faq.position,
+        ...translations,
       },
-      create: { ...faq, published: true },
+      create: { ...faq, ...translations, published: true },
     });
   }
 

@@ -3,7 +3,8 @@ import { prisma } from "@/prisma/prisma";
 /**
  * Frequently asked questions. Rows live in the `faq` table and are written in
  * the admin panel, so both the home page section and the admin screen read the
- * same source.
+ * same source. Each row carries the question and answer in the three site
+ * languages; the UI picks one and falls back to Persian.
  */
 export const getPublishedFaqs = () =>
   prisma.faq.findMany({
@@ -13,6 +14,10 @@ export const getPublishedFaqs = () =>
       id: true,
       question: true,
       answer: true,
+      questionEn: true,
+      answerEn: true,
+      questionCkb: true,
+      answerCkb: true,
       audience: true,
       position: true,
     },
