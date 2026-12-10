@@ -49,13 +49,19 @@ export const BlogCard = ({
           </div>
           {post.category && (
             <Badge variant="secondary" className="shrink-0">
-              <Link href={categoryHref}>{t(post.category.name)}</Link>
+              <Link href={categoryHref} prefetch={false}>
+                {t(post.category.name)}
+              </Link>
             </Badge>
           )}
         </div>
 
         <CardTitle className="text-lg leading-7">
-          <Link href={`/blog/${post.slug}`} className="hover:text-primary">
+          <Link
+            href={`/blog/${post.slug}`}
+            prefetch={false}
+            className="hover:text-primary"
+          >
             {post.title}
           </Link>
         </CardTitle>

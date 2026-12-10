@@ -50,6 +50,7 @@ export const DoctorCard = ({
             <CardTitle className="text-lg">
               <Link
                 href={`/doctors/${doctor.id}`}
+                prefetch={false}
                 className="hover:text-primary hover:underline"
               >
                 {doctor.user.name}
@@ -91,6 +92,7 @@ export const DoctorCard = ({
                   {section ? (
                     <Link
                       href={`/find/${section.slug}/${facility.slug}`}
+                      prefetch={false}
                       className="text-primary hover:underline"
                     >
                       {facility.name}
@@ -113,7 +115,7 @@ export const DoctorCard = ({
         </p>
       )}
       <Button asChild className="w-full">
-        <Link href={`/patient/book?doctor=${doctor.id}`}>
+        <Link href={`/patient/book?doctor=${doctor.id}`} prefetch={false}>
           <CalendarPlus className="me-2 h-4 w-4" aria-hidden="true" />
           {t("رزرو نوبت")}
         </Link>

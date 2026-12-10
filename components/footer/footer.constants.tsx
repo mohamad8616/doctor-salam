@@ -1,19 +1,16 @@
 import {
-  FaBook,
-  FaCalendarAlt,
-  FaFlask,
-  FaHospitalAlt,
-  FaPills,
-  FaQuestionCircle,
-} from "react-icons/fa";
-
-import {
-  FaInstagram,
-  FaLinkedin,
-  FaTelegram,
-  FaTwitter,
-  FaYoutube,
-} from "react-icons/fa";
+  BookOpen,
+  CalendarDays,
+  CircleHelp,
+  FlaskConical,
+  Hospital,
+  Instagram,
+  Linkedin,
+  Pill,
+  Send,
+  Twitter,
+  Youtube,
+} from "lucide-react";
 
 import { FooterLink, SocialLink } from "./footer.types";
 
@@ -30,26 +27,46 @@ import { FooterLink, SocialLink } from "./footer.types";
 
 /* ---------------- Useful Links ---------------- */
 
+// Icons come from lucide-react, the only icon set the app ships.
+const iconClass = "h-4 w-4";
+
 export const USEFUL_LINKS: FooterLink[] = [
-  { id: 1, name: "مقالات سلامت", href: "/blog", icon: <FaBook /> },
-  { id: 2, name: "پرسش و پاسخ پزشکی", href: "/qa", icon: <FaQuestionCircle /> },
+  { id: 1, name: "مقالات سلامت", href: "/blog", icon: <BookOpen className={iconClass} /> },
+  {
+    id: 2,
+    name: "پرسش و پاسخ پزشکی",
+    href: "/qa",
+    icon: <CircleHelp className={iconClass} />,
+  },
   {
     id: 3,
     name: "نوبت دهی اینترنتی",
     href: "/appointment",
-    icon: <FaCalendarAlt />,
+    icon: <CalendarDays className={iconClass} />,
   },
-  { id: 4, name: "داروخانه آنلاین", href: "/pharmacy", icon: <FaPills /> },
-  { id: 5, name: "تست آنلاین سلامت", href: "/tests", icon: <FaFlask /> },
-  { id: 6, name: "بیمارستان‌ها", href: "/hospitals", icon: <FaHospitalAlt /> },
+  { id: 4, name: "داروخانه آنلاین", href: "/pharmacy", icon: <Pill className={iconClass} /> },
+  {
+    id: 5,
+    name: "تست آنلاین سلامت",
+    href: "/tests",
+    icon: <FlaskConical className={iconClass} />,
+  },
+  {
+    id: 6,
+    name: "بیمارستان‌ها",
+    href: "/hospitals",
+    icon: <Hospital className={iconClass} />,
+  },
 ];
 
 /* ---------------- Social Links ---------------- */
 
+const socialClass = "h-4 w-4";
+
 export const SOCIAL_LINKS: SocialLink[] = [
-  { id: 1, label: "اینستاگرام", href: "#", icon: <FaInstagram /> },
-  { id: 2, label: "تلگرام", href: "#", icon: <FaTelegram /> },
-  { id: 3, label: "توییتر", href: "#", icon: <FaTwitter /> },
-  { id: 4, label: "لینکدین", href: "#", icon: <FaLinkedin /> },
-  { id: 5, label: "یوتیوب", href: "#", icon: <FaYoutube /> },
+  { id: 1, label: "اینستاگرام", href: "#", icon: <Instagram className={socialClass} /> },
+  { id: 2, label: "تلگرام", href: "#", icon: <Send className={socialClass} /> },
+  { id: 3, label: "توییتر", href: "#", icon: <Twitter className={socialClass} /> },
+  { id: 4, label: "لینکدین", href: "#", icon: <Linkedin className={socialClass} /> },
+  { id: 5, label: "یوتیوب", href: "#", icon: <Youtube className={socialClass} /> },
 ];

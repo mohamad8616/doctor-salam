@@ -315,6 +315,7 @@ export const TestimonialsSlider = ({
                 {item.doctor?.user.name && (
                   <Link
                     href={`/patient/book?doctor=${item.doctor.id}`}
+                    prefetch={false}
                     className="self-start text-sm font-medium text-primary hover:underline"
                   >
                     {t("مراجعه به {name}", { name: item.doctor.user.name })}

@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { FaChevronLeft, FaLink } from "react-icons/fa";
+import { ChevronLeft, Link2 } from "lucide-react";
 import { useI18n } from "../i18n/I18nProvider";
 import { USEFUL_LINKS } from "./footer.constants";
 
@@ -13,7 +13,7 @@ const UsefulLinks = () => {
         id="useful-title"
         className="mb-4 flex items-center gap-2 font-semibold"
       >
-        <FaLink className="text-primary" />
+        <Link2 className="h-4 w-4 text-primary" aria-hidden="true" />
         {t("لینک‌های مفید")}
       </h4>
 
@@ -22,11 +22,12 @@ const UsefulLinks = () => {
           <li key={item.id}>
             <Link
               href={item.href}
+              prefetch={false}
               className="group flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
             >
               {item.icon}
               <span>{t(item.name)}</span>
-              <FaChevronLeft className="ms-auto opacity-0 transition group-hover:opacity-100 rtl:rotate-0 ltr:rotate-180" />
+              <ChevronLeft className="ms-auto h-3.5 w-3.5 opacity-0 transition group-hover:opacity-100 rtl:rotate-0 ltr:rotate-180" aria-hidden="true" />
             </Link>
           </li>
         ))}

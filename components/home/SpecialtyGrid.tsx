@@ -41,6 +41,7 @@ export const SpecialtyGrid = ({ t, specialties }: Props) => {
             <li key={specialty.id}>
               <Link
                 href={`/specialties/${specialty.slug}`}
+                prefetch={false}
                 className="group flex flex-col items-center gap-2 rounded-xl px-1 py-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
                 <span

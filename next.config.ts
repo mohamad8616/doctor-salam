@@ -1,10 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Next streams metadata into <body> for dynamic pages. Search engines and
-  // auditing tools expect it in <head>, so ask Next to block on it for every
-  // user agent instead of only the default bot list.
-  htmlLimitedBots: /.*/,
+  // Next streams a page while it renders, which puts the metadata at the end
+  // of the body. Crawlers expect it in <head>, so they wait for the full
+  // render; browsers do not, and get the HTML in pieces as it is ready.
+  // Blocking every user agent (the old value, /.*/) delayed the first paint of
+  // every visitor until the whole page was built.
+  htmlLimitedBots:
+    /(googlebot|google-inspectiontool|googleother|bingbot|bingpreview|yandex|baiduspider|duckduckbot|applebot|petalbot|slurp|facebookexternalhit|twitterbot|linkedinbot|telegrambot|whatsapp|slackbot|discordbot|pinterest|embedly|redditbot|semrushbot|ahrefsbot|screaming ?frog)/i,
   images: {
     remotePatterns: [
       {

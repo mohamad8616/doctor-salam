@@ -1904,6 +1904,42 @@ Still to do on the host: set `PRISMA_POSTGRES_DATABASE_URL_POOLED` in the Vercel
 (Settings → Environment Variables, Production) and redeploy. Vercel has no `.env` file, so the
 app only sees the dashboard variables there.
 
+## Step 47 — streaming, prefetch and one icon set
+
+Measured before the change on a production build: home HTML 266 KB (57.7 KB gzip), 282 KB of
+JavaScript (gzip) in 18 files, 104 links on `/blog`, first TTFB 1.19 s, warm TTFB 0.08 s.
+
+- `next.config.ts`: `htmlLimitedBots` was `/.*/`, which made every visitor wait for the whole
+  render. It is now a list of crawlers and social previewers (Googlebot, Bingbot, Yandex, social
+  bots …), so browsers get the page streamed.
+- `prefetch={false}` on the repeated cards: `BlogCard` (title and category), `BlogShowcase`,
+  `SpecialtyGrid`, `DoctorCard` (name, facility, booking) and `TestimonialsSlider`. Every prefetch
+  of a dynamic route is a full server render, and `/blog` alone linked 104 routes. The navbar
+  keeps its prefetch.
+- `react-icons` is gone from the app: `lib/specialty-icons.tsx` and the footer files now use
+  `lucide-react`, which the project already ships. Icon keys in the database are unchanged, so no
+  data migration. The dependency can be removed from `package.json` (`react-icons` has no import
+  left); it was left in place.
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` / `npx eslint lib components next.config.ts` / `npx vitest run` | exit 0 / exit 0 / 36 passed |
+| `pnpm build` | succeeds |
+| `/`, `/blog`, `/find`, `/specialties`, `/about`, `/login` | HTTP 200 |
+| home HTML | 57.7 → 44.5 KB gzip (266 → 240 KB raw) |
+| `/blog` HTML | 76 → 58.4 KB gzip |
+| home JavaScript | 282 → 276 KB gzip in 17 files |
+| warm TTFB on `/` | 33–52 ms |
+
+Not seen: a lower first TTFB. The first request on a cold server is 1.14 s both before and after,
+because the layout awaits the database before the first byte can leave. The streaming change pays
+off only when a render is slow, and every cached page here renders in under 100 ms.
+
+Still open from the performance review: render the FAQ, testimonial and blog lists on the server
+(83 KB of the home HTML is inline flight data for those client components), make blog covers go
+through the image optimizer (`unoptimized` today), shrink `logo.png` (200 KB), paginate `/blog`,
+and move the locale into the URL so public pages can be prerendered.
+
 ## Step 46 — a read cache for the public pages
 
 A production build listed every route as dynamic (`ƒ`), because `app/layout.tsx` reads the locale

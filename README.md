@@ -681,6 +681,15 @@ Things to know:
   current database`. That is a missing copy, not a bad password: run the script, then `pnpm
   db:check`.
 
+### Page weight
+
+- `htmlLimitedBots` in `next.config.ts` lists crawlers and social previewers only. They wait for
+the full render so the metadata lands in `<head>`; browsers get the page streamed.
+- Links inside cards use `prefetch={false}`. A prefetch of a dynamic route is a full server
+  render, and list pages link many routes. Navigation links still prefetch.
+- Icons come from `lucide-react` only. `react-icons` has no import left and can be removed from
+  `package.json`.
+
 ### Read cache
 
 Every page renders on each request, because the language comes from a cookie. The database reads

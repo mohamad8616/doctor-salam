@@ -145,6 +145,7 @@ export const BlogShowcase = ({ posts }: { posts: HomeBlogPost[] }) => {
           >
             <Link
               href={`/blog/${post.slug}`}
+              prefetch={false}
               className="group flex h-full flex-col overflow-hidden rounded-xl border bg-card shadow-xs transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               <div className="relative aspect-[16/10] overflow-hidden bg-muted">
