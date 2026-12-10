@@ -1881,8 +1881,28 @@ pass for nothing.
 | resolver with only `.env` | unchanged: app and tools → `localhost:5432/doctor_salam` |
 | `./scripts/db-to-hosted.sh` with no argument, into a scratch database | 70 65 28 16 in both, then `db-check` on the copy: `ok` (scratch database dropped) |
 
-Not tested: a real Prisma Postgres instance. The console values are masked, so the copy still has
-to be run with the real strings.
+## Step 43 — the copy to Prisma Postgres (real instance), and the Vercel error
+
+Vercel runtime logs showed `PrismaClientKnownRequestError: The table 'public.category' does not
+exist in the current database` (also `blog_category`, `DoctorProfile`). The connection was fine;
+the hosted database was empty. The console block had been pasted into `.env` (not `.env.local`,
+which the docs name); the resolver accepts both, because `.env` is the first file that holds a
+usable Postgres URL.
+
+- Ran `./scripts/db-to-hosted.sh "$PRISMA_POSTGRES_POSTGRES_URL"` with the argument, because in
+`.env` `directDatabaseUrl()` still prefers `DATABASE_URL` (the local string, rank 0). The script
+dumped 100 KB, found the target empty, and restored it; `pg_restore` exited 1 only for
+`schema "public" already exists`, and both sides gave `70 65 28 16`.
+- `pnpm db:check` through the pooled string: PostgreSQL 17.2, 18 migrations (last
+2026-12-08 09:17:56), 70 users / 70 accounts / 65 doctors / 28 articles / 28 facilities /
+16 categories / 158 doctor-facility links / 11 FAQs / 1 appointment, admin `ADMIN`, doctor
+«دکتر علی رضایی», `/blog/warm-up`, `/specialties/internal` — `ok`.
+- Restarted `next dev` (it reads the string once at start) and requested `/`, `/blog/warm-up`,
+`/specialties/internal`: all 200 from the hosted database. `/appointments` is 404 (no such route).
+
+Still to do on the host: set `PRISMA_POSTGRES_DATABASE_URL_POOLED` in the Vercel project
+(Settings → Environment Variables, Production) and redeploy. Vercel has no `.env` file, so the
+app only sees the dashboard variables there.
 
 ## Still open (not fixed, for whoever picks this up)
 

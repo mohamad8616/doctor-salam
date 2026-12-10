@@ -669,6 +669,14 @@ Things to know:
 - The old local database stays untouched. Keep the dump until the hosted one has run for a while.
 - The connection string is read once, when the app starts. Restart the app after you edit
   `.env.local`, and re-run `pnpm db:check` to confirm which database it uses.
+- On Vercel there is no `.env` file. Add `PRISMA_POSTGRES_DATABASE_URL_POOLED` in *Settings →
+  Environment Variables* (Production) and redeploy, or the app has no connection string.
+- The block also works in `.env`. `directDatabaseUrl()` then still prefers `DATABASE_URL` (the
+  local string), so pass the direct URL to `./scripts/db-to-hosted.sh` by hand:
+  `./scripts/db-to-hosted.sh "$PRISMA_POSTGRES_POSTGRES_URL"`.
+- An empty hosted database answers with `The table 'public.category' does not exist in the
+  current database`. That is a missing copy, not a bad password: run the script, then `pnpm
+  db:check`.
 
 #### A new database from the schema and the seed
 
