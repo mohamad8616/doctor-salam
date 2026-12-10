@@ -689,6 +689,11 @@ the full render so the metadata lands in `<head>`; browsers get the page streame
   render, and list pages link many routes. Navigation links still prefetch.
 - Icons come from `lucide-react` only. `react-icons` has no import left and can be removed from
   `package.json`.
+- The home FAQ is a client component with animations: a tab change replays `animate-faq-in` and
+  each answer slides open with `grid-rows-[0fr]` → `[1fr]`. Keep these when you edit it.
+- `public/logo.webp` (26 KB) is the logo in the header. `public/logo.png` stays for the structured
+  data. Public covers go through the image optimizer; the admin screens keep `unoptimized`.
+- `/blog` shows twelve articles per page (`?page=N`).
 
 ### Read cache
 

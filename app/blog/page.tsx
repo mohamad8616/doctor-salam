@@ -22,14 +22,34 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-// Public health blog: the categories the footer links to, plus every published
-// article, newest first. All rows come from the database.
-export default async function BlogPage() {
+// Twelve cards per page: the full list was 28 cards, and every card is another
+// chunk of HTML and another link for the browser to handle.
+const POSTS_PER_PAGE = 12;
+
+// Public health blog: the categories the footer links to, then the published
+// articles, newest first, one page at a time. All rows come from the database.
+export default async function BlogPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
   const { t, locale } = await getI18n();
-  const [categories, posts] = await Promise.all([
+  const { page } = await searchParams;
+  const [categories, allPosts] = await Promise.all([
     getBlogCategories(),
     getPublishedPosts(),
   ]);
+
+  const totalPages = Math.max(1, Math.ceil(allPosts.length / POSTS_PER_PAGE));
+  const requested = Number.parseInt(page ?? "1", 10);
+  const currentPage = Math.min(
+    Math.max(Number.isFinite(requested) ? requested : 1, 1),
+    totalPages
+  );
+  const posts = allPosts.slice(
+    (currentPage - 1) * POSTS_PER_PAGE,
+    currentPage * POSTS_PER_PAGE
+  );
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -78,11 +98,58 @@ export default async function BlogPage() {
         <section className="space-y-4">
           <h2 className="text-xl font-semibold">{t("تازه‌ترین مقالات")}</h2>
           {posts.length > 0 ? (
-            <div className="reveal grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {posts.map((post) => (
-                <BlogCard key={post.id} post={post} t={t} locale={locale} />
-              ))}
-            </div>
+            <>
+              <div className="reveal grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {posts.map((post) => (
+                  <BlogCard key={post.id} post={post} t={t} locale={locale} />
+                ))}
+              </div>
+
+              {totalPages > 1 && (
+                <nav
+                  aria-label={t("مقالات سلامت")}
+                  className="flex flex-wrap items-center justify-center gap-2 pt-4"
+                >
+                  {currentPage > 1 && (
+                    <Link
+                      href={`/blog?page=${currentPage - 1}`}
+                      prefetch={false}
+                      className="rounded-md border px-3 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+                    >
+                      {t("قبلی")}
+                    </Link>
+                  )}
+
+                  {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+                    (number) => (
+                      <Link
+                        key={number}
+                        href={number === 1 ? "/blog" : `/blog?page=${number}`}
+                        prefetch={false}
+                        aria-current={number === currentPage ? "page" : undefined}
+                        className={
+                          number === currentPage
+                            ? "rounded-md border border-primary bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
+                            : "rounded-md border px-3 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+                        }
+                      >
+                        {number}
+                      </Link>
+                    )
+                  )}
+
+                  {currentPage < totalPages && (
+                    <Link
+                      href={`/blog?page=${currentPage + 1}`}
+                      prefetch={false}
+                      className="rounded-md border px-3 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+                    >
+                      {t("بعدی")}
+                    </Link>
+                  )}
+                </nav>
+              )}
+            </>
           ) : (
             <StatusPage
               icon={BookOpen}

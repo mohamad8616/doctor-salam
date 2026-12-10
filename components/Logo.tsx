@@ -1,6 +1,8 @@
 "use client";
 
-import logo from "@/public/logo.png";
+// WebP keeps the same picture in 26 KB instead of 200 KB; the PNG stays in
+// public/ because the structured data points at /logo.png.
+import logo from "@/public/logo.webp";
 import Image from "next/image";
 import Link from "next/link";
 import { useI18n } from "./i18n/I18nProvider";

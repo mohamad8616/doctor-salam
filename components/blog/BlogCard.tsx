@@ -36,7 +36,6 @@ export const BlogCard = ({
             src={post.coverImage}
             alt=""
             fill
-            unoptimized
             sizes="(max-width: 768px) 100vw, 360px"
             className="object-cover"
           />

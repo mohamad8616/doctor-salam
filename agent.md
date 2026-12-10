@@ -1904,6 +1904,36 @@ Still to do on the host: set `PRISMA_POSTGRES_DATABASE_URL_POOLED` in the Vercel
 (Settings → Environment Variables, Production) and redeploy. Vercel has no `.env` file, so the
 app only sees the dashboard variables there.
 
+## Step 48 — FAQ without JavaScript, smaller logo, image optimizer, blog pages
+
+Steps 4 and 6 of the performance list. Step 5 (the language in the URL, so public pages can be
+prerendered) was **not** done: it needs an `app/[locale]` tree, a change to every `getI18n()`
+call and every link, plus redirects and hreflang. That is its own task, not a patch.
+
+- `components/home/FaqSection.tsx` keeps its **client** version and its animations: the tab rise
+  (`animate-faq-in`), the `0fr` → `1fr` answer slide and the turning plus icon. A JavaScript-free
+  version (`<details>` plus `#faq-…` links) was built and then reverted, because the animations
+  are wanted. Its CSS was removed from `app/globals.css`; the `faq-in` keyframes at line 108 stay.
+- `public/logo.webp` (25.8 KB) replaces the 200 KB PNG in `components/Logo.tsx`. `public/logo.png`
+  stays because the structured data points at `/logo.png`.
+- `unoptimized` removed from the public covers: `BlogCard`, `BlogShowcase`, `AboutSectionBand`. The
+  image optimizer now resizes uploads. The admin screens keep it.
+- `app/blog/page.tsx`: twelve cards per page, `?page=N`, clamped between 1 and the last page,
+  `aria-current="page"` on the active number, «قبلی» / «بعدی» links with `prefetch={false}`.
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` / `npx eslint components app lib` / `npx vitest run` | exit 0 / exit 0 / 36 passed |
+| `pnpm build` | succeeds |
+| `/` | HTML 44.5 KB gzip, JS 275.0 KB gzip (the JS-free FAQ measured 49.2 KB and was reverted) |
+| `/blog` | HTML 58.4 → 36.6 KB gzip (249 → 164.5 KB raw), JS 270.6 KB |
+| `/blog?page=3` | 25 KB gzip; `?page=0`, `?page=abc` → page 1, `?page=99` → page 3 |
+| `/` FAQ markup | 3 tabs, `animate-faq-in`, `grid-rows-[1fr]` and `grid-rows-[0fr]` present |
+| `/logo.webp` | HTTP 200, 25,834 bytes |
+
+The FAQ section is animated again, so the home page keeps its old size. The blog list is clearly
+smaller.
+
 ## Step 47 — streaming, prefetch and one icon set
 
 Measured before the change on a production build: home HTML 266 KB (57.7 KB gzip), 282 KB of

@@ -154,7 +154,6 @@ export const BlogShowcase = ({ posts }: { posts: HomeBlogPost[] }) => {
                     src={post.coverImage}
                     alt=""
                     fill
-                    unoptimized
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 300px"
                     className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                   />
