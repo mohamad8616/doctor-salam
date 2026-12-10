@@ -10,6 +10,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
+    "db:check": "node --import tsx scripts/db-check.ts",
     "prepare": "prisma generate",
     "postinstall": "prisma generate"
   },

@@ -1100,7 +1100,9 @@ blurred colour blobs, a «سلامت، ساده‌تر از همیشه» badge, 
 
 The counts come from `prisma.doctorProfile.count()`, `prisma.facility.count()` and
 `prisma.category.count()` awaited in the page, so the numbers cannot drift from the seed
-(65 / 28 / 16 today, formatted with `toLocaleString("fa-IR")`).
+(65 / 28 / 16 today). The digits follow the active locale through
+`formatNumber(value, locale)`: `toLocaleString("fa-IR")` was hardcoded here, so the English page
+showed ۶۵ / ۲۸ / ۱۶ next to "65 specialists".
 
 Beside the copy a pure-CSS phone mock-up (`aria-hidden`, no image asset): notch, header with
 the logo mark, a search field, a 2×2 tile grid (booking, doctors, centres, articles) and a
@@ -1823,6 +1825,64 @@ while `/` loads 254 KB of gzipped JS and spends ~1.9 s in script evaluation on t
 Field Core Web Vitals are collected from real users on a deployed site; they cannot be measured
 from localhost, and a perfect 100 lab score would need a smaller client bundle (fewer client
 components above the fold) and a CDN in front of the app.
+
+## Step 41 — database backup and move to a hosted Postgres
+
+`scripts/db-to-hosted.sh <direct-url>` copies the local Docker database into a hosted Postgres
+(Prisma Postgres first). It dumps `public` with a `postgres:17` container, refuses a target that
+already has tables, restores with `--no-owner --no-acl`, then compares `user`, `DoctorProfile`,
+`Blog` and `category` counts against the source and fails when they differ.
+
+Verified by restoring into a scratch local database (`doctor_salam_migrate_test`, dropped after):
+70 / 65 / 28 / 16 rows in both, `_prisma_migrations` = 18 on both. `pg_restore` exits 1 because
+`schema "public" already exists` and, when the target is an older server, `SET transaction_timeout`
+is unknown — both are harmless, which is why the script checks rows instead of trusting the exit
+code.
+
+Notes:
+
+- Prisma Postgres gives two strings: `pooled.db.prisma.io` for the app (`DATABASE_URL`) and
+  `db.prisma.io` for `pg_restore`/`psql`/migrations. The script rejects the pooled host and strips
+  Prisma's `?schema=public`, which libpq refuses.
+- The project loads `DATABASE_URL` through `PrismaPg` (`prisma/prisma.ts`), so a plain pooled
+  `postgres://` string works and no code changes are needed.
+- Dumps live in `backups/` (now gitignored) and contain password hashes and sessions.
+- A backup as of 2026-12-09: `backups/doctor_salam_20261209-212517.dump`, 98 KB.
+
+## Step 42 — the Prisma Postgres console block, and a database check
+
+The Prisma Console's *Connect with node-postgres* tab gives four variables
+(`PRISMA_POSTGRES_DATABASE_URL`, `…_POOLED`, `PRISMA_POSTGRES_POSTGRES_URL`,
+`PRISMA_POSTGRES_PRISMA_DATABASE_URL`). Until now the project only read `DATABASE_URL`, so the
+block did nothing without manual copying.
+
+- `lib/database-url.ts` resolves the string for the whole project. It reads `.env.local` first,
+then `.env`, then `process.env`; inside the winning file a same-name value wins and pooled hosts
+(`pooled.db.prisma.io`) are separated from direct ones. `prisma+postgres://` values are skipped
+on purpose: `@prisma/adapter-pg` needs TCP. `databaseUrl()` (app) prefers the pooled string;
+`directDatabaseUrl()` (pg_dump, pg_restore, Prisma CLI, Studio) prefers the direct one.
+- `prisma/prisma.ts` and `prisma.config.ts` use the resolver. The config keeps the localhost
+fallback so `prisma generate` still works on a fresh clone with no env file.
+- `scripts/db-check.ts` (`pnpm db:check [--direct]`) prints the masked host, `version()`, the
+migration count and last migration, a row count for all 14 tables, and four content checks
+(admin role, one doctor, one article slug, one specialty slug). It fails on a missing admin, a
+missing core row or an empty table.
+- `scripts/db-counts.ts` counts `user`/`DoctorProfile`/`Blog`/`category` for a URL given as an
+argument. `scripts/db-to-hosted.sh` now takes its target from `.env.local` when no argument is
+given, and reads the source counts through that explicit URL — otherwise, once `.env.local`
+holds the hosted strings, "source" and "target" would be the same database and the check would
+pass for nothing.
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` / `npx eslint lib/database-url.ts scripts prisma` | exit 0 / exit 0 |
+| `pnpm db:check` on the local Docker database | 70/70/81/0/65/28/28/16/158/11/1/0/0/18 rows, 18 migrations, `ok` |
+| resolver with a fake console block in `.env.local` | app → pooled host, tools → `db.prisma.io`, `prisma+postgres://` ignored |
+| resolver with only `.env` | unchanged: app and tools → `localhost:5432/doctor_salam` |
+| `./scripts/db-to-hosted.sh` with no argument, into a scratch database | 70 65 28 16 in both, then `db-check` on the copy: `ok` (scratch database dropped) |
+
+Not tested: a real Prisma Postgres instance. The console values are masked, so the copy still has
+to be run with the real strings.
 
 ## Still open (not fixed, for whoever picks this up)
 

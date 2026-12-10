@@ -613,3 +613,65 @@ the normal sign-in form:
 
 `pnpm build && pnpm start` on any Node host with a reachable PostgreSQL instance. Set the
 same environment variables in the host's dashboard; never commit `.env`.
+
+### Moving the local database to a hosted Postgres (Prisma Postgres)
+
+`scripts/db-to-hosted.sh` copies the local data into a hosted database. Both steps run in the
+`postgres:17` image, because Prisma Postgres runs PostgreSQL 17 and its import guide asks for
+matching client tools. A 17 `pg_dump` reads the local 16 server without trouble.
+
+1. Create the database in the Prisma Console (Prisma Postgres → new project) and click
+   *Connect to your database → Generate new connection string*. It shows two strings with the
+   same credentials: `pooled.db.prisma.io` for the app and `db.prisma.io` for tools.
+2. Paste the console block into `.env.local` (create the file; it is gitignored):
+
+   ```bash
+   PRISMA_POSTGRES_DATABASE_URL_POOLED="postgres://…@pooled.db.prisma.io:5432/postgres?sslmode=require"
+   PRISMA_POSTGRES_POSTGRES_URL="postgres://…@db.prisma.io:5432/postgres?sslmode=require"
+   ```
+
+   `lib/database-url.ts` reads these names, so no other file must change. The app uses the pooled
+   string; `pg_dump`, `pg_restore`, the Prisma CLI and `pnpm db:check --direct` use the direct
+   string. Values in `.env.local` win over `.env`, so the local settings stay as a fallback.
+   `prisma+postgres://` values are ignored: the app connects with `@prisma/adapter-pg` (TCP).
+3. Copy the rows:
+
+   ```bash
+   ./scripts/db-to-hosted.sh
+   ```
+
+   With no argument the script takes the direct string from `.env.local`; you can still pass it
+   as the first argument. It dumps `public` to `backups/doctor_salam_<date>.dump`, refuses a
+   target that already has tables, restores with `--no-owner --no-acl`, and then compares four
+   tables against the source. It exits non-zero if any count differs.
+4. Check the new database:
+
+   ```bash
+   pnpm db:check          # add --direct to test the direct string instead
+   ```
+
+   It prints the host, the Postgres version, the migration count, every table's row count and a
+   few content checks (the admin account, a doctor, an article, a specialty). Exit code 0 with
+   `ok: the database answers and the data is there.` means the copy is good.
+5. Restart the app (`pnpm build && pnpm start`), sign in and book one appointment. Keep
+   `BETTER_AUTH_SECRET` unchanged, or every existing session is dropped.
+
+Things to know:
+
+- `_prisma_migrations` travels with the dump, so the history is already on the new database and
+  `prisma migrate deploy` must not be run on top of the restore.
+- `pg_restore` prints `schema "public" already exists` and exits 1 on Prisma Postgres. That is
+  expected; the row-count check is what decides whether the copy is good.
+- The copy is a snapshot. Stop writing (stop the app) before the final dump, then point the app at
+  the new database. Rows written to the old database after the dump are lost.
+- `backups/` contains real user rows (password hashes, sessions) and is gitignored. Delete it when
+  the move is done, and keep it out of any shared folder.
+- The old local database stays untouched. Keep the dump until the hosted one has run for a while.
+- The connection string is read once, when the app starts. Restart the app after you edit
+  `.env.local`, and re-run `pnpm db:check` to confirm which database it uses.
+
+#### A new database from the schema and the seed
+
+To start with clean demo data instead of a copy, point `.env.local` at the new database, then run
+`pnpm prisma migrate deploy && npx prisma db seed`. That builds the schema, the 16 specialties,
+the 28 facilities, the 65-doctor roster and the demo accounts, and `pnpm db:check` confirms it.

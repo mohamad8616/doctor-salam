@@ -12,6 +12,8 @@ import {
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { formatNumber } from "@/lib/date-format";
+import type { Locale } from "@/lib/i18n/config";
 import type { Translate } from "@/lib/i18n/translate";
 
 /** Placeholder support line — replace with the real one before launch. */
@@ -19,6 +21,7 @@ const SUPPORT_PHONE = "021-91002233";
 
 type Props = {
   t: Translate;
+  locale: Locale;
   counts: { doctors: number; facilities: number; specialties: number };
 };
 
@@ -27,7 +30,7 @@ type Props = {
  * the two things visitors usually look for next (how to book, how to reach us).
  * Every number comes from the database so the copy cannot drift from the data.
  */
-export const HealthShowcase = ({ t, counts }: Props) => {
+export const HealthShowcase = ({ t, locale, counts }: Props) => {
   const stats = [
     { value: counts.doctors, label: t("{count} پزشک متخصص", { count: counts.doctors }) },
     {
@@ -94,7 +97,7 @@ export const HealthShowcase = ({ t, counts }: Props) => {
                 >
                   <dt className="sr-only">{stat.label}</dt>
                   <dd className="text-2xl font-bold tabular-nums text-primary">
-                    {stat.value.toLocaleString("fa-IR")}
+                    {formatNumber(stat.value, locale)}
                   </dd>
                   <dd className="mt-0.5 text-xs text-muted-foreground">
                     {stat.label}

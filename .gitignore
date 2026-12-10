@@ -20,6 +20,9 @@
 # production
 /build
 
+# database dumps (contain real user rows)
+/backups
+
 # misc
 .DS_Store
 *.pem

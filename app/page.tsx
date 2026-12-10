@@ -34,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const { t } = await getI18n();
+  const { t, locale } = await getI18n();
   const [
     doctors,
     facilities,
@@ -97,6 +97,7 @@ export default async function Home() {
 
       <HealthShowcase
         t={t}
+        locale={locale}
         counts={{ doctors, facilities, specialties }}
       />
 
