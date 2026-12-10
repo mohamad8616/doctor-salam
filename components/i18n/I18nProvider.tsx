@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   DEFAULT_LOCALE,
   dirOf,
@@ -17,6 +17,10 @@ import {
   LOCALE_COOKIE,
   type Locale,
 } from "@/lib/i18n/config";
+import { switchLocalePath } from "@/lib/i18n/paths";
+
+/** The signed-in area keeps its language in the cookie, not in the address. */
+const PRIVATE_PREFIXES = ["admin", "doctor", "patient", "dashboard"];
 import { createTranslator, type Translate } from "@/lib/i18n/translate";
 
 type I18nContextValue = {
@@ -38,6 +42,7 @@ export function I18nProvider({
   children: ReactNode;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [locale, setLocaleState] = useState<Locale>(initialLocale);
 
   // The server re-reads the cookie on every navigation, so keep in sync.
@@ -48,13 +53,20 @@ export function I18nProvider({
   const setLocale = useCallback(
     (next: Locale) => {
       document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=${ONE_YEAR}; samesite=lax`;
-      // Flip the page immediately; router.refresh() re-renders server parts.
+      // Flip the page immediately, then go to the same page in that language:
+      // the address carries the language, so it is a prerendered page.
       document.documentElement.lang = HTML_LANG[next];
       document.documentElement.dir = dirOf(next);
       setLocaleState(next);
-      router.refresh();
+
+      const section = pathname.split("/")[1];
+      if (PRIVATE_PREFIXES.includes(section)) {
+        router.refresh();
+        return;
+      }
+      router.push(switchLocalePath(pathname, next));
     },
-    [router]
+    [pathname, router]
   );
 
   const value = useMemo<I18nContextValue>(

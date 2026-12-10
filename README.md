@@ -5,6 +5,18 @@ Next.js 16 (App Router), Prisma 7, PostgreSQL and better-auth. The UI is multili
 Persian (default, RTL), English (LTR) and Kurdish Sorani (RTL) — and built with
 Tailwind CSS 4 and shadcn/ui components.
 
+### Addresses and languages
+
+Persian is the default and keeps the short address. The other two languages carry a prefix:
+`/about`, `/en/about`, `/ckb/about`. `proxy.ts` (in the repository root) rewrites an address
+without a language to the visitor's language and keeps the `locale` cookie equal to the address, so
+old links and links inside a page keep working. Each public page is built once per language and
+refreshed every five minutes; pages with an address parameter (an article, a doctor, a facility) are
+rendered on demand so new content never waits for a build.
+
+Public pages live in `app/(site)/[locale]`, the dashboards in `app/(app)`. Both root layouts render
+`components/layout/root-shell.tsx`. Do not add `app/layout.tsx`: it would wrap both.
+
 ## Features
 
 - Email/password sign-up and sign-in (better-auth), plus optional Google/GitHub sign-in.

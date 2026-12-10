@@ -1904,6 +1904,82 @@ Still to do on the host: set `PRISMA_POSTGRES_DATABASE_URL_POOLED` in the Vercel
 (Settings → Environment Variables, Production) and redeploy. Vercel has no `.env` file, so the
 app only sees the dashboard variables there.
 
+## Step 50 — the site had no CSS after the root-layout split
+
+**Symptom**
+
+The pages looked unstyled: the logo was huge, the navbar items ran as plain inline links, and the
+login form sat against the right edge with no card, width or grid. The page still answered 200.
+
+**Cause**
+
+The old `app/layout.tsx` held `import "./globals.css"`. Step 49 replaced that file with two root
+layouts and `components/layout/root-shell.tsx`, and none of them imported the stylesheet. No file
+imported it, so Tailwind never compiled into the page: `app/globals.css` defines the palette, the
+type scale and every `@theme` token, and the utility classes come from its `@import "tailwindcss"`.
+
+**Changes**
+
+- `app/(site)/[locale]/layout.tsx` and `app/(app)/layout.tsx`: `import "@/app/globals.css";` at the
+top. Both root layouts import the same file, so the public pages and the dashboards share one
+stylesheet, and Next emits it once.
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` / `npx eslint app components lib` | 0 / 0 |
+| `pnpm build` | succeeds; same route table, one CSS file |
+| `GET /ckb/login` + its CSS chunk | 200, 125 KB of compiled Tailwind (`grid-template-columns`, `animate-faq-in`) |
+| headless Chrome screenshot of `/ckb/login` at 1600×1000 | matches the designed page: navbar bar, image panel on the left, login card on the right |
+
+## Step 49 — the language in the URL (step 5 of the performance list)
+
+Public pages are now built once per language instead of being rendered from a cookie.
+
+- `app/(site)/[locale]/**` holds every public page and `app/(app)/**` holds the dashboards. Next
+  needs one root layout per top-level group, so there are two: `app/(site)/[locale]/layout.tsx` and
+  `app/(app)/layout.tsx`. Both render `components/layout/root-shell.tsx`, so the `<html>` shell,
+  fonts, providers, navbar and footer stay in one place.
+- `proxy.ts` moved from `app/proxy.ts` to the repository root. Next only loads it there, and the old
+  file had an empty matcher, so it never ran. It rewrites a path without a language to
+  `/<language of the cookie><path>` and stores the cookie on a path that has one, so the address and
+  the cookie never disagree.
+- Persian keeps the short address (`/about`); English and Kurdish carry a prefix (`/en/about`,
+  `/ckb/about`). Every old address still answers through the rewrite.
+- `getI18n(params)` reads the language from the URL. Without a parameter (dashboards, server
+  actions, the 404 page) it reads the cookie. `lib/i18n/paths.ts` builds the addresses.
+- `pageMetadata` emits a canonical per language plus `hreflang` alternates. The sitemap lists 468
+  URLs (156 pages in three languages) with alternates; `robots.txt` also blocks `/en/login`,
+  `/ckb/login`, `/en/register` and `/ckb/register`.
+- The blog pages with `/blog/page/N` and not `?page=N`; `?page=N` answers with a 307 to the new
+  address, so old links keep working.
+- Prerendered per language, revalidated every five minutes: `/`, `/about`, `/blog`, `/find`,
+  `/specialties`, `/login`, `/register`.
+- Pages with a parameter (article, doctor, facility, section, blog page) stay server-rendered. When
+  built they became static-only and a new article answered 404 until the next build; fresh content
+  is worth more than the cached HTML there.
+- `app/(site)/[locale]/loading.tsx` was removed: with a loading boundary the response starts before
+  `notFound()` runs, so a missing page answered 200. Without it the same page answers 404.
+- `not-found.tsx` is a server component again, because the 404 tree is not given the route params.
+  `app/(site)/[locale]/[...rest]/page.tsx` sends an unknown address to that page.
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` / `npx eslint app components lib proxy.ts` / `npx vitest run` | 0 / 0 / 36 passed |
+| `pnpm build` | succeeds; 7 route trees prerendered per language, parameter routes dynamic |
+| `/`, `/en`, `/ckb`, `/about`, `/en/about`, `/ckb/about`, `/blog`, `/blog/page/2`, `/find`, `/find/specialists`, `/specialties`, `/login`, `/en/login`, `/register?role=doctor` | 200 |
+| `/doctors/<id>`, `/blog/<slug>`, `/blog/category/nutrition` and their `/en` and `/ckb` copies | 200 |
+| `/doctors/nope`, `/find/not-a-section`, `/blog/page/abc`, `/en/nope` | 404 with the site's page and a translated title |
+| `/blog?page=2`, `/en/blog?page=2` | 307 to `/blog/page/2`, `/en/blog/page/2` |
+| signed out `/admin/dashboard` | 307 to `/login?reason=login-required`, which answers 200 |
+| signed in `/admin/dashboard`, `/admin/faqs`, `/doctor/dashboard`, `/patient/dashboard` | 200, language follows the cookie |
+| `/en` in a browser-less request | `lang="en" dir="ltr"`, `Set-Cookie: locale=en`; a later `/find` with that cookie renders English |
+| warm first byte on `/`, `/en`, `/fa/find`, `/en/about`, `/fa/blog` | 5–7 ms, `x-nextjs-cache: HIT`, `Cache-Control: s-maxage=300` |
+| FAQ section | still animated: `animate-faq-in`, three tabs, `grid-rows-[0fr]` |
+| `eslint` for the moved files | one rule turned off for test files: `no-html-link-for-pages` no longer resolves pages after the move |
+
+The language picker was not clicked in a browser: it now pushes the same page in the chosen
+language (`/en/about` from `/about`) instead of refreshing with a cookie.
+
 ## Step 48 — FAQ without JavaScript, smaller logo, image optimizer, blog pages
 
 Steps 4 and 6 of the performance list. Step 5 (the language in the URL, so public pages can be
