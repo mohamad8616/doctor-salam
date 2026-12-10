@@ -1906,11 +1906,15 @@ app only sees the dashboard variables there.
 
 ## Step 44 — doctor sign-in entry, and no footer inside the dashboards
 
-- `components/navbar/LargeNavbar.tsx`: an outlined «ورود پزشکان» link with a stethoscope icon
-  sits right after «درباره ما», and only until a session exists (then «پنل کاربری» replaces it).
-  It points to `/login`, because doctors cannot create their own account: `lib/auth.ts` gives new
-  users `defaultRole: "PATIENT"`, and only an admin adds a doctor or promotes a patient.
+- `components/navbar/LargeNavbar.tsx`: a bordered two-part group sits right after «درباره ما»
+  and shows only until a session exists (then «پنل کاربری» replaces it): «ورود پزشکان» with a
+  stethoscope icon → `/login`, and «ثبت‌نام پزشکان» → `/register?role=doctor`.
   The mobile bottom bar is unchanged (four tabs, and its «ورود» cell already reaches `/login`).
+- Doctor sign-up still creates the account `lib/auth.ts` allows (`defaultRole: "PATIENT"`); a full
+  doctor form was not added. `app/(auth)/register/page.tsx` reads `?role=doctor` and then shows the
+  «ثبت‌نام پزشکان» title and the note «حساب بسازید؛ مدیر سیستم پس از بررسی، دسترسی پزشک را فعال
+  می‌کند.» so the result is not a surprise. Plain `/register` is unchanged.
+- New keys in `en.ts` / `ckb.ts`: «ثبت‌نام پزشکان» and the note above.
 - `components/footer/Footer.tsx`: returns `null` when the path is `/admin`, `/doctor`, `/patient`
   or `/dashboard` (or a sub-route). `Footer` is a client component, so `usePathname` needed no
   new file and no extra prop from `app/layout.tsx`.
@@ -1920,7 +1924,9 @@ app only sees the dashboard variables there.
 | --- | --- |
 | `npx tsc --noEmit` / `npx eslint` on the touched files | exit 0 / exit 0 |
 | `npx vitest run tests/i18n.test.ts` | 3 passed (key parity holds) |
-| `curl /`, `/blog`, `/about` | one `<footer>` and one «ورود پزشکان» each |
+| `curl /`, `/blog`, `/about` | one `<footer>`, one «ورود پزشکان» and one «ثبت‌نام پزشکان» each |
+| `curl /register?role=doctor` with `locale=en` | title "Doctor sign up", the admin note, then the normal form |
+| `curl /register` | unchanged: "Create an account" |
 | `curl /admin/dashboard` as admin, `/doctor/dashboard` as a doctor | HTTP 200, zero `<footer>`, no doctor button |
 
 Not seen in a browser: the spacing of the new link next to «درباره ما».

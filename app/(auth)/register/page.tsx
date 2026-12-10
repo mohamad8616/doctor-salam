@@ -17,8 +17,15 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default async function RegisterPage() {
+export default async function RegisterPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ role?: string }>;
+}) {
   const { t } = await getI18n();
+  // Doctors reach this page from the navbar. They create a normal account here;
+  // an admin then gives it doctor access, so the note under the title says so.
+  const isDoctor = (await searchParams).role === "doctor";
 
   return (
     <div className="w-full lg:grid lg:min-h-[600px] lg:grid-cols-2 xl:min-h-[800px] h-screen overflow-hidden">
@@ -28,10 +35,12 @@ export default async function RegisterPage() {
           {/* Header */}
           <div className="grid gap-2 text-center">
             <h1 className="text-3xl font-bold tracking-tight">
-              {t("ایجاد حساب کاربری")}
+              {isDoctor ? t("ثبت‌نام پزشکان") : t("ایجاد حساب کاربری")}
             </h1>
             <p className="text-balance text-muted-foreground">
-              {t("اطلاعات خود را برای عضویت وارد کنید")}
+              {isDoctor
+                ? t("حساب بسازید؛ مدیر سیستم پس از بررسی، دسترسی پزشک را فعال می‌کند.")
+                : t("اطلاعات خود را برای عضویت وارد کنید")}
             </p>
             <div className="mt-1 text-center text-sm text-muted-foreground">
               {t("قبلا ثبت نام کرده‌اید؟")}{" "}

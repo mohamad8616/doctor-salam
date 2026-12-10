@@ -45,16 +45,25 @@ const LargeNavbar = ({ session }: { session: Session }) => {
             );
           })}
 
-          {/* Doctors have their own way in, next to About us. Patients use the
-              sign in / sign up pair on the other side. */}
+          {/* Doctors have their own way in, next to About us: sign in and sign
+              up in one bordered group. Patients use the pair on the other side. */}
           {!session && (
-            <Link
-              href="/login"
-              className="ms-1 flex items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium text-primary transition-colors duration-200 hover:bg-primary/10"
-            >
-              <Stethoscope className="h-4 w-4" />
-              <span>{t("ورود پزشکان")}</span>
-            </Link>
+            <div className="ms-1 flex items-center overflow-hidden rounded-md border text-sm font-medium text-primary">
+              <Link
+                href="/login"
+                className="flex items-center gap-2 px-3 py-2 transition-colors duration-200 hover:bg-primary/10"
+              >
+                <Stethoscope className="h-4 w-4" />
+                <span>{t("ورود پزشکان")}</span>
+              </Link>
+              <span aria-hidden className="h-4 w-px bg-border" />
+              <Link
+                href="/register?role=doctor"
+                className="px-3 py-2 transition-colors duration-200 hover:bg-primary/10"
+              >
+                {t("ثبت‌نام پزشکان")}
+              </Link>
+            </div>
           )}
         </div>
       </div>
