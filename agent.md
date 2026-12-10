@@ -1904,6 +1904,27 @@ Still to do on the host: set `PRISMA_POSTGRES_DATABASE_URL_POOLED` in the Vercel
 (Settings → Environment Variables, Production) and redeploy. Vercel has no `.env` file, so the
 app only sees the dashboard variables there.
 
+## Step 44 — doctor sign-in entry, and no footer inside the dashboards
+
+- `components/navbar/LargeNavbar.tsx`: an outlined «ورود پزشکان» link with a stethoscope icon
+  sits right after «درباره ما», and only until a session exists (then «پنل کاربری» replaces it).
+  It points to `/login`, because doctors cannot create their own account: `lib/auth.ts` gives new
+  users `defaultRole: "PATIENT"`, and only an admin adds a doctor or promotes a patient.
+  The mobile bottom bar is unchanged (four tabs, and its «ورود» cell already reaches `/login`).
+- `components/footer/Footer.tsx`: returns `null` when the path is `/admin`, `/doctor`, `/patient`
+  or `/dashboard` (or a sub-route). `Footer` is a client component, so `usePathname` needed no
+  new file and no extra prop from `app/layout.tsx`.
+- New key "ورود پزشکان" in `en.ts` ("Doctor sign in") and `ckb.ts` («چوونەژوورەوەی پزیشکان»).
+
+| Check | Result |
+| --- | --- |
+| `npx tsc --noEmit` / `npx eslint` on the touched files | exit 0 / exit 0 |
+| `npx vitest run tests/i18n.test.ts` | 3 passed (key parity holds) |
+| `curl /`, `/blog`, `/about` | one `<footer>` and one «ورود پزشکان» each |
+| `curl /admin/dashboard` as admin, `/doctor/dashboard` as a doctor | HTTP 200, zero `<footer>`, no doctor button |
+
+Not seen in a browser: the spacing of the new link next to «درباره ما».
+
 ## Still open (not fixed, for whoever picks this up)
 
 - `pnpm test` cannot run: there is no `jest.config.*` and no setup file registering

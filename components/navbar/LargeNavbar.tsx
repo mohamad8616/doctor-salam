@@ -1,6 +1,6 @@
 import { Session } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { User } from "lucide-react";
+import { Stethoscope, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "../Logo";
@@ -44,6 +44,18 @@ const LargeNavbar = ({ session }: { session: Session }) => {
               </Link>
             );
           })}
+
+          {/* Doctors have their own way in, next to About us. Patients use the
+              sign in / sign up pair on the other side. */}
+          {!session && (
+            <Link
+              href="/login"
+              className="ms-1 flex items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium text-primary transition-colors duration-200 hover:bg-primary/10"
+            >
+              <Stethoscope className="h-4 w-4" />
+              <span>{t("ورود پزشکان")}</span>
+            </Link>
+          )}
         </div>
       </div>
       <div className="flex items-center gap-2">
